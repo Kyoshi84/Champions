@@ -68,6 +68,7 @@ static func nazwa_efektu(klucz: String, w: float) -> String:
 		"obrazenia": return "+%d%% obrażeń" % roundi(w * 100.0)
 		"szybkosc": return "+%d%% szybkości ataku" % roundi(w * 100.0)
 		"redukcja": return "-%d%% otrzymywanych obrażeń" % roundi(w * 100.0)
+		"redukcja_magii": return "-%d%% obrażeń od czarów" % roundi(w * 100.0)
 		"zloto": return "+%d%% koron" % roundi(w * 100.0)
 		"regeneracja": return "+%.1f HP/s" % w
 	return "%s %s" % [klucz, str(w)]
@@ -93,3 +94,4 @@ static func przelicz_aury(units: Array) -> void:
 				h.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "efekty": ef})
 	for h in units:
 		h.aury["redukcja"] = minf(float(h.aury.get("redukcja", 0.0)), 0.75)
+		h.aury["redukcja_magii"] = minf(float(h.aury.get("redukcja_magii", 0.0)), 0.75)

@@ -1,5 +1,5 @@
 {
-  "_opis": "Bohaterowie. profil = cechy WFRP na poziomie 1; wzrost = przyrost cechy na każdy kolejny poziom. atak: typ wrecz/dystans/magia, bron = bazowe obrażenia (dla magii: moc), czas = sekundy między atakami, zasieg (tylko wręcz) w px, cel = najblizszy/losowy/najmniej_hp/najwiecej_hp. umiejetnosci odblokowują się na poziomie 'prog'. Typy: atak_mnoznik, co_n_atak, stat, aura, leczenie, status_przy_trafieniu, prowokacja, modyfikacja, ultimate. Zasięgi aur: sasiednie, zasieg_2, kolumna, za_mna, przed_mna, rzad_przedni, rzad_tylny, druzyna, ja. Efekty aur: obrazenia, szybkosc, redukcja, zloto (ułamki) i regeneracja (HP/s). specjalizacja.galezie[].modyfikacje zmieniają pola umiejętności, ataku lub cechy.",
+  "_opis": "Bohaterowie. profil = cechy WFRP na poziomie 1; wzrost = przyrost cechy na każdy kolejny poziom. atak: typ wrecz/dystans/magia, bron = bazowe obrażenia (dla magii: moc), czas = sekundy między atakami, zasieg (tylko wręcz) w px, cel = najblizszy/losowy/najmniej_hp/najwiecej_hp. umiejetnosci odblokowują się na poziomie 'prog'. Typy: atak_mnoznik, co_n_atak, stat, aura, leczenie, status_przy_trafieniu, prowokacja, modyfikacja, ultimate. Zasięgi aur: sasiednie, zasieg_2, kolumna, za_mna, przed_mna, rzad_przedni, rzad_tylny, druzyna, ja. Efekty aur: obrazenia, szybkosc, redukcja, redukcja_magii (tylko obrażenia od czarów), zloto (ułamki) i regeneracja (HP/s). specjalizacja.galezie[].modyfikacje zmieniają pola umiejętności, ataku lub cechy. odblokowanie.typ: start (od nowej gry), prolog (po prologu), koszary (czeka w Koszarach po prologu, za darmo), sklep (werbunek w tawernie za 'koszt').",
   "kolejnosc": [
     "ivo",
     "borubar",
@@ -8,7 +8,9 @@
     "pia",
     "ignacy",
     "thomas",
-    "slavko"
+    "slavko",
+    "ciern",
+    "zygfryd"
   ],
   "bohaterowie": {
     "ivo": {
@@ -372,7 +374,7 @@
     },
     "modraszka": {
       "imie": "Modraszka",
-      "profesja": "Łuczniczka",
+      "profesja": "Łuczniczka Smoczego Cechu",
       "role": [
         "DPS",
         "Speed Support",
@@ -395,7 +397,7 @@
         "znaki": "Tatuaż modraszka na nadgarstku"
       },
       "tytul": "Łuczniczka z Drakwaldu",
-      "fabula": "Wychowana na skraju Drakwaldu, gdzie strzałę puszcza się raz, bo drugiej okazji nie będzie. Gwardii nie przysięgała, bierze korony z góry i nie pyta, do kogo ma strzelać. Odkąd zobaczyła spalony Hufduhof, pyta rzadziej o zapłatę.",
+      "fabula": "Wychowana na skraju Drakwaldu, gdzie strzałę puszcza się raz, bo drugiej okazji nie będzie. Służy w Smoczym Cechu razem z Cierniem. Gwardii nie przysięgała, bierze korony z góry i nie pyta, do kogo ma strzelać. Odkąd zobaczyła spalony Hufduhof, pyta rzadziej o zapłatę.",
       "portret_kadr": [
         0.42,
         0.03,
@@ -1255,6 +1257,341 @@
                 "umiejetnosc": "ramie_w_ramie",
                 "pole": "efekty.redukcja",
                 "razy": 1.6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ciern": {
+      "imie": "Cierń",
+      "profesja": "Łucznik Smoczego Cechu",
+      "role": [
+        "DPS",
+        "Support"
+      ],
+      "opis": "Najlepszy łucznik Smoczego Cechu. Strzela mocniej i celniej niż Modraszka, przebija pancerze i dowodzi salwą tylnego rzędu, ale nie umie nikogo opatrzyć. Stawiaj go z tyłu, obok innych strzelców.",
+      "grafika": "res://assets/characters/ciern",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Łucznik",
+        "wiek": "29",
+        "plec": "Mężczyzna",
+        "oczy": "Piwne",
+        "wlosy": "Jasnorude, krótka broda",
+        "waga": "79 kg",
+        "wzrost": "178 cm",
+        "znak": "Linia Limnera",
+        "rodzenstwo": "3",
+        "urodzony": "Carroburg, Middenland",
+        "znaki": "Czerwono-niebieskie barwy Smoczego Cechu; zawsze się uśmiecha przed strzałem"
+      },
+      "tytul": "Łucznik Smoczego Cechu",
+      "fabula": "Służy w Smoczym Cechu razem z Modraszką i od lat spiera się z nią, kto pierwszy trafi. Zwykle wygrywa on — ale gdy ktoś leży w błocie z raną, to ona klęka przy nim, a Cierń najwyżej podaje bandaż. Najmuje się za korony i nie udaje, że jest inaczej.",
+      "portret_kadr": [
+        0.36,
+        0.02,
+        0.36
+      ],
+      "portret": "res://assets/characters/ciern/portrait.png",
+      "placeholder": {
+        "kolor": "#8e1c24",
+        "w": 42,
+        "h": 110
+      },
+      "odblokowanie": {
+        "typ": "sklep",
+        "koszt": 220
+      },
+      "profil": {
+        "WW": 33,
+        "US": 52,
+        "K": 33,
+        "Odp": 34,
+        "Zr": 40,
+        "Int": 27,
+        "SW": 30,
+        "Ogd": 28,
+        "Zyw": 10,
+        "Sz": 5,
+        "A": 1,
+        "Op": 30,
+        "CP": 30
+      },
+      "wzrost": {
+        "US": 1.8,
+        "K": 0.9,
+        "Zr": 0.8,
+        "Odp": 0.6,
+        "Zyw": 0.5,
+        "CP": 0.3
+      },
+      "atak": {
+        "nazwa": "Strzała z długiego łuku",
+        "typ": "dystans",
+        "bron": 6.5,
+        "czas": 4.0,
+        "zasieg": 0,
+        "cel": "najblizszy",
+        "pocisk": "res://assets/fx/arrow.png",
+        "dzwiek": "swing"
+      },
+      "ekwipunek": {
+        "bron": "luk_smoczego_cechu",
+        "zbroja": "napiersnik_smoczego_cechu"
+      },
+      "umiejetnosci": [
+        {
+          "id": "celne_strzelanie",
+          "prog": 3,
+          "typ": "atak_mnoznik",
+          "nazwa": "Celne strzelanie",
+          "mnoznik": 1.25,
+          "opis": "Strzały zadają o 25% więcej obrażeń."
+        },
+        {
+          "id": "strzala_przeszywajaca",
+          "prog": 5,
+          "typ": "co_n_atak",
+          "nazwa": "Strzała przeszywająca",
+          "n": 3,
+          "mnoznik": 2.4,
+          "promien": 0,
+          "odrzut": 0,
+          "ogluszenie": 0.0,
+          "opis": "Co trzeci strzał trafia w szczelinę pancerza i zadaje 2,4× obrażeń."
+        },
+        {
+          "id": "salwa_smoczego_cechu",
+          "prog": 6,
+          "typ": "ultimate",
+          "nazwa": "Salwa Smoczego Cechu",
+          "odnowienie": 55.0,
+          "efekt": "salwa_wszystkich",
+          "mnoznik": 1.6,
+          "opis": "Deszcz strzał spada na wszystkich wrogów na polu: każdy dostaje strzałę o sile 1,6× zwykłej."
+        },
+        {
+          "id": "komenda_strzelcow",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Komenda strzelców",
+          "zasieg": "rzad_tylny",
+          "efekty": {
+            "obrazenia": 0.1
+          },
+          "opis": "Cały tylny rząd zadaje o 10% więcej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "strzelec_wyborowy",
+            "nazwa": "Strzelec wyborowy",
+            "opis": "Celuje w najsilniejszego wroga, a Strzała przeszywająca uderza jeszcze mocniej.",
+            "modyfikacje": [
+              {
+                "atak": "cel",
+                "ustaw": "najwiecej_hp"
+              },
+              {
+                "umiejetnosc": "strzala_przeszywajaca",
+                "pole": "mnoznik",
+                "razy": 1.4
+              }
+            ]
+          },
+          {
+            "id": "dowodca_salwy",
+            "nazwa": "Dowódca salwy",
+            "opis": "Szybciej naciąga cięciwę, a Komenda strzelców jest silniejsza.",
+            "modyfikacje": [
+              {
+                "atak": "czas",
+                "razy": 0.85
+              },
+              {
+                "umiejetnosc": "komenda_strzelcow",
+                "pole": "efekty.obrazenia",
+                "razy": 1.8
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "zygfryd": {
+      "imie": "Zygfryd",
+      "profesja": "Najwyższy Kapłan Ulryka",
+      "role": [
+        "Support",
+        "Buffer"
+      ],
+      "opis": "Kapłan Boga Wilków i Zimy. Sam bije słabo, ale jego aury chronią sąsiadów przed czarami i wzmacniają ich ciosy. Najwięcej daje w środku formacji, otoczony drużyną.",
+      "grafika": "res://assets/characters/zygfryd",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Arcykapłan",
+        "wiek": "44",
+        "plec": "Mężczyzna",
+        "oczy": "Stalowoszare",
+        "wlosy": "Ciemne, splecione w warkocz; broda",
+        "waga": "96 kg",
+        "wzrost": "188 cm",
+        "znak": "Wielki Krzyż",
+        "rodzenstwo": "4",
+        "urodzony": "Middenheim, Middenland",
+        "znaki": "Wilcza skóra na ramionach; kostur z wilczym łbem Ulryka"
+      },
+      "tytul": "Najwyższy Kapłan Ulryka",
+      "fabula": "Nosi skórę wilka, którego zabił gołymi rękami jako nowicjusz. Do Carroburga przybył z Middenheimu z księgą obrzędów i kadzielnicą, w której tli się ogień ze świątyni Ulryka. Czarnoksiężnikom nie wybacza — a jego modlitwy zamieniają ich czary w dym.",
+      "portret_kadr": [
+        0.37,
+        0.1,
+        0.36
+      ],
+      "portret": "res://assets/characters/zygfryd/portrait.png",
+      "placeholder": {
+        "kolor": "#3a3a44",
+        "w": 52,
+        "h": 112
+      },
+      "odblokowanie": {
+        "typ": "koszary",
+        "_docelowo": "odblokowanie w misji fabularnej (do zaprojektowania)"
+      },
+      "profil": {
+        "WW": 38,
+        "US": 25,
+        "K": 38,
+        "Odp": 42,
+        "Zr": 28,
+        "Int": 40,
+        "SW": 52,
+        "Ogd": 38,
+        "Zyw": 14,
+        "Sz": 4,
+        "A": 1,
+        "Op": 35,
+        "CP": 46
+      },
+      "wzrost": {
+        "SW": 1.2,
+        "Int": 1.0,
+        "CP": 0.6,
+        "Odp": 0.8,
+        "Zyw": 0.8,
+        "WW": 0.5
+      },
+      "atak": {
+        "nazwa": "Mroźny dech Ulryka",
+        "typ": "magia",
+        "bron": 3.5,
+        "czas": 5.0,
+        "zasieg": 0,
+        "cel": "najblizszy",
+        "pocisk": "res://assets/fx/magic_bolt.png",
+        "dzwiek": "bolt"
+      },
+      "ekwipunek": {
+        "bron": "kostur_ulryka",
+        "zbroja": "wilcza_skora_kaplana"
+      },
+      "umiejetnosci": [
+        {
+          "id": "plaszcz_ulryka",
+          "prog": 1,
+          "typ": "aura",
+          "nazwa": "Płaszcz Ulryka",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "redukcja_magii": 0.25
+          },
+          "opis": "Bohaterowie na sąsiednich polach otrzymują o 25% mniej obrażeń od czarów."
+        },
+        {
+          "id": "zew_watahy",
+          "prog": 3,
+          "typ": "aura",
+          "nazwa": "Zew watahy",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "obrazenia": 0.1,
+            "szybkosc": 0.05
+          },
+          "opis": "Bohaterowie na sąsiednich polach zadają o 10% więcej obrażeń i atakują o 5% szybciej."
+        },
+        {
+          "id": "niezlomna_wiara",
+          "prog": 5,
+          "typ": "aura",
+          "nazwa": "Niezłomna wiara",
+          "zasieg": "druzyna",
+          "efekty": {
+            "redukcja_magii": 0.12
+          },
+          "opis": "Cała drużyna otrzymuje o 12% mniej obrażeń od czarów."
+        },
+        {
+          "id": "gniew_ulryka",
+          "prog": 6,
+          "typ": "ultimate",
+          "nazwa": "Gniew Ulryka",
+          "odnowienie": 65.0,
+          "efekt": "tarcza_druzyny",
+          "moc": 0.35,
+          "czas": 6.0,
+          "wzmocnienie": 0.25,
+          "wzmocnienie_czas": 8.0,
+          "opis": "Zimowa zawierucha osłania drużynę: przez 6 s otrzymuje o 35% mniej obrażeń, a przez 8 s zadaje o 25% więcej."
+        },
+        {
+          "id": "wilcza_straz",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Wilcza straż",
+          "zasieg": "kolumna",
+          "efekty": {
+            "redukcja": 0.12
+          },
+          "opis": "Bohater stojący w tym samym torze otrzymuje o 12% mniej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "straznik_plomienia",
+            "nazwa": "Strażnik Wiecznego Płomienia",
+            "opis": "Płaszcz Ulryka i Niezłomna wiara mocniej chronią przed czarami.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "plaszcz_ulryka",
+                "pole": "efekty.redukcja_magii",
+                "razy": 1.6
+              },
+              {
+                "umiejetnosc": "niezlomna_wiara",
+                "pole": "efekty.redukcja_magii",
+                "razy": 1.5
+              }
+            ]
+          },
+          {
+            "id": "wilczy_kaplan",
+            "nazwa": "Wilczy Kapłan",
+            "opis": "Zew watahy porywa sąsiadów do walki: więcej obrażeń i szybsze ataki.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "zew_watahy",
+                "pole": "efekty.obrazenia",
+                "razy": 1.8
+              },
+              {
+                "umiejetnosc": "zew_watahy",
+                "pole": "efekty.szybkosc",
+                "razy": 2.0
               }
             ]
           }
