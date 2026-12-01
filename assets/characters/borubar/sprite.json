@@ -1,1 +1,42 @@
-{ "canvas": [92, 144], "pivot": [46, 143] }
+{
+ "canvas": [
+  160,
+  136
+ ],
+ "pivot": [
+  80,
+  132
+ ],
+ "fps": {
+  "idle": 2,
+  "walk": 8,
+  "attack": 0
+ },
+ "czasy": {
+  "idle": [
+   600,
+   400,
+   500,
+   400,
+   180,
+   450,
+   450,
+   450,
+   180
+  ],
+  "walk": [
+   130,
+   130,
+   130,
+   130,
+   130,
+   130
+  ],
+  "attack": [
+   120,
+   80,
+   220
+  ]
+ },
+ "_opis": "Pivot = punkt stóp. Klatki z projektu PixelWright \"Borubar\" (rig: leg_back, leg_front, body, arm). czasy = ms na klatkę (idle: oddech i łyk z kufla, walk: 6 klatek, attack: kopniak - ostatnia klatka = trafienie). Tylko kierunek east; w lewo odbicie (Actor.zwrot)."
+}

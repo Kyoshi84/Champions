@@ -126,6 +126,9 @@ func _process(delta: float) -> void:
 		for ev in sim.events:
 			_zdarzenie(ev)
 		sim.events.clear()
+	var krok := sim.borubar_x - borubar.position.x
+	if absf(krok) > 0.05:
+		borubar.zwrot(krok < 0.0)
 	borubar.position.x = sim.borubar_x
 	borubar.play("walk" if sim.borubar_idzie else "idle")
 	for i in goscie.size():

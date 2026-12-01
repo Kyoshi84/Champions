@@ -11,6 +11,9 @@ var wrog: bool = false
 var boss: bool = false
 var anims: Dictionary = {}
 var fps: Dictionary = {}
+var czasy: Dictionary = {}           # anim -> czasy klatek w ms (sprite.json "czasy"); ma pierwszeństwo przed fps
+var _piv: Vector2 = Vector2.ZERO
+var w_lewo: bool = false
 var spr: Sprite2D
 var anim: String = ""
 var _t: float = 0.0
@@ -41,6 +44,7 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 	wys = float(ph.get("h", 100))
 	var meta := Art.sprite_meta(folder)
 	fps = meta.get("fps", {})
+	czasy = meta.get("czasy", {})
 	for a in ["idle", "walk", "attack", "hurt", "death"]:
 		var fr := Art.frames(folder, a, dir)
 		if not fr.is_empty():
@@ -52,9 +56,10 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 		var piv: Array = meta.get("pivot", [0, 0])
 		var t: Texture2D = anims["idle"][0]
 		if meta.has("pivot"):
-			spr.offset = -Vector2(float(piv[0]), float(piv[1]))
+			_piv = Vector2(float(piv[0]), float(piv[1]))
 		else:
-			spr.offset = -Vector2(t.get_width() * 0.5, t.get_height())
+			_piv = Vector2(t.get_width() * 0.5, t.get_height())
+		spr.offset = -_piv
 		if _shader == null:
 			_shader = Shader.new()
 			_shader.code = SHADER_BLYSK
@@ -84,13 +89,39 @@ func play(a: String, petla: bool = true, czas: float = 0.4) -> void:
 	_czas_jednorazowy = czas
 	_klatka()
 
+## Odbicie w poziomie (postać idzie w lewo). Sprite'y są rysowane w kierunku east.
+func zwrot(lewo: bool) -> void:
+	if spr == null or lewo == w_lewo:
+		return
+	w_lewo = lewo
+	spr.flip_h = lewo
+	var w := float(spr.texture.get_width()) if spr.texture != null else _piv.x * 2.0
+	spr.offset = Vector2(-(w - _piv.x) if lewo else -_piv.x, -_piv.y)
+
+## Indeks klatki wg czasów z sprite.json (ms na klatkę). Pętla: czas rzeczywisty; jednorazowa: rozłożona na czas_jednorazowy proporcjonalnie.
+func _klatka_wg_czasow(ms: Array, n: int) -> int:
+	var suma := 0.0
+	for m in ms:
+		suma += float(m)
+	if suma <= 0.0:
+		return 0
+	var t := fmod(_t * 1000.0, suma) if _petla else clampf(_t / maxf(_czas_jednorazowy, 0.05), 0.0, 0.999) * suma
+	var acc := 0.0
+	for i in mini(ms.size(), n):
+		acc += float(ms[i])
+		if t < acc:
+			return i
+	return mini(ms.size(), n) - 1
+
 func _klatka() -> void:
 	if spr == null or not anims.has(anim):
 		return
 	var fr: Array = anims[anim]
 	var f := float(fps.get(anim, 6))
 	var i := 0
-	if _petla:
+	if czasy.has(anim) and czasy[anim] is Array and not (czasy[anim] as Array).is_empty():
+		i = _klatka_wg_czasow(czasy[anim], fr.size())
+	elif _petla:
 		i = int(_t * maxf(f, 1.0)) % fr.size()
 	else:
 		i = mini(fr.size() - 1, int(_t / maxf(_czas_jednorazowy, 0.05) * fr.size()))
