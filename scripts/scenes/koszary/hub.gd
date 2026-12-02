@@ -1,10 +1,10 @@
 class_name KHub
 extends RefCounted
-## 1. Główny Hub Koszar: sześć wejść do podekranów, skład w gotowości i skrót do misji. Żadnych szczegółów.
+## 1. Główny Hub Koszar: sześć wejść do podekranów (dwa rzędy po trzy), skład w gotowości i skrót do misji. Żadnych szczegółów.
 
 static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 	var v: VBoxContainer = k.pelny(Gk.vb(12), c)
-	# dwa rzędy kafli: walka (drużyna, formacja, misje, arena) i reszta (tawerna, sklep, osiągnięcia)
+	# dwa rzędy kafli: walka (formacja, misje, arena) i reszta (tawerna, sklep, osiągnięcia)
 	var rzad1 := Gk.hb(14)
 	var rzad2 := Gk.hb(14)
 	for r in [rzad1, rzad2]:
@@ -19,13 +19,14 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 			polegli += 1
 		elif Game.ranny(id):
 			ranni += 1
-	var druzyna := "Bohaterowie w Gwardii: %d" % Game.state["bohaterowie"].size()
 	var uwaga := ""
 	if ranni + polegli > 0:
 		uwaga = ("Ranni: %d" % ranni if ranni > 0 else "") + ("  ·  " if ranni > 0 and polegli > 0 else "") + ("W lazarecie: %d" % polegli if polegli > 0 else "")
-	_kafel(k, siatka, "druzyna", "miecze", "Drużyna", druzyna, uwaga, Gk.SZKARLAT_J)
-	_kafel(k, siatka, "formacja", "formacja", "Formacja", "W szyku %d z %d miejsc" % [Game.w_formacji().size(), Game.miejsca()],
-		"Wolne miejsce w szyku" if Game.w_formacji().size() < mini(Game.miejsca(), Game.state["bohaterowie"].size()) else "", Gk.ZLOTO_J)
+	elif Game.w_formacji().size() < mini(Game.miejsca(), Game.state["bohaterowie"].size()):
+		uwaga = "Wolne miejsce w szyku"
+	_kafel(k, siatka, "formacja", "formacja", "Formacja",
+		"Bohaterowie: %d  ·  w szyku %d z %d" % [Game.state["bohaterowie"].size(), Game.w_formacji().size(), Game.miejsca()],
+		uwaga, Gk.SZKARLAT_J if ranni + polegli > 0 else Gk.ZLOTO_J)
 
 	var ukonczone := 0
 	var nastepna := ""

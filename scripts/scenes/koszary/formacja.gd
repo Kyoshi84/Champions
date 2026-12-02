@@ -1,6 +1,6 @@
 class_name KFormacja
 extends RefCounted
-## 6. Formacja drużyny: ławka po lewej, szyk 2x5 pośrodku (przeciąganie albo dotknięcia), buffy pozycyjne po prawej.
+## 6. Formacja drużyny: przewijana lista bohaterów po lewej (dotknięcie otwiera kartę postaci), szyk 2x5 pośrodku (przeciąganie albo dotknięcia), buffy pozycyjne po prawej.
 ## p.tryb = "arena" ustawia osobny szyk areny (10 miejsc, bez limitu z kampanii).
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
@@ -18,7 +18,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 
 	# ---- ławka: wszyscy bohaterowie
 	var lewa := Gk.rama(12.0)
-	lewa.custom_minimum_size = Vector2(300, 0)
+	lewa.custom_minimum_size = Vector2(330, 0)
 	var lv := Gk.vb(8)
 	lewa.add_child(lv)
 	lv.add_child(Gk.naglowek("Bohaterowie", 20))
@@ -27,10 +27,12 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	for id in Data.hero_ids():
 		if not Game.ma(id):
 			continue
-		var karta := Gk.karta(func():
-			p["sel"] = "" if sel == id else id
-			k.odswiez(), sel == id, 6.0)
+		# dotknięcie wiersza otwiera kartę postaci; przycisk po prawej wybiera bohatera do ustawienia dotknięciami
+		var wiersz := Gk.hb(6)
+		var karta := Gk.karta(func(): k.idz("bohater", {"id": id}), sel == id, 6.0)
+		karta[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		karta[1].name = "lawka_" + str(id)
+		karta[1].tooltip_text = "Karta postaci"
 		karta[1].set_drag_forwarding(func(_poz): return _ciagnij(id, karta[1]), Callable(), Callable())
 		var rh := Gk.hb(10)
 		rh.add_child(Gk.portret(id, Vector2(52, 52), Gk.stan_bohatera(id)))
@@ -43,7 +45,16 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		rv.add_child(Gk.tekst("poz. %d  ·  %s" % [Game.poziom(id), _miejsce(id, kl)], 14, Gk.ZLOTO if Game.pole_bohatera(id, kl) != -1 else Gk.PRZYG, false))
 		rh.add_child(rv)
 		Gk.do_karty(karta, rh)
-		lista.add_child(karta[0])
+		wiersz.add_child(karta[0])
+		var wyb := Gk.przycisk("", func():
+			p["sel"] = "" if sel == id else id
+			k.odswiez(), sel == id, 46.0, 46.0, "formacja")
+		wyb.name = "wybierz_" + str(id)
+		wyb.tooltip_text = "Wybierz do ustawienia w szyku"
+		wyb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		wyb.set_drag_forwarding(func(_poz): return _ciagnij(id, wyb), Callable(), Callable())
+		wiersz.add_child(wyb)
+		lista.add_child(wiersz)
 	h.add_child(lewa)
 
 	# ---- szyk
@@ -120,7 +131,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	prawa.add_child(Gk.przewijany(pv))
 	if sel == "":
 		pv.add_child(Gk.naglowek("Jak ustawiać", 20))
-		pv.add_child(Gk.tekst("Przeciągnij bohatera z listy na pole albo dotknij bohatera, a potem pola.\n\nDotknięcie zajętego pola zamienia bohaterów miejscami. Dotknięcie własnego pola zdejmuje bohatera z szyku.\n\nWalczący wręcz dosięgają wroga tylko z przedniego rzędu. Strzelcy i magowie są bezpieczniejsi z tyłu.", 16, Gk.TEKST))
+		pv.add_child(Gk.tekst("Dotknij bohatera na liście, żeby otworzyć jego kartę postaci.\n\nPrzeciągnij bohatera z listy na pole albo dotknij przycisku szyku obok jego imienia, a potem pola.\n\nDotknięcie zajętego pola zamienia bohaterów miejscami. Dotknięcie własnego pola zdejmuje bohatera z szyku.\n\nWalczący wręcz dosięgają wroga tylko z przedniego rzędu. Strzelcy i magowie są bezpieczniejsi z tyłu.", 16, Gk.TEKST))
 	else:
 		pv.add_child(Gk.naglowek(str(Data.hero(sel)["imie"]), 20))
 		if sel_unit == null:

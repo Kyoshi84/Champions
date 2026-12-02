@@ -114,6 +114,51 @@ static func overlay(title: String, subtitle: String, buttons: Array) -> Control:
 		first.call_deferred("grab_focus")
 	return root
 
+## Okno w złotej ramie (ekran pod spodem lekko przyciemniony i zablokowany): tytuł, tekst i jeden przycisk potwierdzenia.
+## Dla prologu w karczmie - każdy tekst czeka na potwierdzenie gracza.
+static func ramka(title: String, text: String, btn_text: String, cb: Callable) -> Control:
+	var root := dim_root(0.45)
+	var center := CenterContainer.new()
+	full_rect(center)
+	root.add_child(center)
+	var p := PanelContainer.new()
+	var sb := panel_style(0.97)
+	sb.bg_color = Color(0.11, 0.06, 0.05, 0.97)
+	sb.border_color = GOLD
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(26)
+	sb.shadow_color = Color(0, 0, 0, 0.6)
+	sb.shadow_size = 10
+	p.add_theme_stylebox_override("panel", sb)
+	p.custom_minimum_size = Vector2(720, 0)
+	center.add_child(p)
+	# wewnętrzna cienka obwódka jak na ramkach Koszar
+	p.draw.connect(func():
+		p.draw_rect(Rect2(Vector2(8, 8), p.size - Vector2(16, 16)), Color(0.62, 0.48, 0.22, 0.7), false, 1.0))
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	p.add_child(vb)
+	if title != "":
+		var t := label(title, 38, RED)
+		t.name = "ramka_tytul"
+		vb.add_child(t)
+		var kreska := ColorRect.new()
+		kreska.color = Color(0.62, 0.48, 0.22, 0.8)
+		kreska.custom_minimum_size = Vector2(0, 2)
+		vb.add_child(kreska)
+	var s := label(text, 24)
+	s.name = "ramka_tekst"
+	s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	s.custom_minimum_size = Vector2(660, 0)
+	vb.add_child(s)
+	var btn := button(btn_text, cb, 240.0, 54.0)
+	btn.name = "ramka_ok"
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vb.add_child(btn)
+	btn.call_deferred("grab_focus")
+	return root
+
 static func icon(path: String, size: float = 40.0) -> TextureRect:
 	var trect := TextureRect.new()
 	if path != "" and ResourceLoader.exists(path):

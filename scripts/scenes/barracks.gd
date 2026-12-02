@@ -4,17 +4,16 @@ extends Control
 ## Każdy ekran to osobny plik w scripts/scenes/koszary/ i ma jedną funkcję. Po każdej zmianie stanu bieżący ekran
 ## buduje się od nowa z danych gry, więc widok nigdy nie rozjeżdża się ze stanem.
 ##
-## Hub ─┬─ Drużyna ── Bohater ─┬─ Rozwój i drzewko umiejętności
-##      │                      └─ Ekwipunek
-##      ├─ Formacja
+## Hub ─┬─ Formacja (przewijana lista bohaterów + szyk) ── Bohater ─┬─ Rozwój i drzewko umiejętności
+##      │                                                          └─ Ekwipunek
 ##      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-##      ├─ Tawerna „Złoty Prosiak” ── Najemnik ── rekrutacja
+##      ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── rekrutacja
 ##      ├─ Sklep (zamknięty)
 ##      ├─ Osiągnięcia
 ##      └─ Arena ── Drużyna areny (osobny szyk 10 bohaterów) ── potyczka
 
 const EKRANY := {
-	"hub": "Koszary Szkarłatnej Gwardii", "druzyna": "Drużyna", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
+	"hub": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
 	"ekwipunek": "Ekwipunek", "formacja": "Formacja drużyny", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
 	"tawerna": "Tawerna „Złoty Prosiak”", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
@@ -136,7 +135,6 @@ func _buduj() -> void:
 	v.add_child(_tresc)
 	var p := parametry()
 	match nazwa:
-		"druzyna": KDruzyna.buduj(self, _tresc, p)
 		"bohater": KBohater.buduj(self, _tresc, p)
 		"rozwoj": KRozwoj.buduj(self, _tresc, p)
 		"ekwipunek": KEkwipunek.buduj(self, _tresc, p)

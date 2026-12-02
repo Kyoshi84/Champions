@@ -139,7 +139,7 @@ func test_pelna_sciezka_w_koszarach():
 	await klik("btn_druzyna_areny")
 	assert_eq(k.ekran(), "formacja_areny")
 	assert_eq(Game.w_formacji("arena").size(), Game.state["bohaterowie"].size(), "pierwsze wejście układa drużynę areny")
-	await klik("lawka_ivo")
+	await klik("wybierz_ivo")
 	await klik("pole_3")
 	assert_eq(Game.pole_bohatera("ivo", "arena"), 3)
 	await klik("btn_wroc")

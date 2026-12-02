@@ -34,7 +34,8 @@ func klik(nazwa: String) -> void:
 
 func test_hub_prowadzi_do_kazdego_ekranu_i_z_powrotem():
 	assert_eq(k.ekran(), "hub")
-	for e in ["druzyna", "formacja", "misje", "tawerna", "sklep", "osiagniecia"]:
+	assert_null(k.znajdz("kafel_druzyna"), "sekcji Drużyna już nie ma - bohaterowie są na ekranie Formacji")
+	for e in ["formacja", "misje", "tawerna", "sklep", "osiagniecia"]:
 		await klik("kafel_" + e)
 		assert_eq(k.ekran(), e, "kafel otwiera ekran " + e)
 		await klik("btn_wroc")
@@ -43,9 +44,9 @@ func test_hub_prowadzi_do_kazdego_ekranu_i_z_powrotem():
 	assert_eq(k.ekran(), "misje")
 
 func test_sciezka_bohatera_i_powrot_herbem():
-	await klik("kafel_druzyna")
-	await klik("bohater_ivo")
-	assert_eq(k.ekran(), "bohater")
+	await klik("kafel_formacja")
+	await klik("lawka_ivo")
+	assert_eq(k.ekran(), "bohater", "dotknięcie bohatera na liście formacji otwiera kartę postaci")
 	await klik("btn_rozwoj")
 	assert_eq(k.ekran(), "rozwoj")
 	await klik("btn_wroc")
@@ -55,8 +56,17 @@ func test_sciezka_bohatera_i_powrot_herbem():
 	await klik("btn_nastepny")
 	assert_eq(str(k.parametry()["id"]), "borubar", "strzałka przechodzi do następnego bohatera")
 	await klik("btn_formacja")
+	assert_eq(k.ekran(), "formacja", "z karty otwartej w formacji przycisk Formacja wraca do formacji")
+	assert_eq(k.stos.size(), 2, "bez dokładania ekranów na stos")
+	assert_eq(str(k.parametry().get("sel", "")), "borubar", "z wybranym bohaterem z karty")
+	k.hub()
+	k.idz("bohater", {"id": "ivo"})
+	await wait_frames(2)
+	await klik("btn_formacja")
 	assert_eq(k.ekran(), "formacja")
-	assert_eq(k.stos.size(), 4)
+	assert_eq(k.stos.size(), 3, "z karty otwartej gdzie indziej formacja otwiera się jako nowy ekran")
+	k.idz("bohater", {"id": "ivo"})
+	await wait_frames(2)
 	await klik("btn_hub")
 	assert_eq(k.ekran(), "hub", "herb wraca do Hubu z dowolnej głębokości")
 	assert_eq(k.stos.size(), 1)
@@ -99,7 +109,7 @@ func test_ekwipunek_zaloz_i_zdejmij():
 func test_formacja_dotkniecia():
 	k.idz("formacja")
 	await wait_frames(2)
-	await klik("lawka_ivo")
+	await klik("wybierz_ivo")
 	await klik("pole_0")
 	assert_eq(Game.pole_bohatera("ivo"), 0, "dotknięcie pola przestawia wybranego bohatera")
 	await klik("pole_0")
@@ -113,6 +123,12 @@ func test_tawerna_rekrutacja():
 	await klik("kafel_tawerna")
 	await klik("najemnik_modraszka")
 	assert_eq(k.ekran(), "najemnik")
+	assert_eq(k.find_children("*", "LogoCC", true, false).size(), 1, "najemnik ma pełną kartę postaci")
+	assert_not_null(k.znajdz("btn_strona"), "z dwiema stronami jak karta bohatera")
+	assert_null(k.znajdz("btn_rozwoj"), "najemnika nie da się trenować przed werbunkiem")
+	assert_null(k.znajdz("btn_ekwipunek"), "ani zmieniać mu ekwipunku")
+	await klik("btn_strona")
+	assert_eq(int(k.parametry().get("strona", 1)), 2)
 	var korony := int(Game.state["korony"])
 	await klik("btn_rekrutuj")
 	assert_true(Game.ma("modraszka"))

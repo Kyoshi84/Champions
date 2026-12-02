@@ -316,7 +316,7 @@ static func tekstura(sciezka: String) -> Texture2D:
 		return load(sciezka)
 	return null
 
-## Oficjalny herb Gwardii na pergaminowym medalionie w złotej obręczy (rysunek herbu jest czarny, więc potrzebuje jasnego tła).
+## Oficjalny herb Gwardii na szkarłatnym medalionie w złotej obręczy.
 static func herb(rozmiar: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(rozmiar, rozmiar)
@@ -330,7 +330,11 @@ static func herb(rozmiar: float) -> Control:
 		c.draw_circle(s, r - 1.0, ZLOTO)
 		c.draw_circle(s, r - 3.5, SZKARLAT)
 		c.draw_circle(s, r - 6.0, ZLOTO_C)
-		c.draw_circle(s, r - 7.0, PERGAMIN.lightened(0.12))
+		# szkarłatne pole herbu: ciemniejsze przy obręczy, jaśniejsze w środku (czarne skrzydła dobrze na nim widać)
+		var pole := r - 7.0
+		for i in 8:
+			var u := float(i) / 7.0
+			c.draw_circle(s, pole * (1.0 - u * 0.55), Color(0.38, 0.04, 0.04).lerp(Color(0.72, 0.10, 0.08), u))
 		if tex != null:
 			var ts := tex.get_size()
 			var sk := (r - 8.0) * 1.8 / maxf(ts.x, ts.y)

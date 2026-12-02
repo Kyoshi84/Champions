@@ -23,7 +23,7 @@ func zamknij_opowiesci(scena: Node) -> void:
 		if not is_instance_valid(scena):
 			break
 		for l in scena.get_children():
-			if l is CanvasLayer and l.layer >= 40:
+			if l is CanvasLayer and l.layer >= 40 and not l.is_queued_for_deletion():
 				var btns := l.find_children("*", "Button", true, false)
 				if not btns.is_empty():
 					btns[0].pressed.emit()
@@ -32,6 +32,15 @@ func zamknij_opowiesci(scena: Node) -> void:
 		if not znaleziono:
 			break
 
+## Przycisk potwierdzenia w aktualnie otwartej ramce (pomija ramki już zamknięte, czekające na usunięcie).
+func przycisk_ramki(scena: Node) -> Button:
+	for l in scena.get_children():
+		if l is CanvasLayer and l.layer >= 40 and not l.is_queued_for_deletion():
+			var b := l.find_child("ramka_ok", true, false)
+			if b != null and not b.is_queued_for_deletion():
+				return b
+	return null
+
 func test_menu_i_karczma():
 	await wait_frames(2)
 	assert_true(main.current is MenuScene)
@@ -39,11 +48,22 @@ func test_menu_i_karczma():
 	await wait_frames(2)
 	var k: TavernScene = main.current
 	assert_false(k.aktywna, "przed startem jest plansza fabularna")
+	var ramka := przycisk_ramki(k)
+	assert_not_null(ramka, "tekst fabuły jest w ramce z przyciskiem potwierdzenia")
 	await zamknij_opowiesci(k)
-	assert_true(k.aktywna)
-	# gramy: strzał w gości tuż przed upadkiem kufla
+	assert_true(k.aktywna or k.podpowiedz_otwarta, "po wstępie gra rusza albo czeka podpowiedź")
+	# gramy: strzał w gości tuż przed upadkiem kufla; każda podpowiedź zatrzymuje grę w ramce do potwierdzenia
 	for i in 4000:
 		k._process(0.05)
+		if k.podpowiedz_otwarta:
+			assert_false(k.aktywna, "podczas podpowiedzi gra stoi")
+			var t := k.sim.time
+			k._process(0.05)
+			assert_eq(k.sim.time, t, "czas symulacji nie płynie, póki ramka jest otwarta")
+			var ok := przycisk_ramki(k)
+			assert_not_null(ok, "podpowiedź w ramce z przyciskiem")
+			ok.pressed.emit()
+			assert_true(k.aktywna, "po potwierdzeniu gra rusza dalej")
 		if not k.sim.kufel.is_empty() and float(k.sim.kufel["T"]) - float(k.sim.kufel["t"]) < 1.2:
 			for g in k.sim.klienci:
 				if g["aktywny"] and absf(float(g["x"]) - float(k.sim.kufel["x1"])) < 120.0:
@@ -52,6 +72,7 @@ func test_menu_i_karczma():
 		if k.sim.koniec:
 			break
 	assert_true(k.sim.koniec, "karczma ukończona")
+	assert_eq(k.podpowiedzi_pokazane, k.cfg["podpowiedzi"].size(), "każda podpowiedź pokazana raz, w ramce")
 	await zamknij_opowiesci(k)
 	await wait_frames(2)
 	assert_true(main.current is BattleScene, "po karczmie - ucieczka przez wieś")

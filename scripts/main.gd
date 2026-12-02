@@ -34,7 +34,8 @@ func go(ekran: String, params: Dictionary = {}) -> void:
 	add_child(n)
 
 ## Pełnoekranowa plansza fabularna: kolejne strony tekstu, na końcu wywołuje 'po'.
-func opowiesc(parent: Node, tytul: String, strony: Array, po: Callable, przycisk_konca: String = "Dalej") -> void:
+## w_ramce = każda strona w złotej ramce z przyciskiem potwierdzenia (prolog w karczmie), inaczej pełny ekran.
+func opowiesc(parent: Node, tytul: String, strony: Array, po: Callable, przycisk_konca: String = "Dalej", w_ramce: bool = false) -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 50
 	parent.add_child(layer)
@@ -44,13 +45,15 @@ func opowiesc(parent: Node, tytul: String, strony: Array, po: Callable, przycisk
 		if holder[0] != null:
 			holder[0].queue_free()
 		var ostatnia: bool = idx[0] >= strony.size() - 1
-		var ov := UiKit.overlay(tytul, str(strony[idx[0]]), [[przycisk_konca if ostatnia else "Dalej", func():
+		var dalej := func():
 			if ostatnia:
 				layer.queue_free()
 				po.call()
 			else:
 				idx[0] += 1
-				self_ref.call(self_ref)]])
+				self_ref.call(self_ref)
+		var napis: String = przycisk_konca if ostatnia else "Dalej"
+		var ov := UiKit.ramka(tytul, str(strony[idx[0]]), napis, dalej) if w_ramce else UiKit.overlay(tytul, str(strony[idx[0]]), [[napis, dalej]])
 		holder[0] = ov
 		layer.add_child(ov)
 	pokaz.call(pokaz)

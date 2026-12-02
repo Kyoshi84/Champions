@@ -5,6 +5,8 @@ extends RefCounted
 ##            Służba, Doświadczenie, Walka, Podsumowanie zdolności.
 ## Strona II: Historia i Rola w drużynie | ta sama środkowa kolumna | Umiejętności i talenty, Specjalizacja.
 ## Trening, ekwipunek i formacja to osobne ekrany - karta tylko do nich prowadzi.
+## Ta sama karta służy w Tawernie jako podgląd najemnika (bohater jeszcze nie w Gwardii): pokazuje go na poziomie 1
+## z ekwipunkiem startowym, zamiast treningu i ekwipunku ma przycisk werbunku, strzałki przechodzą po najemnikach.
 
 ## Sloty wyposażenia rozstawione wokół postaci jak lokacje trafień na karcie (z rzutami k100 dla klimatu).
 const LEWE := [["helm", "01–15"], ["bron", "16–35"], ["rekawice", "81–90"]]
@@ -13,14 +15,21 @@ const RODZAJ_ATAKU := {"wrecz": "Wręcz", "dystans": "Dystansowy", "magia": "Mag
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	var id := str(p.get("id", ""))
-	if not Game.ma(id):
-		k.pelny(Gk.tekst("Tego bohatera nie ma w Gwardii.", 20), c)
+	var wolny := not Game.ma(id)
+	if Data.hero(id).is_empty():
+		k.pelny(Gk.tekst("Nie ma takiego bohatera.", 20), c)
 		return
 	var strona := int(p.get("strona", 1))
 	var kolumny := Gk.hb(12)
 	kolumny.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var przew := Gk.przewijany(kolumny)
-	k.pelny(przew, c)
+	if wolny:        # najemnik: karta nad paskiem werbunku
+		var ramka: VBoxContainer = k.pelny(Gk.vb(8), c)
+		przew.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		ramka.add_child(przew)
+		ramka.add_child(_werbunek(k, id))
+	else:
+		k.pelny(przew, c)
 	var lewa := Gk.vb(6)
 	var srodek := Gk.vb(6)
 	var prawa := Gk.vb(6)
@@ -42,6 +51,52 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		k.odswiez(), false, 0.0, 40.0, "wstecz" if strona == 2 else "ksiega")
 	b.name = "btn_strona"
 	prawa.add_child(b)
+
+## Ekwipunek bohatera; najemnik z Tawerny pokazuje ten, z którym przyjdzie do Gwardii.
+static func ekwipunek(id: String) -> Dictionary:
+	return Game.ekwipunek(id) if Game.ma(id) else Data.hero(id).get("ekwipunek", {})
+
+static func zestaw(id: String) -> Dictionary:
+	return Game.zestaw(id) if Game.ma(id) else Progression.zbuduj(Data.hero(id), 1, "", ekwipunek(id))
+
+## Przycisk „Formacja” z karty: gdy kartę otwarto z ekranu formacji, wraca tam z tym bohaterem wybranym
+## (zamiast dokładać kolejny ekran na stos), inaczej otwiera formację.
+static func do_formacji(k: BarracksScene, id: String) -> void:
+	if k.stos.size() >= 2 and str(k.stos[k.stos.size() - 2][0]) in ["formacja", "formacja_areny"]:
+		k.stos[k.stos.size() - 2][1]["sel"] = id
+		k.wroc()
+	else:
+		k.idz("formacja", {"sel": id})
+
+## Pasek werbunku pod kartą najemnika: cena, stan sakiewki i przycisk.
+static func _werbunek(k: BarracksScene, id: String) -> Control:
+	var def := Data.hero(id)
+	var pas := Gk.rama(8.0, 0.9)
+	var dol := Gk.hb(12)
+	pas.add_child(dol)
+	var koszt := Game.koszt_zakupu(id)
+	dol.add_child(Gk.waluta("korona", "%d koron" % koszt, Gk.ZLOTO_J, 20))
+	var info := Gk.tekst("", 16, Gk.PRZYG, false)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dol.add_child(info)
+	var b := Gk.przycisk("Zwerbuj · %d koron" % koszt, func():
+		if Game.kup(id):
+			Audio.play("coin")
+			k.stos.pop_back()
+			k.idz("bohater", {"id": id})
+			k.odswiez("%s dołącza do Szkarłatnej Gwardii.%s" % [str(def["imie"]),
+				"" if Game.pole_bohatera(id) != -1 else " Czeka w rezerwie — w szyku nie ma wolnego miejsca."]), true, 340.0, 54.0, "korona")
+	b.name = "btn_rekrutuj"
+	b.add_theme_font_size_override("font_size", 20)
+	if not Game.moze_kupic(id):
+		info.text = "Brakuje %d koron. Korony zdobywasz w misjach." % maxi(0, koszt - int(Game.state["korony"]))
+		info.add_theme_color_override("font_color", Gk.SZKARLAT_J)
+		b.disabled = true
+	else:
+		info.text = "Po werbunku trafi do szyku, jeśli jest wolne miejsce — inaczej do rezerwy."
+	dol.add_child(b)
+	return pas
 
 # ---------------------------------------------------------------- lewa kolumna, strona I
 static func _postac(v: VBoxContainer, id: String) -> void:
@@ -66,7 +121,7 @@ static func _postac(v: VBoxContainer, id: String) -> void:
 	var s3 := KKarta.sekcja("Profil postaci", 6)
 	s3[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var start := Progression.zbuduj(def, 1, "", {})
-	var akt := Game.zestaw(id)
+	var akt := zestaw(id)
 	var c0: Dictionary = start["cechy"]
 	var c1: Dictionary = akt["cechy"]
 	var glowne: Array = []
@@ -92,7 +147,8 @@ static func _postac(v: VBoxContainer, id: String) -> void:
 # ---------------------------------------------------------------- prawa kolumna, strona I
 static func _sluzba(k: BarracksScene, v: VBoxContainer, id: String) -> void:
 	var def := Data.hero(id)
-	var z := Game.zestaw(id)
+	var z := zestaw(id)
+	var wolny := not Game.ma(id)
 	var s1 := KKarta.sekcja("Służba")
 	var kamp := "—"
 	for kp in Data.campaigns():
@@ -104,11 +160,12 @@ static func _sluzba(k: BarracksScene, v: VBoxContainer, id: String) -> void:
 	s1[1].add_child(KKarta.dwa_pola(KKarta.pole("Kampania", kamp), KKarta.pole("Rok", "2522 KI")))
 	s1[1].add_child(KKarta.pole("Rola", ", ".join(def.get("role", []))))
 	var szyk := Gk.hb(8)
-	szyk.add_child(KKarta.pole("Miejsce w szyku", KW.miejsce(id), Gk.ZLOTO if Game.pole_bohatera(id) != -1 else Gk.PRZYG))
-	var bf := Gk.przycisk("Formacja", func(): k.idz("formacja", {"sel": id}), false, 128.0, 30.0)
-	bf.name = "btn_formacja"
-	bf.add_theme_font_size_override("font_size", 15)
-	szyk.add_child(bf)
+	szyk.add_child(KKarta.pole("Miejsce w szyku", "Czeka w Tawernie" if wolny else KW.miejsce(id), Gk.ZLOTO if Game.pole_bohatera(id) != -1 else Gk.PRZYG))
+	if not wolny:
+		var bf := Gk.przycisk("Formacja", func(): do_formacji(k, id), false, 128.0, 30.0)
+		bf.name = "btn_formacja"
+		bf.add_theme_font_size_override("font_size", 15)
+		szyk.add_child(bf)
 	s1[1].add_child(szyk)
 	# zdrowie w jednym wierszu: pasek, krótki status, leczenie za korony (gdy potrzebne)
 	var zdr := Gk.hb(8)
@@ -154,10 +211,11 @@ static func _sluzba(k: BarracksScene, v: VBoxContainer, id: String) -> void:
 	var moze := Game.moze_awansowac(id) or Progression.moze_wybrac_spec(def, poz, Game.spec(id))
 	tr.add_child(KKarta.pole("Następny trening", "poziom maksymalny" if poz >= maks else "%d koron" % Game.koszt_awansu(id),
 		Gk.ZIELEN if Game.moze_awansowac(id) else Gk.TEKST))
-	var bt := Gk.przycisk("Trening", func(): k.idz("rozwoj", {"id": id}), moze, 128.0, 30.0, "awans")
-	bt.name = "btn_rozwoj"
-	bt.add_theme_font_size_override("font_size", 15)
-	tr.add_child(bt)
+	if not wolny:
+		var bt := Gk.przycisk("Trening", func(): k.idz("rozwoj", {"id": id}), moze, 128.0, 30.0, "awans")
+		bt.name = "btn_rozwoj"
+		bt.add_theme_font_size_override("font_size", 15)
+		tr.add_child(bt)
 	s2[1].add_child(tr)
 	v.add_child(s2[0])
 
@@ -235,10 +293,14 @@ static func _srodek(k: BarracksScene, v: VBoxContainer, p: Dictionary, id: Strin
 	h.add_child(fig)
 	h.add_child(_sloty(k, id, PRAWE))
 	var dol := Gk.hb(8)
-	var moi: Array = []
-	for hid in Data.hero_ids():
-		if Game.ma(hid):
-			moi.append(hid)
+	var wolny := not Game.ma(id)
+	var moi: Array = KTawerna.do_wynajecia() if wolny else []
+	if not wolny:
+		for hid in Data.hero_ids():
+			if Game.ma(hid):
+				moi.append(hid)
+	if not moi.has(id):
+		moi = [id]
 	var i := moi.find(id)
 	var poprz: String = moi[(i - 1 + moi.size()) % moi.size()]
 	var nast: String = moi[(i + 1) % moi.size()]
@@ -248,11 +310,18 @@ static func _srodek(k: BarracksScene, v: VBoxContainer, p: Dictionary, id: Strin
 	bp.name = "btn_poprzedni"
 	bp.disabled = moi.size() < 2
 	dol.add_child(bp)
-	var be := Gk.przycisk("Ekwipunek  (%d/%d)" % [Game.ekwipunek(id).size(), Data.items.get("sloty", []).size()],
-		func(): k.idz("ekwipunek", {"id": id}), false, 0.0, 40.0, "sakwa")
-	be.name = "btn_ekwipunek"
-	be.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dol.add_child(be)
+	if wolny:
+		var wy := Gk.tekst("Ekwipunek startowy  (%d/%d)" % [ekwipunek(id).size(), Data.items.get("sloty", []).size()], 16, Gk.PRZYG, false)
+		wy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		wy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dol.add_child(wy)
+	else:
+		var be := Gk.przycisk("Ekwipunek  (%d/%d)" % [Game.ekwipunek(id).size(), Data.items.get("sloty", []).size()],
+			func(): k.idz("ekwipunek", {"id": id}), false, 0.0, 40.0, "sakwa")
+		be.name = "btn_ekwipunek"
+		be.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dol.add_child(be)
 	var bn := Gk.przycisk("", func():
 		p["id"] = nast
 		k.odswiez(), false, 52.0, 40.0, "dalej")
@@ -267,12 +336,15 @@ static func _sloty(k: BarracksScene, id: String, lista: Array) -> VBoxContainer:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.custom_minimum_size = Vector2(118, 0)
 	var nazwy: Dictionary = Data.items.get("nazwy_slotow", {})
-	var ekw := Game.ekwipunek(id)
+	var ekw := ekwipunek(id)
+	var wolny := not Game.ma(id)
 	for wpis in lista:
 		var slot := str(wpis[0])
 		var it := Data.item(str(ekw.get(slot, "")))
 		var kol: Color = Gk.RZADKOSC.get(str(it.get("rzadkosc", "")), Gk.ZLOTO_C)
-		var karta := Gk.karta(func(): k.idz("ekwipunek", {"id": id, "slot": slot}), false, 6.0)
+		var karta := Gk.karta(func():
+			if not wolny:
+				k.idz("ekwipunek", {"id": id, "slot": slot}), false, 6.0)
 		karta[1].name = "karta_slot_" + slot
 		karta[1].tooltip_text = KW.opis_cech(it) if not it.is_empty() else "Pusty slot - dotknij, żeby coś założyć"
 		var w := Gk.vb(2)
@@ -318,7 +390,7 @@ static func _historia(v: VBoxContainer, id: String) -> void:
 
 static func _talenty(v: VBoxContainer, id: String) -> void:
 	var def := Data.hero(id)
-	var z := Game.zestaw(id)
+	var z := zestaw(id)
 	var s1 := KKarta.sekcja("Umiejętności i talenty", 8)
 	s1[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var lista := Gk.vb(8)

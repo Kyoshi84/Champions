@@ -98,11 +98,10 @@ Koszary to stos ekranów. Każdy ekran ma jedną funkcję; „Wróć” cofa o k
 przycisk „wstecz” w Androidzie działa jak „Wróć”. Układ rozciąga się na szersze i węższe proporcje ekranu.
 
 ```
-Hub ─┬─ Drużyna ── Bohater ─┬─ Rozwój i drzewko umiejętności
-     │                      └─ Ekwipunek
-     ├─ Formacja
+Hub ─┬─ Formacja (przewijana lista bohaterów + szyk 2×5) ── Bohater ─┬─ Rozwój i drzewko umiejętności
+     │                                                               └─ Ekwipunek
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-     ├─ Tawerna „Złoty Prosiak” ── Najemnik ── werbunek
+     ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
      ├─ Sklep (zamknięty)
      └─ Osiągnięcia
 ```

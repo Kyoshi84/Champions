@@ -2,6 +2,7 @@ class_name TavernScene
 extends Node2D
 ## Prolog, część 1: karczma "Pod Złotym Kuflem". Nauka strzelania.
 ## Borubar sam biega po kufle (TavernSim), gracz dotyka ekranu, żeby odepchnąć gości.
+## Każdy tekst (fabuła i podpowiedzi) pojawia się w ramce z przyciskiem potwierdzenia; na czas podpowiedzi gra stoi.
 
 var main: Node
 var sim := TavernSim.new()
@@ -13,8 +14,9 @@ var barman: Sprite2D
 var goscie: Array = []        # Array[Node2D]
 var kufel: Sprite2D
 var lbl_licznik: Label
-var lbl_podp: Label
 var aktywna: bool = false
+var podpowiedz_otwarta: bool = false
+var podpowiedzi_pokazane: int = 0
 var _etap: int = -1
 var py: float = 600.0
 
@@ -71,7 +73,7 @@ func _ready() -> void:
 	main.opowiesc(self, "Pod Złotym Kuflem", [
 		"Hufduhof, wieczór. W karczmie Borubara tłok jak nigdy - barman rzuca kufle przez całą salę, a kto pierwszy złapie, ten pije.",
 		"Borubar łapie kufle do beczki. Sam wie, dokąd biec - ty mu tylko pomagasz.\n\nDotknij ekranu, żeby strzelić piorunem z nieba. Strzał odpycha i spowalnia gości, którzy pchają się po kufel."
-	], func(): aktywna = true, "Zaczynamy")
+	], func(): aktywna = true, "Zaczynamy", true)
 
 func _sprite(path: String, pos: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -98,15 +100,6 @@ func _hud() -> void:
 	lbl_licznik = UiKit.outlined(UiKit.label("", 30, UiKit.GOLD, false))
 	lbl_licznik.position = Vector2(24, 16)
 	root.add_child(lbl_licznik)
-	var p := PanelContainer.new()
-	p.position = Vector2(240, 70)
-	p.custom_minimum_size = Vector2(800, 0)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(p)
-	lbl_podp = UiKit.label("", 22)
-	lbl_podp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl_podp.custom_minimum_size = Vector2(770, 0)
-	p.add_child(lbl_podp)
 	var skip := UiKit.button("Pomiń", _koniec, 130.0, 46.0)
 	skip.position = Vector2(1130, 14)
 	root.add_child(skip)
@@ -150,11 +143,23 @@ func _process(delta: float) -> void:
 		kufel.position = a.lerp(b, u) - Vector2(0, sin(u * PI) * 330.0)
 		kufel.rotation = u * TAU * 2.0
 	var e := sim.etap_podpowiedzi()
-	if e != _etap:
+	if aktywna and e != _etap and not sim.koniec:
 		_etap = e
-		lbl_podp.text = str(cfg.get("podpowiedzi", [""])[e])
+		_podpowiedz(str(cfg.get("podpowiedzi", [""])[e]))
 	lbl_licznik.text = "Kufle w beczce: %d/%d      Zabrane przez gości: %d" % [sim.zlapane, sim.cel(), sim.skradzione]
 	queue_redraw()
+
+## Nowa podpowiedź: gra staje, tekst w ramce, po potwierdzeniu gra rusza dalej.
+func _podpowiedz(tekst: String) -> void:
+	if tekst == "":
+		return
+	aktywna = false
+	podpowiedz_otwarta = true
+	podpowiedzi_pokazane += 1
+	main.opowiesc(self, "Wskazówka", [tekst], func():
+		podpowiedz_otwarta = false
+		if not _zakonczono:
+			aktywna = true, "Rozumiem", true)
 
 func _draw() -> void:
 	# cień w miejscu, gdzie spadnie kufel
@@ -197,8 +202,12 @@ func _koniec() -> void:
 		return
 	_zakonczono = true
 	aktywna = false
+	for l in get_children():        # otwarta podpowiedź znika - zastępuje ją zakończenie
+		if l is CanvasLayer and l.layer >= 40:
+			l.queue_free()
+	podpowiedz_otwarta = false
 	Audio.play("door")
 	main.opowiesc(self, "Szczury!", [
 		"Drzwi wylatują z zawiasów. Do karczmy wpadają szczuroludzie, a za nimi - coś znacznie gorszego.",
 		"Borubar zarzuca na plecy ostatnią pełną beczkę i ucieka przez wieś.\n\nDotykaj wrogów, żeby razić ich piorunami. Borubar jest twardy, ale sam się nie obroni."
-	], func(): main.go("bitwa", {"przygoda": "prolog_wies", "trudnosc": "normal"}), "W nogi!")
+	], func(): main.go("bitwa", {"przygoda": "prolog_wies", "trudnosc": "normal"}), "W nogi!", true)
