@@ -60,6 +60,8 @@ func load_game() -> bool:
 			state["sklep"][k] = []
 	if not state["sklep"].has("dostawa"):
 		state["sklep"]["dostawa"] = 0
+	_odblokuj_koszary()                                     # nowi bohaterowie w Koszarach także w starszych zapisach
+	_auto_formacja()
 	changed.emit()
 	return true
 
@@ -605,8 +607,18 @@ func ukoncz_prolog() -> void:
 	for id in Data.hero_ids():
 		if str(Data.hero(id).get("odblokowanie", {}).get("typ", "")) == "prolog":
 			_odblokuj(id)
+	_odblokuj_koszary()
 	_auto_formacja()
 	save()
+
+## Bohaterowie czekający w Koszarach (typ "koszary") dołączają za darmo, gdy gracz do nich dotrze po prologu.
+## Docelowo część z nich (np. Zygfryd) będzie odblokowywana w misji fabularnej.
+func _odblokuj_koszary() -> void:
+	if not bool(state.get("prolog_ukonczony", false)):
+		return
+	for id in Data.hero_ids():
+		if str(Data.hero(id).get("odblokowanie", {}).get("typ", "")) == "koszary":
+			_odblokuj(id)
 
 ## Nagrody za ukończenie przygody. Zwraca opis nagród do pokazania graczowi.
 func ukoncz_przygode(adv_id: String, trudnosc: String, rng: RandomNumberGenerator, mnoznik_klejnotow: float = 1.0) -> Dictionary:

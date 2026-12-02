@@ -12,6 +12,10 @@
     "skorzany_kubrak": { "nazwa": "Skórzany kubrak", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5, "Zr": 2 }, "opis": "Nie krępuje ruchów." },
     "kostur_ognia": { "nazwa": "Kostur Płomienia", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ursa"], "cechy": { "bron": 1.0, "Int": 2 }, "opis": "Zwieńczony tlącym się węglem." },
     "szata_ognia": { "nazwa": "Szata Kolegium", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "SW": 3 }, "opis": "Czerwień i złoto Aqshy." },
+    "luk_smoczego_cechu": { "nazwa": "Długi łuk Smoczego Cechu", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ciern"], "cechy": { "bron": 1.0, "US": 2 }, "opis": "Rzeźbiony w złote pnącza. Cierń nikomu go nie pożycza." },
+    "napiersnik_smoczego_cechu": { "nazwa": "Napierśnik Smoczego Cechu", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5, "Odp": 1 }, "opis": "Na pikowanym kaftanie w czerwień i błękit Cechu." },
+    "kostur_ulryka": { "nazwa": "Kostur Ulryka", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["zygfryd"], "cechy": { "bron": 1.0, "SW": 2 }, "opis": "Zwieńczony wilczym łbem. Zimny w dotyku nawet przy ogniu." },
+    "wilcza_skora_kaplana": { "nazwa": "Wilcza skóra kapłana", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5, "SW": 1 }, "opis": "Skóra wilka zabitego gołymi rękami." },
 
     "tarcza_strazy": { "nazwa": "Tarcza straży miejskiej", "slot": "dodatek", "rzadkosc": "common", "poziom": 2, "loot": true, "cechy": { "pancerz": 1.0 }, "opis": "Herb Carroburga ledwo widać spod wgnieceń." },
     "szyszak": { "nazwa": "Szyszak", "slot": "helm", "rzadkosc": "common", "poziom": 2, "loot": true, "cechy": { "pancerz": 0.5, "odp_ogluszenie": 0.2 }, "opis": "Chroni głowę - ogłuszenia trwają krócej." },
@@ -26,8 +30,8 @@
 
     "kord_gwardii": { "nazwa": "Kord Gwardii", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ivo", "borubar"], "sklep": true, "cena": 40, "cechy": { "bron": 1.0, "WW": 1, "K": 1 }, "opis": "Krótki, ciężki, wydawany ze zbrojowni Gwardii." },
     "palka_debowa": { "nazwa": "Dębowa pałka", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["borubar", "ivo"], "sklep": true, "cena": 35, "cechy": { "bron": 1.0, "K": 1, "Odp": 1 }, "opis": "Karczemny argument ostateczny." },
-    "krotki_luk": { "nazwa": "Krótki łuk", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["modraszka"], "sklep": true, "cena": 40, "cechy": { "bron": 1.0, "US": 1, "Zr": 1 }, "opis": "Poręczny w ciasnych zaułkach Carroburga." },
-    "luk_jesionowy": { "nazwa": "Łuk jesionowy", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["modraszka"], "sklep": true, "cena": 40, "cechy": { "bron": 1.0, "US": 1, "Sz": 1 }, "opis": "Szybki naciąg, lekka cięciwa." },
+    "krotki_luk": { "nazwa": "Krótki łuk", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["modraszka", "ciern"], "sklep": true, "cena": 40, "cechy": { "bron": 1.0, "US": 1, "Zr": 1 }, "opis": "Poręczny w ciasnych zaułkach Carroburga." },
+    "luk_jesionowy": { "nazwa": "Łuk jesionowy", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["modraszka", "ciern"], "sklep": true, "cena": 40, "cechy": { "bron": 1.0, "US": 1, "Sz": 1 }, "opis": "Szybki naciąg, lekka cięciwa." },
     "rozdzka_zarzewia": { "nazwa": "Różdżka Żarzewia", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ursa"], "sklep": true, "cena": 45, "cechy": { "bron": 1.0, "Int": 1, "Op": 1 }, "opis": "Osmalona na końcu. Pachnie siarką." },
     "przeszywanica": { "nazwa": "Przeszywanica", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "sklep": true, "cena": 35, "cechy": { "pancerz": 0.5, "Odp": 1, "Zyw": 1 }, "opis": "Watowany kaftan pod kolczugę - albo zamiast niej." },
     "skorznia_zwiadowcy": { "nazwa": "Skórznia zwiadowcy", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "sklep": true, "cena": 35, "cechy": { "pancerz": 0.5, "Zr": 1, "Sz": 1 }, "opis": "Cicha i lekka." },

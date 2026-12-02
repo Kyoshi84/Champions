@@ -442,6 +442,8 @@ func _atak(att: CUnit, cel: CUnit) -> void:
 func _trafienie(att: CUnit, t: CUnit, typ: String, mnoznik: float, specjalny: Dictionary, kryt: bool = false) -> void:
 	var dmg := Wfrp.obrazenia(typ, float(att.atak.get("bron", 1.0)), att.cechy, t.cechy, t.pancerz, mnoznik, kryt)
 	dmg *= 1.0 - float(t.aury.get("redukcja", 0.0))
+	if typ == "magia":
+		dmg *= 1.0 - float(t.aury.get("redukcja_magii", 0.0))      # np. Płaszcz Ulryka
 	dmg *= 1.0 - t.status("tarcza")
 	_zadaj(t, dmg, typ, kryt)
 	if not t.alive:
@@ -559,6 +561,16 @@ func uzyj_ult(h: CUnit) -> bool:
 		"tarcza_druzyny":
 			for o in heroes:
 				_status(o, "tarcza", float(u.get("moc", 0.5)), float(u.get("czas", 5.0)))
+				if float(u.get("wzmocnienie", 0.0)) > 0.0:
+					_status(o, "wzmocnienie", float(u.get("wzmocnienie", 0.0)), float(u.get("wzmocnienie_czas", 6.0)))
+		"salwa_wszystkich":
+			# każdy wróg na polu dostaje strzałę bohatera (obrażenia fizyczne, pancerz działa)
+			var bron := float(h.atak.get("bron", 1.0))
+			for e in enemies.duplicate():
+				if e.alive and e.x <= float(B.get("ekran_x", 1260)):
+					var kryt := rng.randf() < Wfrp.szansa_krytyka("dystans", h.cechy)
+					var dmg := Wfrp.obrazenia("dystans", bron, h.cechy, e.cechy, e.pancerz, float(u.get("mnoznik", 1.5)), kryt)
+					_zadaj(e, dmg * (1.0 - float(e.aury.get("redukcja", 0.0))), "dystans", kryt)
 	enemies = enemies.filter(func(e): return e.alive)
 	_sprawdz_koniec()
 	return true

@@ -17,8 +17,9 @@ Stan: **szkielet mechaniki** — grywalny przepływ od prologu do pierwszych prz
 4. **Walka automatyczna** na kolejnych planszach, boss co piątą, trzy przygody, trudności Normal / Hard / Hardcore.
 5. **Zapis gry** po każdej zmianie.
 
-Bohaterowie: Ivo Eggert (DPS wręcz), Borubar (tank, złoto, leczenie), Modraszka (łuczniczka, spowolnienie, szybkość),
-Ursa (magia ognia — omija pancerz).
+Bohaterowie: Ivo Eggert (DPS wręcz), Borubar (tank, złoto, leczenie), Modraszka (łuczniczka Smoczego Cechu, spowolnienie, szybkość),
+Ursa (magia ognia — omija pancerz), Cierń (łucznik Smoczego Cechu — najmocniejszy strzelec, najemnik z tawerny),
+Zygfryd (Najwyższy Kapłan Ulryka — aury wzmacniające i chroniące przed czarami; czeka w Koszarach).
 
 ## Jak uruchomić
 
