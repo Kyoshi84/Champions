@@ -6,7 +6,7 @@ plac.jpg     - GŁÓWNY EKRAN KOSZAR (Hub): nocny plac Szkarłatnej Gwardii, 167
 
 Tła pozostałych ekranów Koszar (opcjonalne). Gdy pliku nie ma, gra rysuje tło sama.
   tlo.png      - ekrany Formacji i bohatera (twierdza Carroburg nocą), dowolny rozmiar, najlepiej 1920x1080 lub szersze
-  tawerna.png  - Tawerna "Złoty Prosiak" (gdy brak: przyciemnione tło karczmy z prologu)
+  tawerna.png  - Tawerna "Tłusty Prosiak" (gdy brak: przyciemnione tło karczmy z prologu)
   misje.png    - ekrany misji (gdy brak: przyciemniona wieś Hufduhof)
   sklep.png    - Sklep / kram kupca (gdy brak: tlo.png)
 Obraz jest skalowany tak, żeby wypełnić ekran (środek zawsze widoczny) i przyciemniany pod interfejs.

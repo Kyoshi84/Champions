@@ -1,6 +1,6 @@
 class_name KTawerna
 extends RefCounted
-## 9. Tawerna „Złoty Prosiak”: lista bohaterów do zwerbowania -> pełna karta postaci najemnika -> rekrutacja za korony.
+## 9. Tawerna „Tłusty Prosiak”: lista bohaterów do zwerbowania -> pełna karta postaci najemnika -> rekrutacja za korony.
 
 static func do_wynajecia() -> Array:
 	var out: Array = []
@@ -11,7 +11,7 @@ static func do_wynajecia() -> Array:
 
 static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 	var v: VBoxContainer = k.pelny(Gk.vb(12), c)
-	v.add_child(Gk.pergamin("Karczmarz „Złotego Prosiaka” zna każdego, kto w Carroburgu szuka zajęcia dla miecza, łuku albo zaklęcia. Postaw kolejkę, połóż korony na stół — a ktoś się przysiądzie."))
+	v.add_child(Gk.pergamin("Karczmarz „Tłustego Prosiaka” zna każdego, kto w Carroburgu szuka zajęcia dla miecza, łuku albo zaklęcia. Postaw kolejkę, połóż korony na stół — a ktoś się przysiądzie."))
 	var lista := do_wynajecia()
 	if lista.is_empty():
 		var r := Gk.rama(20.0)

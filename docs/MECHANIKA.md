@@ -101,7 +101,7 @@ przycisk „wstecz” w Androidzie działa jak „Wróć”. Układ rozciąga si
 Hub (nocny plac) ─┬─ Formacja (przewijana lista bohaterów + szyk 2×5) ── Bohater ─┬─ Rozwój i drzewko umiejętności
      │                                                               └─ Ekwipunek
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-     ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
+     ├─ Tawerna „Tłusty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
      ├─ Sklep (zamknięty)
      └─ Osiągnięcia
 ```

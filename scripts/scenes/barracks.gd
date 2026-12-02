@@ -7,7 +7,7 @@ extends Control
 ## Hub (nocny plac, klikalne budynki) ─┬─ Formacja (przewijana lista bohaterów + szyk) ── Bohater ─┬─ Rozwój i drzewko umiejętności
 ##      │                                                          └─ Ekwipunek
 ##      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-##      ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── rekrutacja
+##      ├─ Tawerna „Tłusty Prosiak” ── Najemnik (pełna karta postaci) ── rekrutacja
 ##      ├─ Sklep (zamknięty)
 ##      ├─ Osiągnięcia
 ##      └─ Arena ── Drużyna areny (osobny szyk 10 bohaterów) ── potyczka
@@ -15,7 +15,7 @@ extends Control
 const EKRANY := {
 	"hub": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
 	"ekwipunek": "Ekwipunek", "formacja": "Formacja drużyny", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
-	"tawerna": "Tawerna „Złoty Prosiak”", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
+	"tawerna": "Tawerna „Tłusty Prosiak”", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
 
 var main: Node
