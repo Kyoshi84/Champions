@@ -3,7 +3,7 @@
   "sloty": ["bron", "dodatek", "helm", "zbroja", "rekawice", "amulet", "wstega"],
   "nazwy_slotow": { "bron": "Broń", "dodatek": "Tarcza / dodatek", "helm": "Hełm", "zbroja": "Zbroja", "rekawice": "Rękawice", "amulet": "Amulet", "wstega": "Wstęga ochronna" },
   "przedmioty": {
-    "miecz_dwureczny": { "nazwa": "Miecz dwuręczny Gwardii", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ivo"], "cechy": { "bron": 1.0, "WW": 2 }, "opis": "Służbowy zweihänder Szkarłatnej Gwardii." },
+    "miecz_dwureczny": { "nazwa": "Miecz dwuręczny Gwardii", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ivo", "pia", "ignacy", "thomas", "slavko"], "cechy": { "bron": 1.0, "WW": 2 }, "opis": "Służbowy zweihänder Szkarłatnej Gwardii." },
     "kaftan_gwardii": { "nazwa": "Kaftan Gwardii", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5 }, "opis": "Czerwono-czarny, pikowany." },
     "beret_gwardii": { "nazwa": "Beret z piórem", "slot": "helm", "rzadkosc": "common", "poziom": 1, "cechy": { "Ogd": 3 }, "opis": "Bardziej ozdoba niż ochrona." },
     "beczka_piwa": { "nazwa": "Beczka piwa", "slot": "dodatek", "rzadkosc": "uncommon", "poziom": 1, "tylko": ["borubar"], "cechy": { "pancerz": 1.0, "Zyw": 2 }, "opis": "Dębowa. Zatrzymuje ciosy lepiej niż niejedna tarcza." },

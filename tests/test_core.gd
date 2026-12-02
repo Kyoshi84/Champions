@@ -144,3 +144,13 @@ func test_dane_sa_spojne():
 		assert_true(Data.music.get("tracks", {}).has(str(adv.get("muzyka", ""))), adv_id + ": muzyka istnieje")
 	for t in Data.music.get("tracks", {}):
 		assert_true(FileAccess.file_exists(str(Data.music["tracks"][t]["file"])), "plik muzyki " + t)
+
+func test_gwardzisci_maja_animacje() -> void:
+	for id in ["pia", "ignacy", "thomas", "slavko"]:
+		var d := Data.hero(id)
+		assert_false(d.is_empty(), "%s w heroes.json" % id)
+		assert_true(Data.hero_ids().has(id))
+		var g := str(d["grafika"])
+		for anim in ["idle", "walk", "attack", "death"]:
+			assert_gt(Art.frames(g, anim, "east").size(), 1, "%s: %s" % [id, anim])
+		assert_true(ResourceLoader.exists(str(d["portret"])), "%s: portret" % id)

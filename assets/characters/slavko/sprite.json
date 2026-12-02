@@ -1,0 +1,45 @@
+{
+ "canvas": [
+  256,
+  168
+ ],
+ "pivot": [
+  164,
+  164
+ ],
+ "fps": {
+  "idle": 2,
+  "walk": 8,
+  "attack": 0,
+  "death": 6
+ },
+ "czasy": {
+  "idle": [
+   600,
+   500
+  ],
+  "walk": [
+   120,
+   120,
+   120,
+   120,
+   120,
+   120
+  ],
+  "attack": [
+   120,
+   140,
+   60,
+   220
+  ],
+  "death": [
+   120,
+   160,
+   160,
+   120,
+   100,
+   400
+  ]
+ },
+ "_opis": "Pivot = punkt stóp. Klatki z rigu w projekcie PixelWright \"Szkarłatna Gwardia\" (root, leg_l, leg_r, body, sword). czasy = ms na klatkę. attack: ostatnia klatka = trafienie; death = upadek rannego. Tylko kierunek east."
+}

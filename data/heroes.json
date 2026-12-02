@@ -4,7 +4,11 @@
     "ivo",
     "borubar",
     "modraszka",
-    "ursa"
+    "ursa",
+    "pia",
+    "ignacy",
+    "thomas",
+    "slavko"
   ],
   "bohaterowie": {
     "ivo": {
@@ -687,6 +691,570 @@
                 "umiejetnosc": "plonacy_orez",
                 "pole": "efekty.obrazenia",
                 "razy": 1.3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pia": {
+      "imie": "Pia",
+      "profesja": "Gwardzista Szkarłatnej Gwardii",
+      "role": [
+        "DPS"
+      ],
+      "opis": "Szeregowy gwardzista z mieczem dwuręcznym. Tymczasowo wszyscy gwardziści mają te same cechy i umiejętności.",
+      "grafika": "res://assets/characters/pia",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Żołnierz",
+        "wiek": "—",
+        "plec": "Kobieta",
+        "oczy": "—",
+        "wlosy": "—",
+        "waga": "—",
+        "wzrost": "—",
+        "znak": "—",
+        "rodzenstwo": "—",
+        "urodzony": "Carroburg, Middenland",
+        "znaki": "—"
+      },
+      "tytul": "Gwardzista Szkarłatnej Gwardii",
+      "fabula": "Członek Szkarłatnej Gwardii Carroburga. Historia postaci zostanie dopisana.",
+      "portret_kadr": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "portret": "res://assets/characters/pia/portrait.png",
+      "placeholder": {
+        "kolor": "#b0282a",
+        "w": 46,
+        "h": 124
+      },
+      "odblokowanie": {
+        "typ": "sklep",
+        "koszt": 150
+      },
+      "profil": {
+        "WW": 36,
+        "US": 28,
+        "K": 34,
+        "Odp": 34,
+        "Zr": 30,
+        "Int": 26,
+        "SW": 30,
+        "Ogd": 28,
+        "Zyw": 11,
+        "Sz": 4,
+        "A": 1,
+        "Op": 35,
+        "CP": 35
+      },
+      "wzrost": {
+        "WW": 1.2,
+        "K": 1.2,
+        "Odp": 1.0,
+        "Zr": 0.4,
+        "Zyw": 0.6
+      },
+      "atak": {
+        "nazwa": "Cięcie mieczem",
+        "typ": "wrecz",
+        "bron": 4.0,
+        "czas": 5.0,
+        "zasieg": 200,
+        "cel": "najblizszy",
+        "dzwiek": "swing_heavy"
+      },
+      "ekwipunek": {
+        "bron": "miecz_dwureczny",
+        "zbroja": "kaftan_gwardii"
+      },
+      "umiejetnosci": [
+        {
+          "id": "mocne_ciecie",
+          "prog": 3,
+          "typ": "atak_mnoznik",
+          "nazwa": "Mocne cięcie",
+          "mnoznik": 1.25,
+          "opis": "Zwykły cios zadaje o 25% więcej obrażeń."
+        },
+        {
+          "id": "szerokie_ciecie",
+          "prog": 5,
+          "typ": "co_n_atak",
+          "nazwa": "Szerokie cięcie",
+          "n": 4,
+          "mnoznik": 1.8,
+          "promien": 80,
+          "odrzut": 0,
+          "ogluszenie": 0.0,
+          "opis": "Co czwarty cios to szeroki zamach raniący wszystkich wrogów wokół celu."
+        },
+        {
+          "id": "ramie_w_ramie",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Ramię w ramię",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "redukcja": 0.08
+          },
+          "opis": "Bohaterowie na sąsiednich polach otrzymują o 8% mniej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "miecznik",
+            "nazwa": "Miecznik",
+            "opis": "Mocniejszy zwykły cios i szersze Szerokie cięcie.",
+            "modyfikacje": [
+              {
+                "atak": "bron",
+                "razy": 1.25
+              },
+              {
+                "umiejetnosc": "szerokie_ciecie",
+                "pole": "promien",
+                "razy": 1.3
+              }
+            ]
+          },
+          {
+            "id": "tarcza_szeregu",
+            "nazwa": "Tarcza szeregu",
+            "opis": "Ramię w ramię chroni mocniej.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "ramie_w_ramie",
+                "pole": "efekty.redukcja",
+                "razy": 1.6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ignacy": {
+      "imie": "Ignacy",
+      "profesja": "Gwardzista Szkarłatnej Gwardii",
+      "role": [
+        "DPS"
+      ],
+      "opis": "Szeregowy gwardzista z mieczem dwuręcznym. Tymczasowo wszyscy gwardziści mają te same cechy i umiejętności.",
+      "grafika": "res://assets/characters/ignacy",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Żołnierz",
+        "wiek": "—",
+        "plec": "Mężczyzna",
+        "oczy": "—",
+        "wlosy": "—",
+        "waga": "—",
+        "wzrost": "—",
+        "znak": "—",
+        "rodzenstwo": "—",
+        "urodzony": "Carroburg, Middenland",
+        "znaki": "—"
+      },
+      "tytul": "Gwardzista Szkarłatnej Gwardii",
+      "fabula": "Członek Szkarłatnej Gwardii Carroburga. Historia postaci zostanie dopisana.",
+      "portret_kadr": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "portret": "res://assets/characters/ignacy/portrait.png",
+      "placeholder": {
+        "kolor": "#a8262a",
+        "w": 46,
+        "h": 124
+      },
+      "odblokowanie": {
+        "typ": "sklep",
+        "koszt": 150
+      },
+      "profil": {
+        "WW": 36,
+        "US": 28,
+        "K": 34,
+        "Odp": 34,
+        "Zr": 30,
+        "Int": 26,
+        "SW": 30,
+        "Ogd": 28,
+        "Zyw": 11,
+        "Sz": 4,
+        "A": 1,
+        "Op": 35,
+        "CP": 35
+      },
+      "wzrost": {
+        "WW": 1.2,
+        "K": 1.2,
+        "Odp": 1.0,
+        "Zr": 0.4,
+        "Zyw": 0.6
+      },
+      "atak": {
+        "nazwa": "Cięcie mieczem",
+        "typ": "wrecz",
+        "bron": 4.0,
+        "czas": 5.0,
+        "zasieg": 200,
+        "cel": "najblizszy",
+        "dzwiek": "swing_heavy"
+      },
+      "ekwipunek": {
+        "bron": "miecz_dwureczny",
+        "zbroja": "kaftan_gwardii"
+      },
+      "umiejetnosci": [
+        {
+          "id": "mocne_ciecie",
+          "prog": 3,
+          "typ": "atak_mnoznik",
+          "nazwa": "Mocne cięcie",
+          "mnoznik": 1.25,
+          "opis": "Zwykły cios zadaje o 25% więcej obrażeń."
+        },
+        {
+          "id": "szerokie_ciecie",
+          "prog": 5,
+          "typ": "co_n_atak",
+          "nazwa": "Szerokie cięcie",
+          "n": 4,
+          "mnoznik": 1.8,
+          "promien": 80,
+          "odrzut": 0,
+          "ogluszenie": 0.0,
+          "opis": "Co czwarty cios to szeroki zamach raniący wszystkich wrogów wokół celu."
+        },
+        {
+          "id": "ramie_w_ramie",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Ramię w ramię",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "redukcja": 0.08
+          },
+          "opis": "Bohaterowie na sąsiednich polach otrzymują o 8% mniej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "miecznik",
+            "nazwa": "Miecznik",
+            "opis": "Mocniejszy zwykły cios i szersze Szerokie cięcie.",
+            "modyfikacje": [
+              {
+                "atak": "bron",
+                "razy": 1.25
+              },
+              {
+                "umiejetnosc": "szerokie_ciecie",
+                "pole": "promien",
+                "razy": 1.3
+              }
+            ]
+          },
+          {
+            "id": "tarcza_szeregu",
+            "nazwa": "Tarcza szeregu",
+            "opis": "Ramię w ramię chroni mocniej.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "ramie_w_ramie",
+                "pole": "efekty.redukcja",
+                "razy": 1.6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "thomas": {
+      "imie": "Thomas",
+      "profesja": "Gwardzista Szkarłatnej Gwardii",
+      "role": [
+        "DPS"
+      ],
+      "opis": "Szeregowy gwardzista z mieczem dwuręcznym. Tymczasowo wszyscy gwardziści mają te same cechy i umiejętności.",
+      "grafika": "res://assets/characters/thomas",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Żołnierz",
+        "wiek": "—",
+        "plec": "Mężczyzna",
+        "oczy": "—",
+        "wlosy": "—",
+        "waga": "—",
+        "wzrost": "—",
+        "znak": "—",
+        "rodzenstwo": "—",
+        "urodzony": "Carroburg, Middenland",
+        "znaki": "—"
+      },
+      "tytul": "Gwardzista Szkarłatnej Gwardii",
+      "fabula": "Członek Szkarłatnej Gwardii Carroburga. Historia postaci zostanie dopisana.",
+      "portret_kadr": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "portret": "res://assets/characters/thomas/portrait.png",
+      "placeholder": {
+        "kolor": "#c0302c",
+        "w": 46,
+        "h": 124
+      },
+      "odblokowanie": {
+        "typ": "sklep",
+        "koszt": 150
+      },
+      "profil": {
+        "WW": 36,
+        "US": 28,
+        "K": 34,
+        "Odp": 34,
+        "Zr": 30,
+        "Int": 26,
+        "SW": 30,
+        "Ogd": 28,
+        "Zyw": 11,
+        "Sz": 4,
+        "A": 1,
+        "Op": 35,
+        "CP": 35
+      },
+      "wzrost": {
+        "WW": 1.2,
+        "K": 1.2,
+        "Odp": 1.0,
+        "Zr": 0.4,
+        "Zyw": 0.6
+      },
+      "atak": {
+        "nazwa": "Cięcie mieczem",
+        "typ": "wrecz",
+        "bron": 4.0,
+        "czas": 5.0,
+        "zasieg": 200,
+        "cel": "najblizszy",
+        "dzwiek": "swing_heavy"
+      },
+      "ekwipunek": {
+        "bron": "miecz_dwureczny",
+        "zbroja": "kaftan_gwardii"
+      },
+      "umiejetnosci": [
+        {
+          "id": "mocne_ciecie",
+          "prog": 3,
+          "typ": "atak_mnoznik",
+          "nazwa": "Mocne cięcie",
+          "mnoznik": 1.25,
+          "opis": "Zwykły cios zadaje o 25% więcej obrażeń."
+        },
+        {
+          "id": "szerokie_ciecie",
+          "prog": 5,
+          "typ": "co_n_atak",
+          "nazwa": "Szerokie cięcie",
+          "n": 4,
+          "mnoznik": 1.8,
+          "promien": 80,
+          "odrzut": 0,
+          "ogluszenie": 0.0,
+          "opis": "Co czwarty cios to szeroki zamach raniący wszystkich wrogów wokół celu."
+        },
+        {
+          "id": "ramie_w_ramie",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Ramię w ramię",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "redukcja": 0.08
+          },
+          "opis": "Bohaterowie na sąsiednich polach otrzymują o 8% mniej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "miecznik",
+            "nazwa": "Miecznik",
+            "opis": "Mocniejszy zwykły cios i szersze Szerokie cięcie.",
+            "modyfikacje": [
+              {
+                "atak": "bron",
+                "razy": 1.25
+              },
+              {
+                "umiejetnosc": "szerokie_ciecie",
+                "pole": "promien",
+                "razy": 1.3
+              }
+            ]
+          },
+          {
+            "id": "tarcza_szeregu",
+            "nazwa": "Tarcza szeregu",
+            "opis": "Ramię w ramię chroni mocniej.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "ramie_w_ramie",
+                "pole": "efekty.redukcja",
+                "razy": 1.6
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "slavko": {
+      "imie": "Slavko",
+      "profesja": "Gwardzista Szkarłatnej Gwardii",
+      "role": [
+        "DPS"
+      ],
+      "opis": "Szeregowy gwardzista z mieczem dwuręcznym. Tymczasowo wszyscy gwardziści mają te same cechy i umiejętności.",
+      "grafika": "res://assets/characters/slavko",
+      "karta": {
+        "rasa": "Człowiek (Imperium)",
+        "profesja_poprzednia": "Żołnierz",
+        "wiek": "—",
+        "plec": "Mężczyzna",
+        "oczy": "—",
+        "wlosy": "—",
+        "waga": "—",
+        "wzrost": "—",
+        "znak": "—",
+        "rodzenstwo": "—",
+        "urodzony": "Carroburg, Middenland",
+        "znaki": "—"
+      },
+      "tytul": "Gwardzista Szkarłatnej Gwardii",
+      "fabula": "Członek Szkarłatnej Gwardii Carroburga. Historia postaci zostanie dopisana.",
+      "portret_kadr": [
+        0.15,
+        0.0,
+        0.7
+      ],
+      "portret": "res://assets/characters/slavko/portrait.png",
+      "placeholder": {
+        "kolor": "#7a2a2a",
+        "w": 46,
+        "h": 124
+      },
+      "odblokowanie": {
+        "typ": "sklep",
+        "koszt": 150
+      },
+      "profil": {
+        "WW": 36,
+        "US": 28,
+        "K": 34,
+        "Odp": 34,
+        "Zr": 30,
+        "Int": 26,
+        "SW": 30,
+        "Ogd": 28,
+        "Zyw": 11,
+        "Sz": 4,
+        "A": 1,
+        "Op": 35,
+        "CP": 35
+      },
+      "wzrost": {
+        "WW": 1.2,
+        "K": 1.2,
+        "Odp": 1.0,
+        "Zr": 0.4,
+        "Zyw": 0.6
+      },
+      "atak": {
+        "nazwa": "Cięcie mieczem",
+        "typ": "wrecz",
+        "bron": 4.0,
+        "czas": 5.0,
+        "zasieg": 200,
+        "cel": "najblizszy",
+        "dzwiek": "swing_heavy"
+      },
+      "ekwipunek": {
+        "bron": "miecz_dwureczny",
+        "zbroja": "kaftan_gwardii"
+      },
+      "umiejetnosci": [
+        {
+          "id": "mocne_ciecie",
+          "prog": 3,
+          "typ": "atak_mnoznik",
+          "nazwa": "Mocne cięcie",
+          "mnoznik": 1.25,
+          "opis": "Zwykły cios zadaje o 25% więcej obrażeń."
+        },
+        {
+          "id": "szerokie_ciecie",
+          "prog": 5,
+          "typ": "co_n_atak",
+          "nazwa": "Szerokie cięcie",
+          "n": 4,
+          "mnoznik": 1.8,
+          "promien": 80,
+          "odrzut": 0,
+          "ogluszenie": 0.0,
+          "opis": "Co czwarty cios to szeroki zamach raniący wszystkich wrogów wokół celu."
+        },
+        {
+          "id": "ramie_w_ramie",
+          "prog": 8,
+          "typ": "aura",
+          "nazwa": "Ramię w ramię",
+          "zasieg": "sasiednie",
+          "efekty": {
+            "redukcja": 0.08
+          },
+          "opis": "Bohaterowie na sąsiednich polach otrzymują o 8% mniej obrażeń."
+        }
+      ],
+      "specjalizacja": {
+        "prog": 10,
+        "galezie": [
+          {
+            "id": "miecznik",
+            "nazwa": "Miecznik",
+            "opis": "Mocniejszy zwykły cios i szersze Szerokie cięcie.",
+            "modyfikacje": [
+              {
+                "atak": "bron",
+                "razy": 1.25
+              },
+              {
+                "umiejetnosc": "szerokie_ciecie",
+                "pole": "promien",
+                "razy": 1.3
+              }
+            ]
+          },
+          {
+            "id": "tarcza_szeregu",
+            "nazwa": "Tarcza szeregu",
+            "opis": "Ramię w ramię chroni mocniej.",
+            "modyfikacje": [
+              {
+                "umiejetnosc": "ramie_w_ramie",
+                "pole": "efekty.redukcja",
+                "razy": 1.6
               }
             ]
           }
