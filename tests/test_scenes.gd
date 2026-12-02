@@ -41,6 +41,21 @@ func przycisk_ramki(scena: Node) -> Button:
 				return b
 	return null
 
+func test_osiagniecia_z_menu_glownego():
+	Game.ukoncz_prolog()
+	Game.save()
+	main.go("menu")
+	await wait_frames(2)
+	var b: Button = main.current.find_child("btn_osiągnięcia", true, false)
+	assert_not_null(b, "w menu głównym jest przycisk Osiągnięcia")
+	b.pressed.emit()
+	await wait_frames(2)
+	assert_true(main.current is BarracksScene)
+	assert_eq(main.current.ekran(), "osiagniecia")
+	main.current.wroc()
+	await wait_frames(2)
+	assert_true(main.current is MenuScene, "Wróć z osiągnięć otwartych z menu wraca do menu")
+
 func test_menu_i_karczma():
 	await wait_frames(2)
 	assert_true(main.current is MenuScene)

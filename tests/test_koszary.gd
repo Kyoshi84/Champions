@@ -34,9 +34,22 @@ func klik(nazwa: String) -> void:
 
 func test_hub_prowadzi_do_kazdego_ekranu_i_z_powrotem():
 	assert_eq(k.ekran(), "hub")
-	assert_null(k.znajdz("kafel_druzyna"), "sekcji Drużyna już nie ma - bohaterowie są na ekranie Formacji")
-	for e in ["formacja", "misje", "tawerna", "sklep", "osiagniecia"]:
-		await klik("kafel_" + e)
+	assert_null(k.znajdz("miejsce_druzyna"), "sekcji Drużyna już nie ma - bohaterowie są na ekranie Formacji")
+	assert_not_null(k.find_child("plac", true, false), "Hub to nocny plac Gwardii")
+	await wait_frames(2)
+	var ekran := k.get_viewport_rect()
+	var obszary: Array = []
+	for e in KHub.MIEJSCA:
+		var m := k.znajdz("miejsce_" + e)
+		assert_not_null(m, "na placu jest miejsce " + e)
+		var r := m.get_global_rect()
+		assert_true(ekran.encloses(r.grow(-1.0)), "miejsce %s mieści się na ekranie" % e)
+		for o in obszary:
+			assert_false(r.intersects(o), "miejsca na placu nie nachodzą na siebie (%s)" % e)
+		obszary.append(r)
+	assert_eq(k.find_child("plac", true, false).get_child_count(), KHub.MIEJSCA.size() * 2, "każde miejsce ma tabliczkę")
+	for e in ["formacja", "misje", "arena", "tawerna", "sklep", "osiagniecia"]:
+		await klik("miejsce_" + e)
 		assert_eq(k.ekran(), e, "kafel otwiera ekran " + e)
 		await klik("btn_wroc")
 		assert_eq(k.ekran(), "hub", "Wróć wraca do Hubu z " + e)
@@ -44,7 +57,7 @@ func test_hub_prowadzi_do_kazdego_ekranu_i_z_powrotem():
 	assert_eq(k.ekran(), "misje")
 
 func test_sciezka_bohatera_i_powrot_herbem():
-	await klik("kafel_formacja")
+	await klik("miejsce_formacja")
 	await klik("lawka_ivo")
 	assert_eq(k.ekran(), "bohater", "dotknięcie bohatera na liście formacji otwiera kartę postaci")
 	await klik("btn_rozwoj")
@@ -120,7 +133,7 @@ func test_formacja_dotkniecia():
 	assert_eq(Game.pole_bohatera("ivo"), -1)
 
 func test_tawerna_rekrutacja():
-	await klik("kafel_tawerna")
+	await klik("miejsce_tawerna")
 	await klik("najemnik_modraszka")
 	assert_eq(k.ekran(), "najemnik")
 	assert_eq(k.find_children("*", "LogoCC", true, false).size(), 1, "najemnik ma pełną kartę postaci")
@@ -142,7 +155,7 @@ func test_tawerna_rekrutacja():
 	assert_true(k.znajdz("btn_rekrutuj").disabled, "bez koron nie da się werbować")
 
 func test_misje_statusy_trudnosc_i_start():
-	await klik("kafel_misje")
+	await klik("miejsce_misje")
 	await klik("misja_odbicie_hufduhofu")
 	assert_true(k.znajdz("btn_start").disabled, "zablokowana misja nie startuje")
 	await klik("btn_wroc")
@@ -198,7 +211,7 @@ func test_lazaret_ranni_polegli_i_leczenie():
 	assert_null(k.znajdz("btn_ulecz"), "zdrowy bohater nie ma przycisku leczenia")
 
 func test_osiagniecia_odbior_nagrody():
-	await klik("kafel_osiagniecia")
+	await klik("miejsce_osiagniecia")
 	var klejnoty := int(Game.state["klejnoty"])
 	await klik("btn_odbierz_ocalaly")
 	assert_eq(int(Game.state["klejnoty"]), klejnoty + 5)
@@ -266,7 +279,7 @@ func test_sklep_towar_ma_plus_jeden_do_cech():
 				assert_eq(int(it["cechy"][c]), 1, "%s: cecha %s +1" % [id, c])
 
 func test_sklep_zakup_i_nowa_dostawa_po_misji():
-	await klik("kafel_sklep")
+	await klik("miejsce_sklep")
 	assert_eq(k.ekran(), "sklep")
 	assert_not_null(k.find_child("kupiec", true, false), "kupiec ze zdjęcia na ekranie")
 	var oferta: Array = Game.sklep_oferta().duplicate()

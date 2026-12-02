@@ -98,13 +98,17 @@ Koszary to stos ekranów. Każdy ekran ma jedną funkcję; „Wróć” cofa o k
 przycisk „wstecz” w Androidzie działa jak „Wróć”. Układ rozciąga się na szersze i węższe proporcje ekranu.
 
 ```
-Hub ─┬─ Formacja (przewijana lista bohaterów + szyk 2×5) ── Bohater ─┬─ Rozwój i drzewko umiejętności
+Hub (nocny plac) ─┬─ Formacja (przewijana lista bohaterów + szyk 2×5) ── Bohater ─┬─ Rozwój i drzewko umiejętności
      │                                                               └─ Ekwipunek
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
      ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
      ├─ Sklep (zamknięty)
      └─ Osiągnięcia
 ```
+
+Hub to obraz nocnego placu (`assets/ui/koszary/plac.jpg`) z klikalnymi budynkami: Koszary → Formacja, tablica Misji,
+brama Areny, kram Sklepu, szyld Tawerny, beczka → Osiągnięcia (też z menu głównego). Prostokąty miejsc: `KHub.MIEJSCA`.
+Na ekranach bliskich kwadratu obraz się zmniejsza, żeby żaden budynek nie wypadł poza ekran.
 
 Wygląd w jednym miejscu: `scripts/view/gk.gd` (kolory, ramy, czcionki, portret, pasek HP), ikony w `scripts/view/ikona.gd`,
 tło w `scripts/view/tlo_koszar.gd`. Własne tła: `assets/ui/koszary/` (patrz CZYTAJ.txt). Herb: `assets/ui/crest/crest_menu.png`.

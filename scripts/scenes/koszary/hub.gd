@@ -1,17 +1,25 @@
 class_name KHub
 extends RefCounted
-## 1. Główny Hub Koszar: sześć wejść do podekranów (dwa rzędy po trzy), skład w gotowości i skrót do misji. Żadnych szczegółów.
+## 1. Główny ekran Koszar: nocny plac Szkarłatnej Gwardii. Każdy budynek prowadzi do swojego ekranu:
+##    brama i napis „Koszary” -> Formacja, tablica „Misje” -> Misje, brama Areny -> Arena,
+##    kram „Sklep” -> Sklep, szyld „Tawerna Tłusty Prosiak” -> Tawerna, beczka w prawym dolnym rogu -> Osiągnięcia.
+## Prostokąty miejsc są w pikselach obrazka assets/ui/koszary/plac.jpg (1672×941) - przy nowym obrazku popraw je tutaj.
+
+const MIEJSCA := {
+	"formacja":    {"obszar": Rect2(228, 222, 276, 412), "tabliczka": Vector2(366, 642)},
+	"misje":       {"obszar": Rect2(585, 470, 300, 262), "tabliczka": Vector2(735, 738)},
+	"arena":       {"obszar": Rect2(905, 376, 136, 192), "tabliczka": Vector2(973, 574)},
+	"sklep":       {"obszar": Rect2(1082, 452, 288, 268), "tabliczka": Vector2(1226, 724)},
+	"tawerna":     {"obszar": Rect2(1376, 292, 240, 212), "tabliczka": Vector2(1496, 512)},
+	"osiagniecia": {"obszar": Rect2(1494, 728, 178, 213), "tabliczka": Vector2(1583, 672)},
+}
 
 static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
-	var v: VBoxContainer = k.pelny(Gk.vb(12), c)
-	# dwa rzędy kafli: walka (formacja, misje, arena) i reszta (tawerna, sklep, osiągnięcia)
-	var rzad1 := Gk.hb(14)
-	var rzad2 := Gk.hb(14)
-	for r in [rzad1, rzad2]:
-		r.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		v.add_child(r)
-	var siatka := rzad1
+	var plac := PlacKoszar.nowy()
+	k.add_child(plac)
+	k.move_child(plac, 0)        # pod nagłówkiem i dolnym paskiem
 
+	# Koszary -> Formacja
 	var ranni := 0
 	var polegli := 0
 	for id in Game.state["bohaterowie"]:
@@ -19,15 +27,17 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 			polegli += 1
 		elif Game.ranny(id):
 			ranni += 1
-	var uwaga := ""
+	var opis := "W szyku %d z %d" % [Game.w_formacji().size(), Game.miejsca()]
+	var kol := Gk.TEKST
 	if ranni + polegli > 0:
-		uwaga = ("Ranni: %d" % ranni if ranni > 0 else "") + ("  ·  " if ranni > 0 and polegli > 0 else "") + ("W lazarecie: %d" % polegli if polegli > 0 else "")
+		opis += ("  ·  ranni: %d" % ranni if ranni > 0 else "") + ("  ·  w lazarecie: %d" % polegli if polegli > 0 else "")
+		kol = Gk.SZKARLAT_J
 	elif Game.w_formacji().size() < mini(Game.miejsca(), Game.state["bohaterowie"].size()):
-		uwaga = "Wolne miejsce w szyku"
-	_kafel(k, siatka, "formacja", "formacja", "Formacja",
-		"Bohaterowie: %d  ·  w szyku %d z %d" % [Game.state["bohaterowie"].size(), Game.w_formacji().size(), Game.miejsca()],
-		uwaga, Gk.SZKARLAT_J if ranni + polegli > 0 else Gk.ZLOTO_J)
+		opis += "  ·  wolne miejsce"
+		kol = Gk.ZLOTO_J
+	_miejsce(k, plac, "formacja", "Formacja", opis, kol)
 
+	# Misje
 	var ukonczone := 0
 	var nastepna := ""
 	for id in Data.adventure_ids():
@@ -35,97 +45,62 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 			ukonczone += 1
 		elif nastepna == "" and Game.dostepna(id, "normal"):
 			nastepna = str(Data.adventure(id).get("nazwa", id))
-	_kafel(k, siatka, "misje", "zwoj", "Misje", "Ukończone %d z %d" % [ukonczone, Data.adventure_ids().size()],
-		"Następna: %s" % nastepna if nastepna != "" else "", Gk.ZLOTO_J)
+	_miejsce(k, plac, "misje", "Misje", "Następna: %s" % nastepna if nastepna != "" else "Ukończone %d z %d" % [ukonczone, Data.adventure_ids().size()], Gk.ZLOTO_J)
 
+	# Arena
 	var arena_otw := Game.arena_odblokowana()
 	var nast_arena := ""
 	for op in Data.arena_lista():
 		if Game.arena_status(str(op["id"])) == "dostepny":
 			nast_arena = str(op.get("nazwa", ""))
 			break
-	_kafel(k, siatka, "arena", "arena", "Arena",
-		"Potyczki 10 na 10" if arena_otw else "Bohaterowie: %d z %d" % [Game.state["bohaterowie"].size(), Game.arena_wymagani()],
-		("Następny: " + nast_arena if nast_arena != "" else "Drabinka ukończona") if arena_otw else "Otworzy się przy %d bohaterach" % Game.arena_wymagani(),
+	_miejsce(k, plac, "arena", "Arena",
+		(("Następny: " + nast_arena) if nast_arena != "" else "Drabinka ukończona") if arena_otw
+			else "Bohaterowie: %d z %d" % [Game.state["bohaterowie"].size(), Game.arena_wymagani()],
 		Gk.ZLOTO_J if arena_otw else Gk.PRZYG, not arena_otw)
-	siatka = rzad2
-	var do_wynajecia := 0
-	for id in Data.hero_ids():
-		if not Game.ma(id) and str(Data.hero(id).get("odblokowanie", {}).get("typ", "")) == "sklep":
-			do_wynajecia += 1
-	_kafel(k, siatka, "tawerna", "kufel", "Tawerna „Złoty Prosiak”", "Rekrutacja bohaterów",
-		"Do zwerbowania: %d" % do_wynajecia if do_wynajecia > 0 else "Wszyscy już w Gwardii", Gk.ZLOTO_J if do_wynajecia > 0 else Gk.PRZYG)
+
+	# Sklep
 	var w_ofercie := 0
 	for it in Game.sklep_oferta():
 		if not Game.sklep_kupiony(str(it)):
 			w_ofercie += 1
-	_kafel(k, siatka, "sklep", "skrzynia", "Sklep", str(Data.items.get("sklep", {}).get("kupiec", {}).get("kram", "Kram kupca")),
-		"Na kramie: %d" % w_ofercie if w_ofercie > 0 else "Wyprzedane — nowy towar po misji", Gk.ZLOTO_J if w_ofercie > 0 else Gk.PRZYG)
+	_miejsce(k, plac, "sklep", "Sklep", "Na kramie: %d" % w_ofercie if w_ofercie > 0 else "Wyprzedane — nowy towar po misji",
+		Gk.ZLOTO_J if w_ofercie > 0 else Gk.PRZYG)
+
+	# Tawerna
+	var do_wynajecia := KTawerna.do_wynajecia().size()
+	_miejsce(k, plac, "tawerna", "Tawerna", "Do zwerbowania: %d" % do_wynajecia if do_wynajecia > 0 else "Wszyscy już w Gwardii",
+		Gk.ZLOTO_J if do_wynajecia > 0 else Gk.PRZYG)
+
+	# Beczka -> Osiągnięcia
 	var do_odebrania := Game.osiagniecia_do_odebrania()
 	var zdobyte := 0
 	for o in Data.achievement_list():
 		if Game.osiagniecie_zdobyte(o):
 			zdobyte += 1
-	_kafel(k, siatka, "osiagniecia", "puchar", "Osiągnięcia", "Zdobyte %d z %d" % [zdobyte, Data.achievement_list().size()],
-		"Nagrody do odebrania: %d" % do_odebrania if do_odebrania > 0 else "", Gk.ZIELEN)
+	_miejsce(k, plac, "osiagniecia", "Osiągnięcia",
+		"Nagrody do odebrania: %d" % do_odebrania if do_odebrania > 0 else "Zdobyte %d z %d" % [zdobyte, Data.achievement_list().size()],
+		Gk.ZIELEN if do_odebrania > 0 else Gk.TEKST)
 
-	# skład w gotowości: tylko portret, imię i zdrowie - reszta na ekranie bohatera
-	var sklad := Gk.rama(10.0)
-	var sv := Gk.vb(6)
-	sklad.add_child(sv)
-	sv.add_child(Gk.naglowek("Drużyna w szyku  (%d/%d)" % [Game.w_formacji().size(), Game.miejsca()], 20))
-	var sh := Gk.hb(10)
-	var przew := ScrollContainer.new()
-	przew.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	przew.custom_minimum_size = Vector2(0, 84)
-	przew.add_child(sh)
-	sv.add_child(przew)
-	for id in Game.w_formacji():
-		var karta := KW.karta_bohatera(k, id, func(): k.idz("bohater", {"id": id}), false, 62.0, true)
-		karta[0].custom_minimum_size = Vector2(286, 0)
-		karta[1].name = "sklad_" + id
-		sh.add_child(karta[0])
-	if Game.w_formacji().is_empty():
-		sh.add_child(Gk.tekst("Szyk jest pusty. Ustaw bohaterów na ekranie Formacji.", 17, Gk.PRZYG, false))
-	v.add_child(sklad)
-
+	# dolny pasek: tylko lewa strona, żeby nie zasłaniać beczki w prawym dolnym rogu
+	var v: VBoxContainer = k.pelny(Gk.vb(0), c)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var odstep := Control.new()
+	odstep.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	odstep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(odstep)
 	var dol := Gk.hb(12)
-	var menu := Gk.przycisk("Powrót do głównego menu", func(): k.main.go("menu"), false, 290.0, 54.0, "wstecz")
+	dol.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var menu := Gk.przycisk("Menu główne", func(): k.main.go("menu"), false, 220.0, 54.0, "wstecz")
 	menu.name = "btn_menu"
 	dol.add_child(menu)
-	var info := Gk.tekst("Zarządzaj drużyną i przygotuj się do kolejnej przygody.", 16, Gk.PRZYG, false)
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info.clip_text = true
-	dol.add_child(info)
-	var start := Gk.przycisk("Wybierz misję", func(): k.idz("misje"), true, 340.0, 54.0, "miecze")
+	var start := Gk.przycisk("Wybierz misję", func(): k.idz("misje"), true, 300.0, 54.0, "miecze")
 	start.name = "btn_misje"
 	start.add_theme_font_override("font", Gk.f_tytul())
-	start.add_theme_font_size_override("font_size", 26)
+	start.add_theme_font_size_override("font_size", 24)
 	dol.add_child(start)
 	v.add_child(dol)
 
-static func _kafel(k: BarracksScene, do: Control, ekran: String, ikona: String, tytul: String, opis: String, uwaga: String, kolor_uwagi: Color, zamkniety: bool = false) -> void:
-	var karta := Gk.karta(func(): k.idz(ekran), false, 14.0)
-	var p: PanelContainer = karta[0]
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	p.draw.connect(func(): Gk._ornament(p, Gk.ZLOTO_C if zamkniety else Gk.ZLOTO))
-	karta[1].name = "kafel_" + ekran
-	var h := Gk.hb(16)
-	var ik := Ikona.nowa(ikona, 66.0, Gk.PRZYG if zamkniety else Gk.ZLOTO)
-	h.add_child(ik)
-	var v := Gk.vb(2)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var t := Gk.tytul(tytul, 28, Gk.PRZYG if zamkniety else Gk.ZLOTO_J)
-	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(t)
-	v.add_child(Gk.tekst(opis, 17, Gk.TEKST))
-	if uwaga != "":
-		v.add_child(Gk.tekst(uwaga, 16, kolor_uwagi))
-	h.add_child(v)
-	if zamkniety:
-		h.add_child(Ikona.nowa("klodka", 34.0, Gk.PRZYG))
-	Gk.do_karty(karta, h)
-	do.add_child(p)
+static func _miejsce(k: BarracksScene, plac: PlacKoszar, ekran: String, tytul: String, opis: String, kolor: Color, zamkniete: bool = false) -> void:
+	var m: Dictionary = MIEJSCA[ekran]
+	plac.dodaj(ekran, m["obszar"], m["tabliczka"], tytul, opis, func(): k.idz(ekran), kolor, zamkniete)

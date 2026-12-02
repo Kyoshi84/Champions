@@ -35,6 +35,8 @@ func _ready() -> void:
 		pv.add_child(_btn("Kontynuuj", _kontynuuj, true, "miecze"))
 	pv.add_child(_btn("Nowa gra", _nowa, not Save.has_save(), "zwoj"))
 	pv.add_child(_btn("Pomiń prolog (od razu Koszary)", _pomin, false, "dalej"))
+	if Save.has_save():
+		pv.add_child(_btn("Osiągnięcia", _osiagniecia, false, "puchar"))
 	pv.add_child(_btn(_muzyka_txt(), _muzyka, false, "menu"))
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		pv.add_child(_btn("Wyjście", func(): get_tree().quit(), false, "wstecz"))
@@ -79,6 +81,11 @@ func _kontynuuj() -> void:
 	if not Game.load_game():
 		Game.new_game()
 	main.go("koszary" if bool(Game.state.get("prolog_ukonczony", false)) else "karczma")
+
+func _osiagniecia() -> void:
+	if not Game.load_game():
+		Game.new_game()
+	main.go("koszary", {"ekran": "osiagniecia", "powrot": "menu"})
 
 func _nowa() -> void:
 	Game.new_game()

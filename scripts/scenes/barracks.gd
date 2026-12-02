@@ -4,7 +4,7 @@ extends Control
 ## Każdy ekran to osobny plik w scripts/scenes/koszary/ i ma jedną funkcję. Po każdej zmianie stanu bieżący ekran
 ## buduje się od nowa z danych gry, więc widok nigdy nie rozjeżdża się ze stanem.
 ##
-## Hub ─┬─ Formacja (przewijana lista bohaterów + szyk) ── Bohater ─┬─ Rozwój i drzewko umiejętności
+## Hub (nocny plac, klikalne budynki) ─┬─ Formacja (przewijana lista bohaterów + szyk) ── Bohater ─┬─ Rozwój i drzewko umiejętności
 ##      │                                                          └─ Ekwipunek
 ##      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
 ##      ├─ Tawerna „Złoty Prosiak” ── Najemnik (pełna karta postaci) ── rekrutacja
@@ -19,7 +19,8 @@ const EKRANY := {
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
 
 var main: Node
-var start: Dictionary = {}           # {"ekran": nazwa} - od razu otwórz ten ekran nad Hubem (np. powrót z areny)
+var start: Dictionary = {}           # {"ekran": nazwa} - od razu otwórz ten ekran nad Hubem (np. powrót z areny);
+                                     # "powrot": "menu" - Wróć z tego ekranu prowadzi do menu głównego (Osiągnięcia z menu)
 var stos: Array = [["hub", {}]]      # [nazwa ekranu, parametry]
 var komunikat: String = ""           # jednorazowa informacja pokazywana na bieżącym ekranie
 var zywe: Array = []                 # funkcje odświeżane co sekundę (liczniki lazaretu, paski zdrowia)
@@ -55,7 +56,9 @@ func idz(nazwa: String, p: Dictionary = {}) -> void:
 
 func wroc() -> void:
 	komunikat = ""
-	if stos.size() > 1:
+	if stos.size() == 2 and str(start.get("powrot", "")) == "menu" and ekran() == str(start.get("ekran", "")):
+		main.go("menu")
+	elif stos.size() > 1:
 		stos.pop_back()
 		_buduj()
 	else:
@@ -113,7 +116,8 @@ func _buduj() -> void:
 	_podpis_zdrowia = _podpis()
 	var nazwa := ekran()
 	set_meta("ekran", nazwa)
-	add_child(TloKoszar.dla(nazwa))
+	if nazwa != "hub":        # Hub ma własne tło - plac Gwardii z klikalnymi budynkami (KHub)
+		add_child(TloKoszar.dla(nazwa))
 	var mc := MarginContainer.new()
 	mc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for m in ["left", "right"]:
@@ -133,6 +137,9 @@ func _buduj() -> void:
 	_tresc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tresc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_tresc)
+	if nazwa == "hub":        # warstwy interfejsu przepuszczają dotknięcia do budynków na placu
+		for n in [mc, v, _tresc]:
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var p := parametry()
 	match nazwa:
 		"bohater": KBohater.buduj(self, _tresc, p)
