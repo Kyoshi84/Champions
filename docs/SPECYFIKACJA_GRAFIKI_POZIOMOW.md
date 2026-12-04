@@ -156,7 +156,7 @@ Animacje: `idle`, `walk`, `attack`, `hurt`, `death`. Obowiązkowa jest tylko `id
 | Szczur | `assets/enemies/skaven_spear` | ok. 60 px | 96×112 | jest komplet (west) |
 | Szczur Strzelec | `assets/enemies/skaven_slinger` | ok. 60 px | 96×112 | jest komplet |
 | Szczur Mag | `assets/enemies/skaven_warlock` | ok. 65 px | 96×112 | jest komplet |
-| Pies Chaosu | `assets/enemies/pies_chaosu` | ok. 46 px, długość ok. 72 px | 128×96 | **brak** — placeholder |
+| Pies Chaosu | `assets/enemies/pies_chaosu` | ok. 59 px, długość ok. 96 px (+ ogon) | 128×96 | jest komplet (west, PixelWright „Carroburg – Pies Chaosu”) |
 | Zwierzoczłek | `assets/enemies/zwierzoczlek` | ok. 124 px | 160×176 | **brak** — placeholder |
 | Champion Chaosu | `assets/enemies/czempion_chaosu` | ok. 170 px | 224×224 | jest komplet (west, PixelWright „Carroburg – Champion Chaosu”) |
 

@@ -126,8 +126,8 @@
       "grafika": "res://assets/enemies/pies_chaosu",
       "placeholder": {
         "kolor": "#7a2630",
-        "w": 72,
-        "h": 46
+        "w": 96,
+        "h": 59
       },
       "profil": {
         "WW": 42,

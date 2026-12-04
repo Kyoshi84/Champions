@@ -1,0 +1,55 @@
+{
+ "canvas": [
+  128,
+  96
+ ],
+ "pivot": [
+  64,
+  92
+ ],
+ "fps": {
+  "idle": 4,
+  "walk": 8,
+  "attack": 0,
+  "hurt": 1,
+  "death": 6
+ },
+ "czasy": {
+  "idle": [
+   250,
+   250,
+   250,
+   250
+  ],
+  "walk": [
+   120,
+   120,
+   120,
+   120,
+   120,
+   120,
+   120,
+   120
+  ],
+  "attack": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "hurt": [
+   300,
+   300
+  ],
+  "death": [
+   170,
+   170,
+   200,
+   170,
+   170,
+   170,
+   400
+  ]
+ },
+ "_opis": "Pivot = punkt łap. Klatki z projektu PixelWright \"Carroburg – Pies Chaosu\" (rig: body, head, jaw, tail, legs_front, legs_back). Kierunek west. idle: oddech; walk: 8 klatek, przednie i tylne łapy na zmianę, ogon się buja; attack: przysiad, skok z otwartą paszczą, kłapnięcie (ostatnia klatka = trafienie); hurt: głowa w dół, pysk się zamyka; death: zachwianie, klęk na przednie łapy, leży na linii łap."
+}
