@@ -172,7 +172,7 @@ Pociski (`assets/fx/`): `arrow.png` 30×7, `fireball.png` 24×24, `magic_bolt.pn
 
 | Poziom | Folder | Warstwy za postaciami (paralaksa) | Pierwszy plan |
 |---|---|---|---|
-| Piwnice Carroburga | `assets/levels/piwnice` | `tlo.png` (0), `sciana.png` (0,6), `podloga.png` (1,0) | `przod.png` (1,4) |
+| Piwnice Carroburga | `assets/levels/piwnice` | `tlo.png` (0), `daleko.png` (0,15), `sciana.png` (0,6), `podloga.png` (1,0) | `przod.png` (1,4) |
 | Trakt do Hufduhofu | `assets/levels/trakt` | `niebo.png` (0), `daleko.png` (0,15), `las.png` (0,5), `droga.png` (1,0) | `przod.png` (1,4) |
 | Odbicie Hufduhofu | `assets/levels/hufduhof` | te same pliki co w prologu | — |
 
