@@ -46,5 +46,5 @@
    400
   ]
  },
- "_opis": "Pivot = punkt stóp. Klatki z projektu PixelWright \"Carroburg – Rat Ogre\" (rig: body, head, arm_raised, arm_claw, leg_f, leg_b, tail). Kierunek west. idle: oddech (barki unoszą się i opadają); walk: 8 klatek ciężkiego kroku; attack: zamach uniesioną pięścią i cios przed pysk (ostatnia klatka = trafienie); death: ugięcie kolan, opada głowa i ramiona (ostatnia klatka zostaje). Brak hurt - gra zastępuje."
+ "_opis": "Pivot = punkt stóp. Szczurzy Herszt (Rat Ogre), boss Piwnic Carroburga. Klatki z projektu PixelWright \"Carroburg – Rat Ogre\" (rig: body, head, arm_raised, arm_claw, leg_f, leg_b, tail). Kierunek west. idle: oddech (barki unoszą się i opadają); walk: 8 klatek ciężkiego kroku; attack: zamach uniesioną pięścią i cios przed pysk (ostatnia klatka = trafienie); death: ugięcie kolan, opada głowa i ramiona (ostatnia klatka zostaje). Brak hurt - gra zastępuje."
 }
