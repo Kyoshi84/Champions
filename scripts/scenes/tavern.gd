@@ -11,7 +11,7 @@ var bg: LevelBg
 var world: Node2D
 var borubar: Actor
 var barman: Sprite2D
-var goscie: Array = []        # Array[Node2D]
+var goscie: Array = []        # Array[Actor] - goście (assets/characters/goscie): idle, walk (bieg), catch (łapanie kufla)
 var kufel: Sprite2D
 var lbl_licznik: Label
 var aktywna: bool = false
@@ -53,13 +53,17 @@ func _ready() -> void:
 			c.z_index = 5
 			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(c)
-	# goście
-	var i := 1
-	for k in sim.klienci:
-		var g := _sprite("%s/klient_%d.png" % [folder, i], Vector2(float(k["x"]), py))
+	# goście: animowane postacie (mieszczanie i chłopi)
+	var postacie: Array = cfg.get("klienci_postacie", ["chlop_miotla", "mieszczka", "chlop_kij"])
+	for i in sim.klienci.size():
+		var k: Dictionary = sim.klienci[i]
+		var g := Actor.new()
 		world.add_child(g)
+		g.setup("res://assets/characters/goscie/" + str(postacie[i % postacie.size()]), "east", {"w": 40, "h": 104, "kolor": "#6b5a4a"}, "Gość", false)
+		g.pokaz_hp = false
+		g.position = Vector2(float(k["x"]), py)
+		g.zwrot(float(k["x"]) > float(sim.borubar_x))    # na start patrzą w stronę sali
 		goscie.append(g)
-		i += 1
 	borubar = Actor.new()
 	world.add_child(borubar)
 	borubar.setup("res://assets/characters/borubar", "east", Data.hero("borubar").get("placeholder", {}), "Borubar", false)
@@ -126,13 +130,17 @@ func _process(delta: float) -> void:
 	borubar.play("walk" if sim.borubar_idzie else "idle")
 	for i in goscie.size():
 		var k: Dictionary = sim.klienci[i]
-		var g: Sprite2D = goscie[i]
+		var g: Actor = goscie[i]
 		var cel_x := float(k["x"])
-		if absf(cel_x - g.position.x) > 0.5:
-			g.flip_h = cel_x < g.position.x
+		var ruch := cel_x - g.position.x
 		g.position.x = cel_x
 		g.modulate = Color(0.6, 0.75, 1.0) if float(k["slow_t"]) > 0.0 else Color(1, 1, 1)
-		g.position.y = py - (absf(sin(sim.time * 14.0 + i)) * 5.0 if k["aktywny"] else 0.0)
+		g.z_index = 2 if g.zajety() else 0     # łapiący kufel na wierzchu, nie chowa się za Borubarem
+		if g.zajety():
+			continue                        # łapie kufel - nie przerywać
+		if absf(ruch) > 0.05 and absf(float(k["odrzut"])) <= 0.5:
+			g.zwrot(ruch < 0.0)             # odrzucony strzałem leci tyłem, nie odwraca się
+		g.play("walk" if absf(ruch) > 0.05 else "idle")
 	if sim.kufel.is_empty():
 		kufel.visible = false
 	else:
@@ -182,6 +190,10 @@ func _zdarzenie(ev: Dictionary) -> void:
 			Fx.tekst(self, pos, "Złapany!", Color(0.5, 1.0, 0.4), 28)
 		"skradziony":
 			Audio.play("miss")
+			var kto := int(ev.get("kto", -1))
+			if kto >= 0 and kto < goscie.size():
+				var g: Actor = goscie[kto]
+				g.play("catch", false, maxf(g.czas_animacji("catch"), 0.3))
 			Fx.tekst(self, pos, "Gość zabrał kufel!", Color(1.0, 0.5, 0.3), 26)
 		"rozbity":
 			Audio.play("mug_break")

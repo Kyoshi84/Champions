@@ -14,6 +14,7 @@ var fps: Dictionary = {}
 var czasy: Dictionary = {}           # anim -> czasy klatek w ms (sprite.json "czasy"); ma pierwszeństwo przed fps
 var _piv: Vector2 = Vector2.ZERO
 var w_lewo: bool = false
+var patrzy_zachod: bool = false      # sprite.json "patrzy": "west" - rysunek zwrócony w lewo, odbicie odwrotne
 var spr: Sprite2D
 var anim: String = ""
 var _t: float = 0.0
@@ -45,7 +46,8 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 	var meta := Art.sprite_meta(folder)
 	fps = meta.get("fps", {})
 	czasy = meta.get("czasy", {})
-	for a in ["idle", "walk", "attack", "hurt", "death"]:
+	patrzy_zachod = str(meta.get("patrzy", "east")) == "west"
+	for a in ["idle", "walk", "attack", "hurt", "death", "catch"]:
 		var fr := Art.frames(folder, a, dir)
 		if not fr.is_empty():
 			anims[a] = fr
@@ -60,6 +62,7 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 		else:
 			_piv = Vector2(t.get_width() * 0.5, t.get_height())
 		spr.offset = -_piv
+		_ustaw_odbicie()
 		if _shader == null:
 			_shader = Shader.new()
 			_shader.code = SHADER_BLYSK
@@ -89,14 +92,29 @@ func play(a: String, petla: bool = true, czas: float = 0.4) -> void:
 	_czas_jednorazowy = czas
 	_klatka()
 
-## Odbicie w poziomie (postać idzie w lewo). Sprite'y są rysowane w kierunku east.
+## Odbicie w poziomie (postać idzie w lewo). Sprite'y są rysowane w kierunku east (albo west, gdy sprite.json ma "patrzy": "west").
 func zwrot(lewo: bool) -> void:
 	if spr == null or lewo == w_lewo:
 		return
 	w_lewo = lewo
-	spr.flip_h = lewo
+	_ustaw_odbicie()
+
+func _ustaw_odbicie() -> void:
+	var odbij := w_lewo != patrzy_zachod
+	spr.flip_h = odbij
 	var w := float(spr.texture.get_width()) if spr.texture != null else _piv.x * 2.0
-	spr.offset = Vector2(-(w - _piv.x) if lewo else -_piv.x, -_piv.y)
+	spr.offset = Vector2(-(w - _piv.x) if odbij else -_piv.x, -_piv.y)
+
+## Trwa animacja jednorazowa (np. łapanie kufla) - nie przerywać jej chodem ani spoczynkiem.
+func zajety() -> bool:
+	return not _petla and _t < _czas_jednorazowy and anim != "death"
+
+## Czas trwania animacji wg sprite.json (sekundy); 0, gdy brak czasów.
+func czas_animacji(a: String) -> float:
+	var suma := 0.0
+	for m in czasy.get(a, []):
+		suma += float(m)
+	return suma / 1000.0
 
 ## Indeks klatki wg czasów z sprite.json (ms na klatkę). Pętla: czas rzeczywisty; jednorazowa: rozłożona na czas_jednorazowy proporcjonalnie.
 func _klatka_wg_czasow(ms: Array, n: int) -> int:

@@ -13,7 +13,7 @@ var borubar_idzie: bool = false
 var zlapane: int = 0
 var skradzione: int = 0
 var rozbite: int = 0
-var klienci: Array = []        # [{x, dom, slow_t, odrzut, aktywny}]
+var klienci: Array = []        # [{x, dom, slow_t, odrzut, aktywny, lap_t}] lap_t: gość stoi i łapie kufel
 var kufel: Dictionary = {}     # {x0, x1, t, T}
 var przerwa_t: float = 1.5
 var strzal_cd: float = 0.0
@@ -26,7 +26,7 @@ func setup(c: Dictionary, seed_: int) -> void:
 	borubar_x = float(cfg.get("borubar_start_x", 560))
 	klienci.clear()
 	for hx in cfg.get("klienci_domy_x", []):
-		klienci.append({"x": float(hx), "dom": float(hx), "slow_t": 0.0, "odrzut": 0.0, "aktywny": false})
+		klienci.append({"x": float(hx), "dom": float(hx), "slow_t": 0.0, "odrzut": 0.0, "aktywny": false, "lap_t": 0.0})
 
 func cel() -> int:
 	return int(cfg.get("kufle_cel", 6))
@@ -61,6 +61,9 @@ func step(dt: float) -> void:
 	# goście
 	for k in klienci:
 		k["slow_t"] = maxf(0.0, float(k["slow_t"]) - dt)
+		if float(k.get("lap_t", 0.0)) > 0.0:
+			k["lap_t"] = maxf(0.0, float(k["lap_t"]) - dt)
+			continue
 		if absf(float(k["odrzut"])) > 0.5:
 			var mv: float = clampf(float(k["odrzut"]), -700.0 * dt, 700.0 * dt)
 			k["x"] = clampf(float(k["x"]) + mv, float(fx[0]), float(fx[1]))
@@ -100,13 +103,16 @@ func _rzut() -> void:
 func _ladowanie() -> void:
 	var x1: float = float(kufel["x1"])
 	var r: float = float(cfg.get("promien_lapania", 46))
-	var gosc := false
-	for k in klienci:
+	var gosc := -1
+	for i in klienci.size():
+		var k: Dictionary = klienci[i]
 		if k["aktywny"] and absf(float(k["x"]) - x1) <= r:
-			gosc = true
-	if gosc:
+			if gosc < 0 or absf(float(k["x"]) - x1) < absf(float(klienci[gosc]["x"]) - x1):
+				gosc = i
+	if gosc >= 0:
 		skradzione += 1
-		events.append({"typ": "skradziony", "x": x1})
+		klienci[gosc]["lap_t"] = float(cfg.get("klient_lapanie_czas", 1.0))
+		events.append({"typ": "skradziony", "x": x1, "kto": gosc})
 	elif absf(borubar_x - x1) <= r:
 		zlapane += 1
 		events.append({"typ": "zlapany", "x": x1})

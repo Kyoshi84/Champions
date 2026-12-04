@@ -1,0 +1,36 @@
+{
+ "canvas": [
+  104,
+  128
+ ],
+ "pivot": [
+  52,
+  124
+ ],
+ "patrzy": "west",
+ "czasy": {
+  "idle": [
+   650,
+   160,
+   600,
+   160
+  ],
+  "walk": [
+   95,
+   95,
+   95,
+   95,
+   95,
+   95
+  ],
+  "catch": [
+   90,
+   90,
+   140,
+   220,
+   260,
+   200
+  ]
+ },
+ "_opis": "Gość karczmy (Chłop z miotłą). Klatki generuje tools/goscie_rig.py z zrodlo.png: części noga_l, noga_p, dol, gora, ramie_trzyma, ramie_wolne (+ kufel). idle = oddech, walk = bieg, catch = łapanie kufla. patrzy = w którą stronę patrzy rysunek (Actor odbija sprite, gdy idzie w drugą)."
+}

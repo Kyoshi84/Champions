@@ -22,6 +22,8 @@
     "borubar_start_x": 560,
     "borubar_predkosc": 150,
     "klient_predkosc": 205,
+    "klient_lapanie_czas": 1.0,
+    "klienci_postacie": ["chlop_miotla", "mieszczka", "chlop_kij", "chlop_miotla"],
     "promien_lapania": 46,
     "klienci_domy_x": [220, 420, 760, 930],
     "klienci_po_zlapanych": [0, 1, 1, 2, 2, 3],
