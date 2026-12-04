@@ -3,7 +3,7 @@ extends RefCounted
 ## Uproszczona mechanika Warhammer Fantasy Roleplay dla walki automatycznej („Carroburg WFRP-lite”).
 ## Atakujący rzuca tylko na własne cechy, cel broni się pancerzem (przed czarami: Siłą Woli). Ataki zawsze trafiają.
 ##   WW  - szansa krytyka wręcz              US  - szansa krytyka z dystansu       Op - szansa krytyka czarem
-##   Zr  - siła krytyka (×1,5 + Zr/100)      K   - Siła S = K/10, + broń = obrażenia fizyczne
+##   Zr  - siła krytyka (×1,5 + Zr/100)      K   - Siła S = K/5, + broń = obrażenia fizyczne
 ##   Odp - Wytrzymałość Wt = Odp/10, razem ze zbroją tworzy pancerz (procentowa redukcja obrażeń fizycznych)
 ##   Int - moc czarów i leczenia (jak S dla czarów)   SW - odporność na czary
 ##   Zyw - punkty życia (×10)    Sz - długość cyklu ataku    A - liczba ciosów w cyklu
@@ -14,8 +14,9 @@ extends RefCounted
 static func B() -> Dictionary:
 	return Data.walka()
 
+## Siła S = K / sila_dzielnik (balance.json, domyślnie 5).
 static func sila(c: Dictionary) -> float:
-	return float(c.get("K", 0)) / 10.0
+	return float(c.get("K", 0)) / float(B().get("sila_dzielnik", 5.0))
 
 static func wytrzymalosc(c: Dictionary) -> float:
 	return float(c.get("Odp", 0)) / 10.0

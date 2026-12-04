@@ -165,7 +165,7 @@ func test_ataki_zawsze_trafiaja_i_bywaja_krytyczne():
 		c.events.clear()
 		if c.result != "":
 			break
-	assert_gt(trafienia, 10)
+	assert_gt(trafienia, 5)
 	assert_gt(krytyki, 0, "zdarzają się krytyki")
 	assert_lt(krytyki, trafienia, "ale nie każdy cios jest krytyczny")
 
@@ -271,6 +271,10 @@ func test_ciosy_jednego_cyklu_maja_wspolna_serie():
 		if c.result != "":
 			break
 	assert_false(serie.is_empty())
+	var pelne := 0
 	for s in serie:
 		assert_gt(int(s), 0, "cios z ataku ma numer serii")
-		assert_eq(int(serie[s]), 3, "Champion (A 3): trzy ciosy w jednej serii")
+		assert_lte(int(serie[s]), 3, "Champion (A 3): najwyżej trzy ciosy w jednej serii")
+		if int(serie[s]) == 3:
+			pelne += 1
+	assert_gt(pelne, 0, "pełna seria trzech ciosów (ostatnia może się urwać, gdy cel padnie)")

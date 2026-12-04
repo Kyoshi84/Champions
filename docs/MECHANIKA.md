@@ -18,7 +18,7 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
 |---|---|
 | WW | szansa krytyka wręcz: WW/3 % (najwyżej 50%) |
 | US | szansa krytyka z dystansu: US/3 % |
-| K | Siła S = K/10; obrażenia wręcz i z dystansu = broń + S |
+| K | Siła S = K/5 (balance.json: sila_dzielnik); obrażenia wręcz i z dystansu = broń + S |
 | Odp | Wytrzymałość Wt = Odp/10; razem ze zbroją tworzy pancerz |
 | Zr | siła krytyka: ×(1,5 + Zr/100) |
 | Int | moc czarów (jak S dla czarów) i siła leczenia |
