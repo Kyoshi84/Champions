@@ -26,7 +26,7 @@
     },
     "piwnice": {
       "folder": "res://assets/levels/piwnice",
-      "tyl": [ { "plik": "tlo.png", "paralaksa": 0.0 }, { "plik": "sciana.png", "paralaksa": 0.6 }, { "plik": "podloga.png", "paralaksa": 1.0 } ],
+      "tyl": [ { "plik": "tlo.png", "paralaksa": 0.0 }, { "plik": "daleko.png", "paralaksa": 0.15 }, { "plik": "sciana.png", "paralaksa": 0.6 }, { "plik": "podloga.png", "paralaksa": 1.0 } ],
       "przod": [ { "plik": "przod.png", "paralaksa": 1.4 } ],
       "horyzont_y": 300,
       "placeholder": { "typ": "wnetrze", "sciana": "#23242a", "sciana2": "#2d2f36", "podloga": "#3a3a3e", "podloga2": "#303034", "akcent": "#7fae4a" }
