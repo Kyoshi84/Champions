@@ -3,7 +3,7 @@
   "walka": {
     "tick": 0.1,
     "hp_na_zyw": 10.0,
-    "sz_bazowa": 4.0,
+    "sz_bazowa": 3.0,
     "min_czas_ataku": 0.8,
     "linia_frontu_x": 430,
     "linia_tylu_x": 290,

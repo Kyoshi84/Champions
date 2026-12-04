@@ -74,7 +74,7 @@ static func obrazenia_srednie(typ: String, bron: float, att: Dictionary, def: Di
 static func czas_ataku(bazowy: float, c: Dictionary) -> float:
 	var b := B()
 	var sz := maxf(1.0, float(c.get("Sz", 4)))
-	return maxf(float(b.get("min_czas_ataku", 0.8)), bazowy * float(b.get("sz_bazowa", 4.0)) / sz)
+	return maxf(float(b.get("min_czas_ataku", 0.8)), bazowy * float(b.get("sz_bazowa", 3.0)) / sz)
 
 ## Liczba ciosów w jednym cyklu (cecha A).
 static func ataki(c: Dictionary) -> int:

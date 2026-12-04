@@ -27,7 +27,7 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
 | CP | zasięg aur „sąsiednie”: CP 35+ także po skosie, CP 50+ dwa pola; promień umiejętności obszarowych × (0,6 + CP/100) |
 | Ogd | mnożnik pasywek złota i klejnotów: × Ogd/30 |
 | Żyw | punkty życia = Żyw × 10 |
-| Sz | długość cyklu ataku = czas broni × 4 / Sz |
+| Sz | długość cyklu ataku = czas broni × 3 / Sz (Sz 3 = tempo broni, każdy punkt wyżej skraca cykl) |
 | A | liczba ciosów w jednym cyklu (każdy z osobnym rzutem na krytyk) |
 
 - **Obrażenia fizyczne** = (broń + S) × mnożniki × krytyk × (1 − P/(P+10)), gdzie P = Wt + zbroja.

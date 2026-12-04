@@ -33,8 +33,10 @@ func test_wfrp_cechy_maja_wplyw():
 	assert_almost_eq(Wfrp.obrazenia("magia", 5, a, lepszy, 0, 1), 5.0 * 0.3, 0.001, "czar nie spada poniżej 30% mocy")
 	assert_lt(Wfrp.czas_ogluszenia(2.0, lepszy, 0), Wfrp.czas_ogluszenia(2.0, a, 0), "SW skraca ogłuszenie")
 	lepszy = a.duplicate(); lepszy["Sz"] = 5
-	assert_almost_eq(Wfrp.czas_ataku(5.0, lepszy), 4.0, 0.001, "cykl = czas broni × 4 / Sz")
-	assert_almost_eq(Wfrp.czas_ataku(5.0, a), 5.0, 0.001, "Sz 4 bije w tempie broni")
+	assert_almost_eq(Wfrp.czas_ataku(5.0, lepszy), 3.0, 0.001, "cykl = czas broni × 3 / Sz")
+	assert_almost_eq(Wfrp.czas_ataku(5.0, a), 3.75, 0.001, "Sz 4: 5 × 3 / 4")
+	var wolny := a.duplicate(); wolny["Sz"] = 3
+	assert_almost_eq(Wfrp.czas_ataku(5.0, wolny), 5.0, 0.001, "Sz 3 bije w tempie broni")
 	lepszy = a.duplicate(); lepszy["A"] = 3
 	assert_eq(Wfrp.ataki(lepszy), 3, "A = liczba ciosów w cyklu")
 	lepszy = a.duplicate(); lepszy["Zyw"] = 20
