@@ -1,0 +1,55 @@
+{
+ "canvas": [
+  224,
+  224
+ ],
+ "pivot": [
+  112,
+  218
+ ],
+ "fps": {
+  "idle": 4,
+  "walk": 8,
+  "attack": 0,
+  "hurt": 1,
+  "death": 6
+ },
+ "czasy": {
+  "idle": [
+   250,
+   250,
+   250,
+   250
+  ],
+  "walk": [
+   125,
+   125,
+   125,
+   125,
+   125,
+   125,
+   125,
+   125
+  ],
+  "attack": [
+   100,
+   100,
+   100,
+   100
+  ],
+  "hurt": [
+   300,
+   300
+  ],
+  "death": [
+   170,
+   170,
+   250,
+   170,
+   170,
+   170,
+   400
+  ]
+ },
+ "_opis": "Pivot = punkt stóp. Klatki z projektu PixelWright \"Carroburg – Champion Chaosu\" (rig: body, head, leg_l, leg_r, arm_axe, arm_mace). Model z przodu, kierunek west. idle: ciężki oddech; walk: 8 klatek ciężkiego kroku; attack: zamach toporem znad głowy (ostatnia klatka = trafienie); hurt: odrzut w prawo; death: zachwianie, klęk, podparcie toporem, upadek na bok (ostatnia klatka zostaje)."
+}
