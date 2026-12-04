@@ -355,7 +355,7 @@ static func _sloty(k: BarracksScene, id: String, lista: Array) -> VBoxContainer:
 		g.add_child(Gk.tekst(str(wpis[1]), 11, Gk.PRZYG, false))
 		w.add_child(g)
 		var r := Gk.hb(4)
-		r.add_child(Ikona.nowa(slot, 26.0, kol if not it.is_empty() else Color(0.35, 0.3, 0.26)))
+		r.add_child(Ikona.nowa(slot, 26.0, Color(0.35, 0.3, 0.26)) if it.is_empty() else Gk.miniatura(it, Vector2(44, 30)))
 		var nz := Gk.tekst(str(it.get("nazwa", "— pusty —")), 13, kol if not it.is_empty() else Gk.PRZYG)
 		nz.custom_minimum_size = Vector2(76, 0)
 		r.add_child(nz)

@@ -464,3 +464,158 @@ static func waluta(ikona: String, t: String, kolor: Color = ZLOTO_J, rozmiar: in
 	h.add_child(Ikona.nowa(ikona, float(rozmiar) + 4.0, kolor))
 	h.add_child(gruby(t, rozmiar, kolor))
 	return h
+
+# ---------------------------------------------------------------- przedmioty i ozdoby kramu
+## Miniaturka przedmiotu w złotej ramce: obrazek z pola "ikona" w data/items.json (assets/items/<id>.png),
+## a gdy go nie ma - rysowana ikona slotu w kolorze rzadkości. Ta sama miniaturka służy w Sklepie, Ekwipunku
+## i na karcie postaci, więc nowy obrazek wystarczy dodać raz. wyblakla = przedmiot sprzedany / nieaktywny.
+static func miniatura(it: Dictionary, rozmiar: Vector2, wyblakla: bool = false) -> Control:
+	var kol: Color = RZADKOSC.get(str(it.get("rzadkosc", "common")), ZLOTO_C)
+	var tex := tekstura(str(it.get("ikona", "")))
+	var c := Control.new()
+	c.name = "miniatura"
+	c.custom_minimum_size = rozmiar
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if tex == null and not it.is_empty():
+		var srodek := CenterContainer.new()
+		srodek.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		srodek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		srodek.add_child(Ikona.nowa(str(it.get("slot", "")), minf(rozmiar.x, rozmiar.y) * 0.62, PRZYG if wyblakla else kol))
+		c.add_child(srodek)
+	c.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, c.size)
+		c.draw_rect(r, Color(0.02, 0.01, 0.01))
+		var w := r.grow(-3.0)
+		# ciemnoczerwone, przybrudzone tło jak na makiecie kramu
+		for i in 6:
+			var u := float(i) / 5.0
+			c.draw_rect(w.grow(-u * minf(w.size.x, w.size.y) * 0.32), Color(0.13, 0.035, 0.03).lerp(Color(0.30, 0.07, 0.05), u))
+		if tex != null:
+			var ts := tex.get_size()
+			var sk := minf(w.size.x / ts.x, w.size.y / ts.y)
+			var d := ts * sk
+			c.draw_texture_rect(tex, Rect2(w.position + (w.size - d) * 0.5, d), false,
+				Color(0.55, 0.52, 0.5) if wyblakla else Color.WHITE)
+		var ram := ZLOTO_C if wyblakla else ZLOTO
+		c.draw_rect(r.grow(-1.0), ram, false, 2.0)
+		c.draw_rect(r.grow(-4.0), Color(ram.r, ram.g, ram.b, 0.35), false, 1.0)
+		for rog in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			c.draw_rect(Rect2(rog - Vector2(3, 3), Vector2(6, 6)), ram))
+	return c
+
+## Pergaminowa wstęga z napisem i złota linia z rombami (nagłówek sekcji kramu: „Zawsze na kramie”).
+static func wstega(t: String, rozmiar: int = 22) -> Control:
+	var h := hb(0)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := tytul(t, rozmiar, ATRAMENT)
+	l.remove_theme_color_override("font_outline_color")
+	l.add_theme_constant_override("outline_size", 0)
+	var tasma := MarginContainer.new()
+	for m in ["left", "right"]:
+		tasma.add_theme_constant_override("margin_" + m, 30)
+	tasma.add_theme_constant_override("margin_top", 1)
+	tasma.add_theme_constant_override("margin_bottom", 3)
+	tasma.add_child(l)
+	tasma.draw.connect(func():
+		var s := tasma.size
+		var wc := 12.0        # głębokość wcięcia na końcach
+		var cien := PackedVector2Array([Vector2(3, 3), Vector2(s.x + 3, 3), Vector2(s.x - wc + 3, s.y * 0.5 + 3), Vector2(s.x + 3, s.y + 3), Vector2(3, s.y + 3), Vector2(wc + 3, s.y * 0.5 + 3)])
+		tasma.draw_colored_polygon(cien, Color(0, 0, 0, 0.45))
+		var ksz := PackedVector2Array([Vector2(0, 0), Vector2(s.x, 0), Vector2(s.x - wc, s.y * 0.5), Vector2(s.x, s.y), Vector2(0, s.y), Vector2(wc, s.y * 0.5)])
+		tasma.draw_colored_polygon(ksz, PERGAMIN)
+		tasma.draw_rect(Rect2(wc, 2, s.x - wc * 2.0, 3), PERGAMIN.lightened(0.15))
+		tasma.draw_rect(Rect2(wc, s.y - 5, s.x - wc * 2.0, 3), PERGAMIN.darkened(0.18))
+		ksz.append(Vector2(0, 0))
+		tasma.draw_polyline(ksz, Color(0.45, 0.33, 0.17), 1.5))
+	var linia := Control.new()
+	linia.custom_minimum_size = Vector2(40, 16)
+	linia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	linia.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	linia.draw.connect(func():
+		var y := linia.size.y * 0.5
+		linia.draw_line(Vector2(14, y), Vector2(linia.size.x - 10, y), ZLOTO_C, 2.0)
+		for x in [9.0, linia.size.x - 6.0]:
+			linia.draw_colored_polygon(PackedVector2Array([Vector2(x - 6, y), Vector2(x, y - 6), Vector2(x + 6, y), Vector2(x, y + 6)]), ZLOTO))
+	var romb := Control.new()
+	romb.custom_minimum_size = Vector2(16, 16)
+	romb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	romb.draw.connect(func():
+		romb.draw_colored_polygon(PackedVector2Array([Vector2(2, 8), Vector2(8, 2), Vector2(14, 8), Vector2(8, 14)]), ZLOTO))
+	h.add_child(romb)
+	h.add_child(tasma)
+	h.add_child(linia)
+	return h
+
+## Zwój tytułowy w nagłówku (np. „Kram Gottfrieda Siegla”): pergamin ze zwiniętymi końcami i szkarłatne proporce.
+static func zwoj(t: String, rozmiar: int = 30) -> Control:
+	var m := MarginContainer.new()
+	m.name = "zwoj_tytulowy"
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for s in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + s, 46)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 8)
+	var l := tytul(t, rozmiar, ATRAMENT)
+	l.add_theme_constant_override("outline_size", 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	m.add_child(l)
+	m.draw.connect(func():
+		var s := m.size
+		# proporce za zwojem
+		for x in [6.0, s.x - 40.0]:
+			m.draw_colored_polygon(PackedVector2Array([Vector2(x, -10), Vector2(x + 34, -10), Vector2(x + 34, s.y + 6), Vector2(x + 17, s.y - 6), Vector2(x, s.y + 6)]), SZKARLAT.darkened(0.15))
+			m.draw_rect(Rect2(x, -10, 34, 4), ZLOTO_C)
+		# korpus zwoju
+		var korp := Rect2(18, 4, s.x - 36, s.y - 8)
+		m.draw_rect(korp.grow(2), Color(0, 0, 0, 0.5))
+		var pasy := 8
+		for i in pasy:
+			var u := float(i) / float(pasy - 1)
+			m.draw_rect(Rect2(korp.position.x, korp.position.y + korp.size.y * u * (1.0 - 1.0 / pasy), korp.size.x, korp.size.y / pasy + 1.0),
+				PERGAMIN.lightened(0.12).lerp(PERGAMIN.darkened(0.12), absf(u - 0.35)))
+		m.draw_rect(korp, Color(0.45, 0.33, 0.17), false, 2.0)
+		# zwinięte końce
+		for x in [18.0, s.x - 18.0]:
+			m.draw_rect(Rect2(x - 10, 0, 20, s.y), PERGAMIN.darkened(0.2))
+			m.draw_rect(Rect2(x - 10, 0, 20, s.y), Color(0.40, 0.29, 0.15), false, 2.0)
+			m.draw_line(Vector2(x, 2), Vector2(x, s.y - 2), Color(0.40, 0.29, 0.15, 0.7), 1.0))
+	return m
+
+## Tabliczka z imieniem i tytułem (kupiec, karczmarz): szkarłatna płyta w złotej ramie.
+static func tabliczka(imie: String, tytul_t: String) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = "tabliczka"
+	var s := sb(Color(0.36, 0.05, 0.04, 0.97), ZLOTO, 3, 10.0, 4)
+	s.content_margin_top = 6
+	s.content_margin_bottom = 8
+	s.shadow_color = Color(0, 0, 0, 0.6)
+	s.shadow_size = 6
+	p.add_theme_stylebox_override("panel", s)
+	p.draw.connect(func(): p.draw_rect(Rect2(Vector2(5, 5), p.size - Vector2(10, 10)), Color(ZLOTO.r, ZLOTO.g, ZLOTO.b, 0.45), false, 1.0))
+	var v := vb(0)
+	var n := tytul(imie, 30, TEKST)
+	n.name = "tabliczka_imie"
+	n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(n)
+	if tytul_t != "":
+		var t := tekst(tytul_t, 16, ZLOTO_J, false)
+		t.name = "tabliczka_tytul"
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+	p.add_child(v)
+	return p
+
+## Pergamin z czerwoną pieczęcią lakową w prawym dolnym rogu.
+static func pergamin_z_pieczecia(t: String, rozmiar: int = 17) -> PanelContainer:
+	var p := pergamin(t, rozmiar)
+	p.draw.connect(func():
+		var c := p.size - Vector2(16, 14)
+		p.draw_line(c + Vector2(-6, 4), c + Vector2(-14, 22), Color(0.55, 0.06, 0.05), 5.0)
+		p.draw_line(c + Vector2(4, 6), c + Vector2(10, 24), Color(0.55, 0.06, 0.05), 5.0)
+		p.draw_circle(c, 19.0, Color(0.30, 0.02, 0.02))
+		p.draw_circle(c, 17.0, Color(0.68, 0.08, 0.06))
+		p.draw_circle(c, 11.0, Color(0.52, 0.05, 0.04))
+		p.draw_arc(c, 11.0, 0.0, TAU, 24, Color(0.85, 0.25, 0.18, 0.6), 1.5))
+	return p

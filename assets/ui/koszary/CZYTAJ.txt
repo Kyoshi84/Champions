@@ -4,6 +4,10 @@ plac.jpg     - GŁÓWNY EKRAN KOSZAR (Hub): nocny plac Szkarłatnej Gwardii, 167
                Prostokąty miejsc są w pikselach tego obrazka: KHub.MIEJSCA w scripts/scenes/koszary/hub.gd.
                Po podmianie obrazka na inny kadr popraw tam liczby.
 
+sklep.jpg    - SKLEP: kram Gottfrieda Siegla z makiety, 1672x941, kupiec stoi na lewo od x=470.
+               Napisy z makiety są zatarte - wszystkie teksty rysuje gra (data/items.json -> sklep).
+               Obraz przykłada się do lewej krawędzi ekranu, żeby kupiec był zawsze widoczny.
+
 Tła pozostałych ekranów Koszar (opcjonalne). Gdy pliku nie ma, gra rysuje tło sama.
   tlo.png      - ekrany Formacji i bohatera (twierdza Carroburg nocą), dowolny rozmiar, najlepiej 1920x1080 lub szersze
   tawerna.png  - Tawerna "Tłusty Prosiak" (gdy brak: przyciemnione tło karczmy z prologu)

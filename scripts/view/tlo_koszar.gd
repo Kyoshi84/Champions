@@ -7,6 +7,8 @@ var przyciemnienie: float = 0.62
 var kolor_przyciemnienia: Color = Color(0.03, 0.012, 0.012)
 ## Menu główne: dodatkowy miękki cień za środkową kolumną (logo + przyciski), żeby tło mogło być jaśniejsze.
 var cien_srodka: float = 0.0
+## Gdzie przyłożyć obraz, gdy ekran jest węższy niż obraz: 0 = lewa krawędź (Sklep: kupiec stoi po lewej), 0.5 = środek.
+var kotwica_x: float = 0.5
 
 static func dla(ekran: String) -> TloKoszar:
 	var t := TloKoszar.new()
@@ -23,7 +25,10 @@ static func dla(ekran: String) -> TloKoszar:
 		kandydaci = ["res://assets/ui/koszary/tawerna.png", "res://assets/levels/karczma/tlo.png"]
 		t.przyciemnienie = 0.72
 	elif ekran == "sklep":
-		kandydaci = ["res://assets/ui/koszary/sklep.png", "res://assets/ui/koszary/tlo.png"]
+		kandydaci = [KSklep.TLO, "res://assets/ui/koszary/sklep.png", "res://assets/ui/koszary/tlo.png"]
+		if ResourceLoader.exists(KSklep.TLO):        # kram z kupcem: jasny, bo kupiec ma być dobrze widoczny
+			t.przyciemnienie = 0.12
+			t.kotwica_x = 0.0
 	elif ekran in ["misje", "misja"]:
 		kandydaci = ["res://assets/ui/koszary/misje.png", "res://assets/levels/hufduhof/wies.png"]
 		t.przyciemnienie = 0.7
@@ -50,7 +55,9 @@ func _draw() -> void:
 		var ts := tex.get_size()
 		var sk := maxf(w / ts.x, h / ts.y)
 		var wym := ts * sk
-		draw_texture_rect(tex, Rect2((Vector2(w, h) - wym) * 0.5, wym), false)
+		var off := (Vector2(w, h) - wym) * 0.5
+		off.x = (w - wym.x) * kotwica_x
+		draw_texture_rect(tex, Rect2(off, wym), false)
 		var kp := kolor_przyciemnienia
 		draw_rect(Rect2(0, 0, w, h), Color(kp.r, kp.g, kp.b, przyciemnienie))
 		if cien_srodka > 0.0:

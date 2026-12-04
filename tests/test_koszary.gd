@@ -297,10 +297,44 @@ func test_sklep_towar_ma_plus_jeden_do_cech():
 			if c in KW.CECHY:
 				assert_eq(int(it["cechy"][c]), 1, "%s: cecha %s +1" % [id, c])
 
+func test_sklep_napisy_z_danych_i_miniaturki():
+	# każdy napis kramu da się podmienić w data/items.json bez zmian w kodzie
+	var teksty: Dictionary = Data.items["sklep"]["teksty"]
+	var stary := str(teksty["zawsze"])
+	teksty["zawsze"] = "Towar stały"
+	var kupiec: Dictionary = Data.items["sklep"]["kupiec"]
+	var stary_kram := str(kupiec["kram"])
+	kupiec["kram"] = "Stragan testowy"
+	k.idz("sklep")
+	await wait_frames(2)
+	var napisy: Array = []
+	for l in k.find_children("*", "Label", true, false):
+		napisy.append(l.text)
+	assert_has(napisy, "Towar stały", "nagłówek sekcji z data/items.json")
+	assert_has(napisy, "Stragan testowy", "nazwa kramu z data/items.json")
+	teksty["zawsze"] = stary
+	kupiec["kram"] = stary_kram
+	# miniaturki: każda ścieżka z pola "ikona" istnieje
+	var z_obrazkiem := 0
+	for id in Data.items["przedmioty"]:
+		var sc := str(Data.item(id).get("ikona", ""))
+		if sc != "":
+			z_obrazkiem += 1
+			assert_true(ResourceLoader.exists(sc), "%s: miniaturka %s istnieje" % [id, sc])
+	assert_gte(z_obrazkiem, 5, "co najmniej 5 przedmiotów ma miniaturkę z makiety kramu")
+	# ta sama miniaturka na karcie postaci
+	Game.state["bohaterowie"]["ivo"]["ekwipunek"]["bron"] = "palka_debowa"
+	k.idz("bohater", {"id": "ivo"})
+	await wait_frames(2)
+	assert_gt(k.find_children("miniatura", "", true, false).size(), 0, "miniaturka przedmiotu na karcie postaci")
+
 func test_sklep_zakup_i_nowa_dostawa_po_misji():
 	await klik("miejsce_sklep")
 	assert_eq(k.ekran(), "sklep")
-	assert_not_null(k.find_child("kupiec", true, false), "kupiec ze zdjęcia na ekranie")
+	assert_not_null(k.find_child("tabliczka", true, false), "tabliczka z imieniem kupca")
+	assert_not_null(k.find_child("slowa_kupca", true, false), "słowa kupca na pergaminie")
+	assert_not_null(k.find_child("zwoj_tytulowy", true, false), "zwój z nazwą kramu w nagłówku")
+	assert_gt(k.find_children("miniatura", "", true, false).size(), 0, "towar ma miniaturki")
 	var oferta: Array = Game.sklep_oferta().duplicate()
 	var id := str(oferta[0])
 	var korony := int(Game.state["korony"])

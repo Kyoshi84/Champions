@@ -202,6 +202,10 @@ func _naglowek(nazwa: String) -> Control:
 			sciezka.append(tytul_ekranu(i) if i > 0 else "Koszary")
 		tv.add_child(Gk.tekst("  ›  ".join(sciezka), 15, Gk.PRZYG, false))
 	h.add_child(tv)
+	if nazwa == "sklep":        # zwój z nazwą kramu na środku nagłówka (tekst z data/items.json)
+		h.add_child(Gk.zwoj(str(Data.items.get("sklep", {}).get("kupiec", {}).get("kram", "Kram"))))
+		h.add_child(Gk.rozpor())
+		h.get_child(h.get_child_count() - 1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var wal := Gk.rama(8.0, 0.85)
 	wal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var wh := Gk.hb(18)

@@ -1,0 +1,9 @@
+Miniaturki przedmiotów (wspólne dla Sklepu, Ekwipunku i karty postaci).
+
+Plik: <id_przedmiotu>.png, najlepiej ok. 270x180 px (proporcje ok. 3:2), sam przedmiot na tle - BEZ ramki
+(złotą ramkę i ciemnoczerwone tło rysuje gra, Gk.miniatura). Podpięcie: pole "ikona" przy przedmiocie
+w data/items.json, np. "ikona": "res://assets/items/kapalin.png". Przedmiot bez pola "ikona" pokazuje
+rysowaną ikonę swojego slotu.
+
+Obecne (wycięte z makiety „Kram Gottfrieda Siegla”): palka_debowa, skorznia_zwiadowcy, wstega_vereny,
+medalik_shallyi, rekawice_skorzane.

@@ -44,7 +44,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		karta[1].name = "slot_" + str(slot)
 		var sh := Gk.hb(10)
 		var kol: Color = Gk.RZADKOSC.get(str(it.get("rzadkosc", "")), Gk.ZLOTO_C)
-		sh.add_child(Ikona.nowa(str(slot), 44.0, kol))
+		sh.add_child(Ikona.nowa(str(slot), 44.0, kol) if it.is_empty() else Gk.miniatura(it, Vector2(72, 50)))
 		var sv := Gk.vb(1)
 		sv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -102,7 +102,7 @@ static func _przedmiot(it: Dictionary, etykieta: String, akcja: Button) -> Contr
 	p.add_theme_stylebox_override("panel", Gk.sb(Color(0, 0, 0, 0.4), kol.darkened(0.3), 2, 10.0, 2))
 	var h := Gk.hb(12)
 	p.add_child(h)
-	h.add_child(Ikona.nowa(str(it.get("slot", "")), 40.0, kol))
+	h.add_child(Gk.miniatura(it, Vector2(84, 58)))
 	var v := Gk.vb(2)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var g := Gk.hb(8)
