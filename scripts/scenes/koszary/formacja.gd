@@ -78,6 +78,9 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	sv.add_child(siatka)
 	for tor in Formation.RZAD:
 		for pole in [Formation.RZAD + tor, tor]:        # tylny rząd po lewej, przedni po prawej
+			if not Game.pole_odblokowane(pole, kl):
+				siatka.add_child(_zamkniete_pole(k, pole))
+				continue
 			var id := str(Game.szyk(kl)[pole])
 			var w_aurze := false
 			if sel_unit != null and pole != sel_pole:
@@ -131,7 +134,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	prawa.add_child(Gk.przewijany(pv))
 	if sel == "":
 		pv.add_child(Gk.naglowek("Jak ustawiać", 20))
-		pv.add_child(Gk.tekst("Dotknij bohatera na liście, żeby otworzyć jego kartę postaci.\n\nPrzeciągnij bohatera z listy na pole albo dotknij przycisku szyku obok jego imienia, a potem pola.\n\nDotknięcie zajętego pola zamienia bohaterów miejscami. Dotknięcie własnego pola zdejmuje bohatera z szyku.\n\nWalczący wręcz dosięgają wroga tylko z przedniego rzędu. Strzelcy i magowie są bezpieczniejsi z tyłu.", 16, Gk.TEKST))
+		pv.add_child(Gk.tekst("Dotknij bohatera na liście, żeby otworzyć jego kartę postaci.\n\nPrzeciągnij bohatera z listy na pole albo dotknij przycisku szyku obok jego imienia, a potem pola.\n\nDotknięcie zajętego pola zamienia bohaterów miejscami. Dotknięcie własnego pola zdejmuje bohatera z szyku.\n\nNa początek otwarte są trzy pola z przodu i jedno w drugiej linii. Pozostałe wykupisz za korony — każde kolejne kosztuje więcej.\n\nWalczący wręcz dosięgają wroga tylko z przedniego rzędu. Strzelcy i magowie są bezpieczniejsi z tyłu.", 16, Gk.TEKST))
 	else:
 		pv.add_child(Gk.naglowek(str(Data.hero(sel)["imie"]), 20))
 		if sel_unit == null:
@@ -164,6 +167,35 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 			pv.add_child(Gk.tekst("Leży w lazarecie — nie wyruszy na misję, dopóki nie wróci.", 16, Gk.SZKARLAT_J))
 	h.add_child(prawa)
 
+## Zamknięte pole szyku: kłódka, cena następnego pola i przycisk wykupu.
+static func _zamkniete_pole(k: BarracksScene, pole: int) -> Control:
+	var pan := PanelContainer.new()
+	pan.name = "pole_%d" % pole
+	var st := Gk.sb(Color(0.05, 0.03, 0.03, 0.9), Color(0.3, 0.22, 0.16), 2, 6.0, 3)
+	pan.add_theme_stylebox_override("panel", st)
+	pan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pan.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pan.custom_minimum_size = Vector2(0, 66)
+	var rh := Gk.hb(10)
+	rh.add_child(Ikona.nowa("klodka", 34.0, Gk.PRZYG))
+	var rv := Gk.vb(0)
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rv.add_child(Gk.gruby("Zamknięte pole", 16, Gk.PRZYG))
+	rv.add_child(Gk.tekst("odblokuj za %d koron" % Game.koszt_pola(), 14, Color(0.55, 0.48, 0.4), false))
+	rh.add_child(rv)
+	var stac := Game.moze_kupic_pole(pole)
+	var b := Gk.przycisk("%d" % Game.koszt_pola(), func():
+		var ok := Game.kup_pole(pole)
+		k.odswiez("Pole odblokowane." if ok else "Za mało koron — potrzeba %d." % Game.koszt_pola()), stac, 110.0, 44.0, "korona")
+	b.name = "odblokuj_pole_%d" % pole
+	b.tooltip_text = "Wykup to pole szyku"
+	b.disabled = not stac
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rh.add_child(b)
+	pan.add_child(rh)
+	return pan
+
 static func _miejsce(id: String, kl: String) -> String:
 	var pole := Game.pole_bohatera(id, kl)
 	if pole == -1:
@@ -186,7 +218,7 @@ static func _ciagnij(id: String, zrodlo: Control):
 static func _brak_miejsc(kl: String = "formacja") -> String:
 	if kl == "arena":
 		return "Drużyna areny jest pełna (10). Zdejmij kogoś, żeby zrobić miejsce."
-	return "Brak wolnych miejsc w drużynie (%d). Ukończ przygodę, żeby odblokować kolejne." % Game.miejsca()
+	return "Brak wolnych miejsc w drużynie (%d). Wykup kolejne pole szyku za %d koron." % [Game.miejsca(), Game.koszt_pola()]
 
 static func _dotknij(k: BarracksScene, p: Dictionary, pole: int) -> void:
 	var kl := str(p.get("tryb", "formacja"))

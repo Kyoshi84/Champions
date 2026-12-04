@@ -154,3 +154,33 @@ func test_gwardzisci_maja_animacje() -> void:
 		for anim in ["idle", "walk", "attack", "death"]:
 			assert_gt(Art.frames(g, anim, "east").size(), 1, "%s: %s" % [id, anim])
 		assert_true(ResourceLoader.exists(str(d["portret"])), "%s: portret" % id)
+
+func test_wykup_pol_szyku():
+	Game.new_game(false)
+	assert_eq(Game.state["pola"], [1, 2, 3, 7], "start: trzy pola z przodu i środkowe w drugiej linii")
+	Game.state["korony"] = 0
+	assert_false(Game.kup_pole(0), "bez koron nie ma wykupu")
+	Game.state["korony"] = 100000
+	var ceny: Array = []
+	for pole in [0, 4, 6, 8, 5, 9]:
+		ceny.append(Game.koszt_pola())
+		assert_true(Game.kup_pole(pole))
+	for i in range(1, ceny.size()):
+		assert_gt(int(ceny[i]), int(ceny[i - 1]), "każde kolejne pole droższe")
+	assert_eq(Game.miejsca(), 10)
+	assert_false(Game.kup_pole(2), "otwartego pola nie kupuje się drugi raz")
+	assert_true(Game.pole_odblokowane(0, "arena"), "arena ma zawsze wszystkie pola")
+
+func test_stary_zapis_zachowuje_zajete_pola():
+	var stara := Save.save_path
+	Save.save_path = "user://test_zapis_pola.json"
+	Game.new_game(false)
+	Game.state.erase("pola")
+	Game.state["formacja"][0] = "ivo"
+	Game.state["formacja"][2] = ""
+	Save.write(Game.state)
+	assert_true(Game.load_game())
+	assert_true(Game.pole_odblokowane(0), "pole zajęte w starym zapisie zostaje otwarte")
+	assert_eq(Game.pole_bohatera("ivo"), 0)
+	Save.delete_save()
+	Save.save_path = stara

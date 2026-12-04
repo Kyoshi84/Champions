@@ -128,12 +128,15 @@ func test_koszary_i_pierwsza_przygoda():
 	main.go("koszary")
 	await wait_frames(2)
 	var k: BarracksScene = main.current
-	assert_eq(Game.w_formacji().size(), 2, "Ivo i Borubar w formacji")
-	assert_eq(Game.miejsca(), 2)
-	assert_true(Game.kup("modraszka"))
-	assert_eq(Game.pole_bohatera("modraszka"), -1, "brak wolnego miejsca - Modraszka w rezerwie")
-	assert_false(Game.ustaw("modraszka", 7), "nie da się przekroczyć limitu miejsc")
+	assert_true(Game.w_formacji().has("ivo") and Game.w_formacji().has("borubar"), "Ivo i Borubar w formacji")
+	assert_eq(Game.miejsca(), 4, "na start 3 pola z przodu i 1 w drugiej linii")
+	assert_false(Game.ustaw("ivo", 0), "na zamknięte pole nie da się wejść")
 	assert_true(Game.ustaw("ivo", 1), "przestawienie w formacji")
+	assert_true(Game.kup("modraszka"))
+	assert_ne(Game.pole_bohatera("modraszka"), -1, "Modraszka wchodzi na wolne pole")
+	for id in Game.w_formacji():
+		if not id in ["ivo", "borubar"]:
+			Game.zdejmij(id)        # pierwszą przygodę idą sami Ivo i Borubar
 	assert_true(Game.awansuj("ivo"))
 	assert_eq(Game.poziom("ivo"), 2)
 	k._buduj()
@@ -157,8 +160,7 @@ func test_koszary_i_pierwsza_przygoda():
 	assert_eq(b.sim.result, "wygrana", "Ivo + Borubar przechodzą Piwnice")
 	assert_true(Game.ukonczona("piwnice_carroburga", "normal"))
 	assert_gt(int(Game.state["korony"]), korony, "przygoda daje korony")
-	assert_eq(Game.miejsca(), 4, "ukończona przygoda odblokowuje kolejne miejsca")
-	assert_ne(Game.pole_bohatera("modraszka"), -1, "rezerwowa Modraszka wchodzi na wolne miejsce")
+	assert_eq(Game.miejsca(), 4, "przygoda nie otwiera pól - wykupuje się je za korony")
 	assert_true(Game.dostepna("trakt_do_hufduhofu", "normal"))
 	assert_true(Game.dostepna("piwnice_carroburga", "hard"))
 	# zapis i odczyt

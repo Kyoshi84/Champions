@@ -53,9 +53,10 @@
     "max_poziom": 20,
     "koszt_poziomu_baza": 15,
     "koszt_poziomu_mnoznik": 1.3,
-    "miejsca_start": 2,
-    "miejsca_za_ukonczone_przygody": 2,
-    "miejsca_max": 10
+    "_pola": "Szyk kampanii: pola 0-4 przedni rząd, 5-9 tylny (2 i 7 to środkowy tor). Na start otwarte pola 'pola_start', resztę gracz wykupuje za korony; cena = koszt_pola_baza x koszt_pola_mnoznik^(liczba już kupionych).",
+    "pola_start": [1, 2, 3, 7],
+    "koszt_pola_baza": 100,
+    "koszt_pola_mnoznik": 1.7
   },
   "lazaret": {
     "_opis": "Zdrowie między misjami. Ranni odzyskują 'regeneracja_na_min' maks. HP na minutę (także gdy gra jest wyłączona). Poległy wraca po 'czas_poleglego_s' z 'hp_po_powrocie' HP. Koszty natychmiastowego leczenia mnożone przez poziom bohatera.",

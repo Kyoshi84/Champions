@@ -123,14 +123,33 @@ func test_formacja_dotkniecia():
 	k.idz("formacja")
 	await wait_frames(2)
 	await klik("wybierz_ivo")
-	await klik("pole_0")
-	assert_eq(Game.pole_bohatera("ivo"), 0, "dotknięcie pola przestawia wybranego bohatera")
-	await klik("pole_0")
+	await klik("pole_1")
+	assert_eq(Game.pole_bohatera("ivo"), 1, "dotknięcie pola przestawia wybranego bohatera")
+	await klik("pole_1")
 	assert_eq(Game.pole_bohatera("ivo"), -1, "dotknięcie własnego pola zdejmuje z szyku")
 	await klik("pole_3")
 	assert_eq(Game.pole_bohatera("ivo"), 3)
 	await klik("btn_zdejmij_z_szyku")
 	assert_eq(Game.pole_bohatera("ivo"), -1)
+
+func test_formacja_wykup_pol():
+	k.idz("formacja")
+	await wait_frames(2)
+	for pole in [0, 4, 5, 6, 8, 9]:
+		assert_not_null(k.znajdz("odblokuj_pole_%d" % pole), "pole %d zamknięte na start" % pole)
+	for pole in [1, 2, 3, 7]:
+		assert_null(k.znajdz("odblokuj_pole_%d" % pole), "pole %d otwarte na start" % pole)
+	var korony := int(Game.state["korony"])
+	var cena := Game.koszt_pola()
+	await klik("odblokuj_pole_0")
+	assert_true(Game.pole_odblokowane(0), "wykupione pole jest otwarte")
+	assert_eq(int(Game.state["korony"]), korony - cena)
+	assert_null(k.znajdz("odblokuj_pole_0"))
+	assert_gt(Game.koszt_pola(), cena, "kolejne pole jest droższe")
+	Game.state["korony"] = 0
+	k.odswiez()
+	await wait_frames(2)
+	assert_true(k.znajdz("odblokuj_pole_4").disabled, "bez koron nie da się wykupić pola")
 
 func test_tawerna_rekrutacja():
 	await klik("miejsce_tawerna")
@@ -189,7 +208,7 @@ func test_lazaret_ranni_polegli_i_leczenie():
 	assert_true(Game.ranny("ivo"))
 	assert_true(Game.polegly("borubar"))
 	assert_eq(Game.hp_akt("borubar"), 0)
-	assert_eq(Game.druzyna(Data.adventure("piwnice_carroburga")).size(), 1, "poległy nie wyrusza na misję")
+	assert_eq(Game.druzyna(Data.adventure("piwnice_carroburga")).size(), Game.w_formacji().size() - 1, "poległy nie wyrusza na misję")
 	assert_almost_eq(Game.druzyna(Data.adventure("piwnice_carroburga"))[0].hp, ivo.max_hp * 0.5, 1.0, "ranny wyrusza z aktualnym HP")
 	# zapis i odczyt zachowują zdrowie
 	Game.new_game(false)

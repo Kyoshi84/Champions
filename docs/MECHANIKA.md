@@ -57,7 +57,7 @@ Zasięgi aur: sąsiednie pola, zasięg 2, ten sam tor, pole przed / za bohaterem
 Efekty aur: obrażenia, szybkość ataku, redukcja obrażeń, złoto, regeneracja.
 W Koszarach widać, które pola obejmuje aura wybranego bohatera i od kogo dostaje on buffy.
 
-Liczba miejsc w drużynie: 2 na start, +2 za każdą ukończoną przygodę (maks. 10).
+Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i środkowe pole drugiej linii (7). Pozostałe sześć gracz wykupuje za korony na ekranie Formacji, w dowolnej kolejności; cena = 100 × 1,7^(liczba już kupionych), zaokrąglona do 10 (100, 170, 290, 490, 840, 1420). Liczby w `data/balance.json` → `progresja`.
 
 ## 5. Rozwój (`scripts/core/progression.gd`)
 

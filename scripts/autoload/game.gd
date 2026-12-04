@@ -18,6 +18,7 @@ func new_game(zapisz: bool = true) -> void:
 		"favor": 0.0,
 		"bohaterowie": {},        # id -> {poziom, spec, ekwipunek{slot:item}}
 		"formacja": [],           # 10 pól: id bohatera albo ""
+		"pola": [],               # odblokowane pola szyku kampanii (startowe + wykupione)
 		"magazyn": [],            # id przedmiotów bez właściciela
 		"postep": {},             # id przygody -> {trudność: true}
 		"ranking": [],
@@ -28,6 +29,7 @@ func new_game(zapisz: bool = true) -> void:
 	for i in Formation.POLA:
 		state["formacja"].append("")
 		state["arena"]["formacja"].append("")
+	state["pola"] = pola_startowe()
 	for id in Data.hero_ids():
 		if str(Data.hero(id).get("odblokowanie", {}).get("typ", "")) == "start":
 			_odblokuj(id)
@@ -48,6 +50,16 @@ func load_game() -> bool:
 		state[k] = d[k]
 	while state["formacja"].size() < Formation.POLA:
 		state["formacja"].append("")
+	if not d.has("pola"):                                   # starszy zapis: pola startowe + pola, na których już ktoś stoi
+		var pola := pola_startowe()
+		for i in Formation.POLA:
+			if str(state["formacja"][i]) != "" and not pola.has(i):
+				pola.append(i)
+		state["pola"] = pola
+	var pola_int: Array = []
+	for i in state["pola"]:
+		pola_int.append(int(i))                            # JSON zwraca liczby jako float
+	state["pola"] = pola_int
 	for k in ["formacja", "pokonani", "rekordy"]:      # starszy zapis bez części danych areny
 		if not state["arena"].has(k):
 			state["arena"][k] = {} if k == "rekordy" else []
@@ -245,13 +257,41 @@ func _rng() -> RandomNumberGenerator:
 	return r
 
 # ---------------------------------------------------------------- formacja
+## Liczba odblokowanych pól szyku kampanii.
 func miejsca() -> int:
+	return state["pola"].size()
+
+func pola_startowe() -> Array:
+	var out: Array = []
+	for i in Data.balance.get("progresja", {}).get("pola_start", [1, 2, 3, 7]):
+		out.append(int(i))
+	return out
+
+## Czy pole jest dostępne w danym szyku. Arena ma zawsze wszystkie 10 pól.
+func pole_odblokowane(pole: int, klucz: String = "formacja") -> bool:
+	return klucz == "arena" or state["pola"].has(pole)
+
+## Ile pól gracz już dokupił (ponad startowe).
+func kupione_pola() -> int:
+	return maxi(0, miejsca() - pola_startowe().size())
+
+## Cena następnego pola: każde kolejne droższe (baza x mnożnik^kupione, zaokrąglone do 10).
+func koszt_pola() -> int:
 	var p: Dictionary = Data.balance.get("progresja", {})
-	var n := int(p.get("miejsca_start", 2))
-	for id in state["postep"]:
-		if not state["postep"][id].is_empty():
-			n += int(p.get("miejsca_za_ukonczone_przygody", 2))
-	return mini(n, int(p.get("miejsca_max", 10)))
+	var k := float(p.get("koszt_pola_baza", 100)) * pow(float(p.get("koszt_pola_mnoznik", 1.7)), kupione_pola())
+	return int(roundf(k / 10.0) * 10.0)
+
+func moze_kupic_pole(pole: int) -> bool:
+	return pole >= 0 and pole < Formation.POLA and not pole_odblokowane(pole) and int(state["korony"]) >= koszt_pola()
+
+func kup_pole(pole: int) -> bool:
+	if not moze_kupic_pole(pole):
+		return false
+	state["korony"] = int(state["korony"]) - koszt_pola()
+	state["pola"].append(pole)
+	_auto_formacja()
+	save()
+	return true
 
 ## Szyk: "formacja" (kampania, limit miejsc) albo "arena" (osobny szyk 10 bohaterów, bez limitu miejsc).
 func szyk(klucz: String = "formacja") -> Array:
@@ -272,7 +312,7 @@ func pole_bohatera(id: String, klucz: String = "formacja") -> int:
 
 ## Ustawia bohatera na polu. Jeśli pole jest zajęte - zamienia miejscami. Zwraca false, gdy brak wolnych miejsc.
 func ustaw(id: String, pole: int, klucz: String = "formacja") -> bool:
-	if not ma(id) or pole < 0 or pole >= Formation.POLA:
+	if not ma(id) or pole < 0 or pole >= Formation.POLA or not pole_odblokowane(pole, klucz):
 		return false
 	var f: Array = szyk(klucz)
 	var stare := f.find(id)
@@ -302,7 +342,7 @@ func _auto_formacja(klucz: String = "formacja") -> void:
 		var kolej: Array = [2, 1, 3, 0, 4] if wrecz else [7, 6, 8, 5, 9]
 		kolej.append_array([7, 6, 8, 5, 9] if wrecz else [2, 1, 3, 0, 4])
 		for p in kolej:
-			if str(f[p]) == "":
+			if str(f[p]) == "" and pole_odblokowane(p, klucz):
 				f[p] = id
 				break
 
