@@ -4,6 +4,7 @@ extends Node
 const SETTINGS_PATH := "user://champions_ustawienia.json"
 
 var music_volume: float = 0.8
+var liczby: String = "wszystkie"     # liczby obrażeń: wszystkie | krytyki (krytyki i leczenie) | brak
 var sfx_volume: float = 0.9
 var save_path: String = "user://champions_zapis.json"   # testy podmieniają ścieżkę
 
@@ -40,10 +41,11 @@ func load_settings() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
 	if d is Dictionary:
 		music_volume = float(d.get("music", music_volume))
+		liczby = str(d.get("liczby", liczby))
 		sfx_volume = float(d.get("sfx", sfx_volume))
 
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume}))
+		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby}))
 		f.close()

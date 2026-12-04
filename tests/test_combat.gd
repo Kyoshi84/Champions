@@ -232,3 +232,45 @@ func test_postep_celu_i_monety_z_wrogow():
 	assert_eq(c.result, "wygrana")
 	assert_almost_eq(c.postep_celu(), 1.0, 0.001)
 	assert_eq(monety, c.zabici, "każdy pokonany wróg upuszcza monety")
+
+func test_polegly_nie_wstaje_do_konca_przygody():
+	var adv := Data.adventure("piwnice_carroburga")
+	var ivo := Progression.bohater("ivo", 5, "", {}, 2)
+	var bor := Progression.bohater("borubar", 5, "", {}, 1)
+	var c := Combat.new()
+	c.setup([ivo, bor], adv, 0, Data.difficulty("normal"), 3)
+	bor.hp = 0.0
+	bor.alive = false
+	ivo.hp = ivo.max_hp * 0.5
+	c.odpoczynek()
+	assert_false(bor.alive, "odpoczynek między planszami nie wskrzesza poległego")
+	assert_eq(bor.hp, 0.0)
+	assert_gt(ivo.hp, ivo.max_hp * 0.5, "żywi odzyskują zdrowie")
+	var c2 := Combat.new()
+	c2.setup([ivo, bor], adv, 1, Data.difficulty("normal"), 4)
+	for i in 300:
+		c2.step(DT)
+		for ev in c2.events:
+			if str(ev["typ"]) == "leczenie":
+				assert_ne(int(ev["uid"]), bor.uid, "leczenie nie trafia w poległego")
+		c2.events.clear()
+	assert_false(bor.alive, "na kolejnej planszy poległy dalej leży")
+
+func test_ciosy_jednego_cyklu_maja_wspolna_serie():
+	var c := Combat.new()
+	var bor := Progression.bohater("borubar", 20, "", {}, 2)
+	c.setup([bor], Data.adventure("prolog_wies"), 4, Data.difficulty("normal"), 2)
+	var serie: Dictionary = {}
+	for i in 400:
+		c.step(DT)
+		for ev in c.events:
+			if str(ev["typ"]) == "obrazenia" and int(ev["uid"]) == bor.uid:
+				var s := int(ev.get("seria", 0))
+				serie[s] = int(serie.get(s, 0)) + 1
+		c.events.clear()
+		if c.result != "":
+			break
+	assert_false(serie.is_empty())
+	for s in serie:
+		assert_gt(int(s), 0, "cios z ataku ma numer serii")
+		assert_eq(int(serie[s]), 3, "Champion (A 3): trzy ciosy w jednej serii")

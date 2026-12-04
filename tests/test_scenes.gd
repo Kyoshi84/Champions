@@ -194,3 +194,42 @@ func test_plansza_ukonczona_nie_zatrzymuje_walki():
 	assert_eq(fazy_miedzy_planszami, ["walka", "walka", "walka", "walka"], "po każdej planszy walka trwa dalej bez pauzy")
 	assert_eq(b.sim.result, "wygrana")
 	assert_true(bool(b.sim.board.get("boss", false)), "przygoda kończy się planszą z bossem")
+
+func test_liczby_i_smierc_bohatera_w_bitwie():
+	Game.ukoncz_prolog()
+	Game.kup("modraszka")
+	main.go("bitwa", {"przygoda": "piwnice_carroburga", "trudnosc": "normal"})
+	await wait_frames(2)
+	var b: BattleScene = main.current
+	Save.liczby = "wszystkie"
+	var ev := {"typ": "obrazenia", "rodzaj": "wrecz", "krytyk": false}
+	var cel: Actor = b.aktorzy[b.heroes[0].uid]
+	b._pokaz_obrazenia([{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 18.0, "rodzaj": "wrecz", "krytyk": false, "seria": 7},
+		{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 18.0, "rodzaj": "wrecz", "krytyk": false, "seria": 7},
+		{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 18.0, "rodzaj": "wrecz", "krytyk": false, "seria": 7}])
+	assert_eq(b.liczby.wpisy.size(), 1, "trzy ciosy jednej serii = jedna liczba")
+	assert_eq(str(b.liczby.wpisy[0]["txt"]), "18 ×3")
+	b._pokaz_obrazenia([{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 1.0, "rodzaj": "ogien", "krytyk": false, "seria": 0},
+		{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 1.0, "rodzaj": "ogien", "krytyk": false, "seria": 0}])
+	assert_eq(b.liczby.wpisy.size(), 1, "ogień czeka na zbiorczą liczbę")
+	b._zrzuc_dot()
+	assert_eq(str(b.liczby.wpisy[1]["txt"]), "2", "ogień z 0,5 s zsumowany")
+	Save.liczby = "krytyki"
+	b._pokaz_obrazenia([{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 5.0, "rodzaj": "wrecz", "krytyk": false, "seria": 8}])
+	assert_eq(b.liczby.wpisy.size(), 2, "w trybie krytyków zwykłe ciosy są ukryte")
+	b._pokaz_obrazenia([{"typ": "obrazenia", "uid": b.heroes[0].uid, "ile": 9.0, "rodzaj": "wrecz", "krytyk": true, "seria": 9}])
+	assert_eq(b.liczby.wpisy.size(), 3, "krytyki widać")
+	Save.liczby = "wszystkie"
+	# śmierć bohatera: ciało i kałuża zostają, na kolejnej planszy nie wstaje
+	var h: CUnit = b.heroes[0]
+	h.hp = 0.0
+	h.alive = false
+	b._polegl(h.uid, cel)
+	assert_eq(b.polegli.size(), 1, "pod poległym jest kałuża")
+	await wait_seconds(1.2)
+	assert_true(cel.martwy)
+	b.sim.odpoczynek()
+	b._start(1)
+	assert_false(h.alive, "poległy nie wraca na kolejną planszę")
+	assert_true(cel.martwy, "ciało nie wstaje")
+	assert_false(b.kregi[h.uid].visible, "krąg pod poległym ukryty")

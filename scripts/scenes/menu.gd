@@ -38,6 +38,9 @@ func _ready() -> void:
 	if Save.has_save():
 		pv.add_child(_btn("Osiągnięcia", _osiagniecia, false, "puchar"))
 	pv.add_child(_btn(_muzyka_txt(), _muzyka, false, "menu"))
+	var bl := _btn(_liczby_txt(), _liczby, false, "gwiazda")
+	bl.name = "btn_liczby"
+	pv.add_child(bl)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		pv.add_child(_btn("Wyjście", func(): get_tree().quit(), false, "wstecz"))
 	v.add_child(r)
@@ -75,6 +78,17 @@ func _muzyka() -> void:
 	Save.music_volume = 0.0 if Save.music_volume > 0.01 else 0.8
 	Save.save_settings()
 	Audio.apply_volumes()
+	main.go("menu")
+
+const LICZBY := ["wszystkie", "krytyki", "brak"]
+const LICZBY_OPIS := {"wszystkie": "wszystkie", "krytyki": "krytyki i leczenie", "brak": "wyłączone"}
+
+func _liczby_txt() -> String:
+	return "Liczby obrażeń: %s" % str(LICZBY_OPIS.get(Save.liczby, Save.liczby))
+
+func _liczby() -> void:
+	Save.liczby = LICZBY[(LICZBY.find(Save.liczby) + 1) % LICZBY.size()]
+	Save.save_settings()
 	main.go("menu")
 
 func _kontynuuj() -> void:

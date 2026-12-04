@@ -229,3 +229,82 @@ class Krag extends Node2D:
 		var w := f.get_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(f, Vector2(-w * 0.5, 5), tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.9))
 		draw_string(f, Vector2(-w * 0.5, 5), tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.92, 0.82) if aktywny else Color(0.6, 0.55, 0.5))
+
+# ---------------------------------------------------------------- liczby obrażeń i leczenia
+## Jedna warstwa rysuje wszystkie liczby naraz (bez osobnego węzła na każdą) - tanio także przy tempie ×3.
+## Liczba wylatuje od postaci w górę i stopniowo zanika; krytyk jest większy i lekko „wyskakuje”.
+class Liczby extends Node2D:
+	const LIMIT := 60
+	const ZYCIE := 1.0
+	const WZNIOS := 56.0
+	var wpisy: Array = []      # [{p, txt, kol, rozmiar, t, pop}]
+	func dodaj(p: Vector2, txt: String, kol: Color, rozmiar: int, pop: bool = false) -> void:
+		if wpisy.size() >= LIMIT:
+			wpisy.pop_front()
+		wpisy.append({"p": p + Vector2(randf_range(-12.0, 12.0), 0.0), "txt": txt, "kol": kol, "rozmiar": rozmiar, "t": 0.0, "pop": pop})
+		set_process(true)
+	func _ready() -> void:
+		z_index = 200
+		set_process(false)
+	func _process(delta: float) -> void:
+		for w in wpisy:
+			w["t"] = float(w["t"]) + delta
+		wpisy = wpisy.filter(func(w): return float(w["t"]) < ZYCIE)
+		if wpisy.is_empty():
+			set_process(false)
+		queue_redraw()
+	func _draw() -> void:
+		var f := Gk.f_gruby()
+		for w in wpisy:
+			var u := float(w["t"]) / ZYCIE
+			var a := 1.0 if u < 0.4 else clampf(1.0 - (u - 0.4) / 0.6, 0.0, 1.0)
+			var y := -WZNIOS * (1.0 - pow(1.0 - u, 2.0))          # szybko w górę, potem wolniej
+			var skala := 1.0
+			if bool(w["pop"]):
+				skala = lerpf(1.6, 1.0, clampf(float(w["t"]) / 0.16, 0.0, 1.0))
+			var fs := int(w["rozmiar"])
+			var txt: String = w["txt"]
+			var szer := f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var p: Vector2 = w["p"] + Vector2(0, y)
+			draw_set_transform(p, 0.0, Vector2(skala, skala))
+			var poz := Vector2(-szer * 0.5, 0)
+			var k: Color = w["kol"]
+			draw_string_outline(f, poz, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0.02, 0.01, 0.01, a))
+			draw_string(f, poz, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(k.r, k.g, k.b, a))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+# ---------------------------------------------------------------- kałuża krwi pod poległym bohaterem
+## Rośnie przez ok. 1,6 s, potem stoi (bez odświeżania). Mokry połysk: jaśniejszy środek i biały refleks.
+class Kaluza extends Node2D:
+	var dl := 60.0             # pół długości (w poziomie)
+	var t := 0.0
+	var ziarno := 0
+	const ROSNIE := 1.6
+	func _ready() -> void:
+		ziarno = randi()
+	func _process(delta: float) -> void:
+		t += delta
+		if t >= ROSNIE:
+			t = ROSNIE
+			set_process(false)
+		queue_redraw()
+	func przesun(dx: float) -> void:
+		position.x -= dx
+	func _draw() -> void:
+		var u := 1.0 - pow(1.0 - clampf(t / ROSNIE, 0.0, 1.0), 3.0)
+		if u <= 0.0:
+			return
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ziarno
+		var r := dl * u
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.3))
+		draw_circle(Vector2.ZERO, r * 1.04, Color(0.18, 0.0, 0.01, 0.9))
+		for i in 7:            # nieregularny brzeg
+			var kat := rng.randf() * TAU
+			draw_circle(Vector2(cos(kat), sin(kat)) * r * rng.randf_range(0.6, 0.9), r * rng.randf_range(0.25, 0.45), Color(0.24, 0.01, 0.02, 0.92))
+		draw_circle(Vector2(-r * 0.08, 0), r * 0.82, Color(0.36, 0.02, 0.03, 0.95))
+		draw_circle(Vector2(-r * 0.12, -r * 0.05), r * 0.55, Color(0.47, 0.04, 0.05, 0.95))
+		# mokry połysk
+		draw_arc(Vector2(-r * 0.18, -r * 0.22), r * 0.42, PI * 1.05, PI * 1.55, 16, Color(1, 0.85, 0.85, 0.45 * u), 3.0)
+		draw_circle(Vector2(r * 0.3, -r * 0.3), r * 0.06, Color(1, 0.9, 0.9, 0.5 * u))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

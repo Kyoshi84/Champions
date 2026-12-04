@@ -32,7 +32,27 @@ var pokaz_etykiete: bool = false     # wrogowie: nazwa i liczby HP pod stopami
 var w_doskoku: bool = false
 var _mat: ShaderMaterial = null
 
-const SHADER_BLYSK := "shader_type canvas_item;\nuniform float sila = 0.0;\nuniform vec3 barwa = vec3(1.0);\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tCOLOR = vec4(mix(c.rgb, barwa, sila), c.a) * COLOR;\n}\n"
+## Błysk trafienia (sila/barwa) i „tonięcie” poległego: piksele poniżej linii ziemi (współrzędne świata) znikają,
+## a tuż nad nią ciało ciemnieje i czerwienieje od krwi.
+const SHADER_BLYSK := """shader_type canvas_item;
+uniform float sila = 0.0;
+uniform vec3 barwa = vec3(1.0);
+uniform float ziemia = 100000.0;
+varying float wy;
+void vertex() {
+	wy = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).y;
+}
+void fragment() {
+	if (wy > ziemia) {
+		discard;
+	}
+	vec4 c = texture(TEXTURE, UV);
+	vec3 k = mix(c.rgb, barwa, sila);
+	float mokro = clamp(1.0 - (ziemia - wy) / 7.0, 0.0, 1.0);
+	k = mix(k, vec3(0.32, 0.02, 0.03), mokro * 0.75);
+	COLOR = vec4(k, c.a) * COLOR;
+}
+"""
 static var _shader: Shader = null
 
 func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String, wrog_: bool, boss_: bool = false) -> void:
@@ -183,6 +203,35 @@ func doskok(cel: Vector2, dom: Vector2, skala_czasu: float = 1.0) -> void:
 	tw.tween_callback(func():
 		w_doskoku = false
 		z_index = 0)
+
+## Śmierć bohatera: przewraca się (animacja śmierci albo obrót na plecy), pod nim rozlewa się kałuża,
+## a ciało powoli tonie w niej i znika. ziemia_y = linia ziemi w świecie; po_upadku woła się, gdy ciało leży.
+func polegnij(po_upadku: Callable, tonie_s: float = 5.0) -> void:
+	martwy = true
+	pokaz_hp = false
+	queue_redraw()
+	var ma_smierc := anims.has("death")
+	var grubosc := float(ph.get("w", 46))
+	var tw := create_tween()
+	if ma_smierc:
+		play("death", false, 0.9)
+		tw.tween_interval(0.95)
+		grubosc = 56.0
+	else:
+		play("idle")
+		tw.tween_property(self, "rotation", -PI * 0.5, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(self, "position:y", position.y - grubosc * 0.45, 0.45)
+		tw.tween_property(self, "position:y", position.y - grubosc * 0.38, 0.08)          # lekkie odbicie od ziemi
+	tw.tween_callback(func():
+		if _mat != null:
+			_mat.set_shader_parameter("ziemia", global_position.y + (3.0 if ma_smierc else grubosc * 0.38 + 3.0))
+		po_upadku.call())
+	tw.tween_interval(0.8)
+	if _mat != null:
+		tw.tween_property(self, "position:y", position.y + grubosc + 8.0 - (0.0 if ma_smierc else grubosc * 0.38), tonie_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(self, "modulate:a", 0.0, tonie_s)          # placeholder bez obrazka: po prostu zanika
+	tw.tween_callback(func(): visible = false)
 
 func umrzyj() -> void:
 	martwy = true

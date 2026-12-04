@@ -25,6 +25,8 @@ var strzal_cd: float = 0.0
 var strzal_mnoznik: float = 1.0
 var _acc: float = 0.0
 var _uid: int = 1000
+var _seria: int = 0            # numer cyklu ataku - ciosy jednego cyklu (cecha A) widok łączy w „18 ×3”
+var _akt_seria: int = 0
 var _kolejka: Array = []       # [{t, id}] - wrogowie czekający na wejście, w kolejności
 var _lacznie: int = 0          # ilu wrogów ma plansza (bez pętli)
 var _furia_t: float = 0.0
@@ -431,6 +433,8 @@ func _atak(att: CUnit, cel: CUnit) -> void:
 	events.append({"typ": "atak", "od": att.uid, "do": cel.uid, "rodzaj": typ, "specjalny": str(specjalny.get("nazwa", "")),
 		"pocisk": str(att.atak.get("pocisk", "")), "dzwiek": str(att.atak.get("dzwiek", "hit")), "promien": promien})
 	# A ciosów w cyklu, każdy zawsze trafia i ma własny rzut na krytyk (WW / US / Op)
+	_seria += 1
+	_akt_seria = _seria
 	for nr in Wfrp.ataki(att.cechy):
 		var kryt := rng.randf() < Wfrp.szansa_krytyka(typ, att.cechy)
 		for t in cele:
@@ -438,6 +442,7 @@ func _atak(att: CUnit, cel: CUnit) -> void:
 				_trafienie(att, t, typ, mnoznik, specjalny, kryt)
 		if not cel.alive:
 			break
+	_akt_seria = 0
 
 func _trafienie(att: CUnit, t: CUnit, typ: String, mnoznik: float, specjalny: Dictionary, kryt: bool = false) -> void:
 	var dmg := Wfrp.obrazenia(typ, float(att.atak.get("bron", 1.0)), att.cechy, t.cechy, t.pancerz, mnoznik, kryt)
@@ -462,7 +467,7 @@ func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
 	if not t.alive:
 		return
 	t.hp -= dmg
-	events.append({"typ": "obrazenia", "uid": t.uid, "ile": dmg, "rodzaj": rodzaj, "krytyk": kryt})
+	events.append({"typ": "obrazenia", "uid": t.uid, "ile": dmg, "rodzaj": rodzaj, "krytyk": kryt, "seria": _akt_seria})
 	if t.hp > 0.0:
 		return
 	if t.niesmiertelny:
@@ -634,10 +639,12 @@ func _koniec(r: String, p: String) -> void:
 	powod = p
 	events.append({"typ": "koniec", "wynik": r, "powod": p})
 
-## Po wygranej planszy: polegli wstają, wszyscy odzyskują część zdrowia.
+## Po wygranej planszy: żywi odzyskują część zdrowia. Polegli nie wstają aż do końca przygody
+## (leczenie i odpoczynek działają tylko na żywych).
 func odpoczynek() -> void:
 	var u := float(B.get("leczenie_miedzy_planszami", 0.3))
 	for h in heroes:
-		h.alive = true
+		if not h.alive:
+			continue
 		h.statusy = []
 		h.hp = minf(h.max_hp, maxf(h.hp, 0.0) + h.max_hp * u)

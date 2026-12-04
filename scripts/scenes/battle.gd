@@ -41,6 +41,13 @@ var pasek_celu: Control
 var _postep: float = 0.0
 var tor_plansz: HBoxContainer
 const LICZNIK := Vector2(34, 30)  # dokąd lecą monety
+var liczby: Fx.Liczby             # jedna warstwa wszystkich liczb obrażeń i leczenia
+var _dot: Dictionary = {}         # "uid:rodzaj" -> suma obrażeń od ognia / trucizny / krwawienia, zrzucana co 0,5 s
+var _dot_t: float = 0.0
+var polegli: Array = []           # [aktor, kałuża] poległych bohaterów - zostają na ziemi do końca przygody
+const DOT := ["ogien", "trucizna", "krwawienie"]
+const KOLOR_RODZAJU := {"wrecz": Color(1.0, 0.93, 0.62), "dystans": Color(1.0, 0.93, 0.62), "magia": Color(0.78, 0.55, 1.0),
+	"ogien": Color(1.0, 0.56, 0.16), "trucizna": Color(0.55, 0.95, 0.32), "krwawienie": Color(0.9, 0.12, 0.12), "strzal": Color(0.72, 0.9, 1.0)}
 var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -57,6 +64,8 @@ func _ready() -> void:
 	world = Node2D.new()
 	world.y_sort_enabled = true
 	add_child(world)
+	liczby = Fx.Liczby.new()
+	add_child(liczby)
 	heroes = Game.arena_druzyna() if arena_id != "" else Game.druzyna(adv)
 	for h in heroes:
 		h.uid = 100 + h.slot
@@ -107,13 +116,95 @@ func _start(idx: int) -> void:
 		podp = str(b.get("opis", ""))
 	_podpowiedz(podp, 7.0 if b.has("podpowiedz") else 3.0)
 	for h in heroes:
+		if not h.alive:          # polegli nie wracają do końca przygody - ich ciała leżą tam, gdzie padli
+			continue
 		aktorzy[h.uid].pokaz_hp = true
 		aktorzy[h.uid].martwy = false
 		aktorzy[h.uid].modulate = Color(1, 1, 1, 1)
 		aktorzy[h.uid].play("idle")
+		kregi[h.uid].visible = true
 	faza = "walka"
 
+## Tło, krew i ciała poległych przesuwają się razem z drogą (marsz na kolejną planszę, ucieczka w prologu).
+func _przesun_ziemie(dx: float) -> void:
+	bg.przesun(dx)
+	slady.przesun(dx)
+	for p in polegli:
+		var akt: Actor = p[0]
+		var kal: Fx.Kaluza = p[1]
+		if is_instance_valid(akt):
+			akt.position.x -= dx
+		if is_instance_valid(kal):
+			kal.przesun(dx)
+	polegli = polegli.filter(func(p): return is_instance_valid(p[1]) and p[1].position.x > -200.0)
+
+## Liczba nad postacią, z uwzględnieniem ustawienia (wszystkie / krytyki i leczenie / brak).
+func _liczba(a: Actor, txt: String, kol: Color, rozmiar: int, krytyk: bool = false, leczenie: bool = false) -> void:
+	match Save.liczby:
+		"brak":
+			return
+		"krytyki":
+			if not krytyk and not leczenie:
+				return
+	liczby.dodaj(a.position + Vector2(0, -a.wys - (16.0 if krytyk else 4.0)), txt, kol, rozmiar, krytyk)
+
+## Obrażenia od statusów (ogień, trucizna, krwawienie) zebrane z ostatnich 0,5 s - jedna liczba na cel.
+func _zrzuc_dot() -> void:
+	for klucz in _dot:
+		var czesci: PackedStringArray = str(klucz).split(":")
+		var akt: Actor = aktorzy.get(int(czesci[0]))
+		var ile := roundi(float(_dot[klucz]))
+		if akt != null and ile >= 1:
+			_liczba(akt, str(ile), KOLOR_RODZAJU.get(czesci[1], Color.WHITE), 17)
+	_dot.clear()
+
+## Liczby z jednej paczki zdarzeń: ciosy jednego cyklu (A) w ten sam cel łączą się w „18 ×3”.
+func _pokaz_obrazenia(lista: Array) -> void:
+	var grupy: Dictionary = {}
+	var kolejnosc: Array = []
+	for ev in lista:
+		var uid := int(ev["uid"])
+		var rodzaj := str(ev.get("rodzaj", "wrecz"))
+		if rodzaj in DOT:
+			var k := "%d:%s" % [uid, rodzaj]
+			_dot[k] = float(_dot.get(k, 0.0)) + float(ev["ile"])
+			continue
+		var seria := int(ev.get("seria", 0))
+		var klucz := "%d:%d" % [seria, uid] if seria > 0 else "x%d:%d" % [kolejnosc.size(), uid]
+		if not grupy.has(klucz):
+			grupy[klucz] = {"uid": uid, "rodzaj": rodzaj, "ciosy": [], "krytyk": false}
+			kolejnosc.append(klucz)
+		grupy[klucz]["ciosy"].append(maxi(1, roundi(float(ev["ile"]))))
+		if bool(ev.get("krytyk", false)):
+			grupy[klucz]["krytyk"] = true
+	for klucz in kolejnosc:
+		var g: Dictionary = grupy[klucz]
+		var akt: Actor = aktorzy.get(int(g["uid"]))
+		if akt == null:
+			continue
+		var ciosy: Array = g["ciosy"]
+		var txt := str(ciosy[0])
+		if ciosy.size() > 1:
+			var rowne := ciosy.all(func(c): return c == ciosy[0])
+			var suma := 0
+			for c in ciosy:
+				suma += int(c)
+			txt = ("%d ×%d" % [ciosy[0], ciosy.size()]) if rowne else ("%d (×%d)" % [suma, ciosy.size()])
+		var wrog := int(g["uid"]) >= 1000
+		var kryt: bool = g["krytyk"]
+		var kol: Color = KOLOR_RODZAJU.get(str(g["rodzaj"]), Color.WHITE)
+		if not wrog and str(g["rodzaj"]) in ["wrecz", "dystans"]:
+			kol = Color(1.0, 0.36, 0.3)                    # bohater obrywa: czerwień
+		if kryt:
+			kol = Color(1.0, 0.62, 0.1) if wrog else Color(1.0, 0.16, 0.1)
+			txt += "!"
+		_liczba(akt, txt, kol, 30 if kryt else (19 if wrog else 21), kryt)
+
 func _process(delta: float) -> void:
+	_dot_t += delta
+	if _dot_t >= 0.5:
+		_dot_t = 0.0
+		_zrzuc_dot()
 	_podp_t -= delta
 	if _podp_t <= 0.0 and panel_podp.visible:
 		panel_podp.visible = false
@@ -129,15 +220,13 @@ func _process(delta: float) -> void:
 					if e.w_kontakcie:
 						kontakt = true
 				if not kontakt:
-					bg.przesun(70.0 * delta * tempo)
-					slady.przesun(70.0 * delta * tempo)
+					_przesun_ziemie(70.0 * delta * tempo)
 				for h in heroes:
 					if h.alive and aktorzy[h.uid].anim != "attack":
 						aktorzy[h.uid].play("idle" if kontakt else "walk")
 			elif _scroll_t > 0.0:      # marsz na kolejną planszę w trakcie walki
 				_scroll_t -= delta
-				bg.przesun(340.0 * delta)
-				slady.przesun(340.0 * delta)
+				_przesun_ziemie(340.0 * delta)
 				for h in heroes:
 					if h.alive and aktorzy[h.uid].anim != "attack":
 						aktorzy[h.uid].play("walk" if _scroll_t > 0.0 else "idle")
@@ -202,6 +291,7 @@ func _koniec_planszy() -> void:
 		for h in heroes:
 			h.alive = true
 			h.hp = h.max_hp
+		_wskrzes_widok()
 		_start(plansza)]]
 	if not bool(adv.get("prolog", false)):
 		przyciski.append(["Koszary (drużyna trafi do lazaretu)", func():
@@ -209,6 +299,34 @@ func _koniec_planszy() -> void:
 			main.go("koszary")])
 		powod += "\nWzmocnij bohaterów, zmień formację albo dobierz inny skład."
 	_nakladka("Porażka", powod, przyciski)
+
+## Bohater pada: przewraca się, pod nim rozlewa się kałuża krwi, a ciało powoli w niej tonie.
+func _polegl(uid: int, a: Actor) -> void:
+	if kregi.has(uid):
+		kregi[uid].visible = false
+	Audio.play("death", 0.8)
+	var kal := Fx.Kaluza.new()
+	kal.dl = a.wys * 0.55
+	kal.position = a.position + Vector2(-a.wys * 0.42, 4.0)
+	kal.set_process(false)
+	podloze.add_child(kal)
+	polegli.append([a, kal])
+	a.polegnij(func(): kal.set_process(true))
+
+## „Spróbuj ponownie”: polegli wstają, ciała i kałuże znikają.
+func _wskrzes_widok() -> void:
+	for p in polegli:
+		if is_instance_valid(p[1]):
+			p[1].queue_free()
+	polegli.clear()
+	for h in heroes:
+		var akt: Actor = aktorzy[h.uid]
+		akt.create_tween().kill()
+		akt.visible = true
+		akt.rotation = 0.0
+		akt.position = dom[h.uid]
+		if akt._mat != null:
+			akt._mat.set_shader_parameter("ziemia", 100000.0)
 
 func _koniec_areny() -> void:
 	var op := Data.arena_przeciwnik(arena_id)
@@ -281,6 +399,7 @@ func _obrazenia(h: CUnit) -> float:
 	return Wfrp.obrazenia_srednie(str(h.atak.get("typ", "wrecz")), float(h.atak.get("bron", 1.0)), h.cechy, {}, 0.0, mn) * Wfrp.ataki(h.cechy)
 
 func _zdarzenia() -> void:
+	_pokaz_obrazenia(sim.events.filter(func(e): return str(e["typ"]) == "obrazenia"))
 	for ev in sim.events:
 		var uid := int(ev.get("uid", ev.get("do", 0)))
 		var a: Actor = aktorzy.get(uid)
@@ -307,26 +426,20 @@ func _zdarzenia() -> void:
 							Fx.ring(self, a.position + Vector2(0, -20), float(ev["promien"]), Color(1.0, 0.6, 0.2))
 				Audio.play(str(ev["dzwiek"]))
 			"obrazenia":
-				if a != null:
+				if a != null:          # liczby pokazuje _pokaz_obrazenia (łączenie ciosów i statusów)
 					a.blysk()
 					var wrog: bool = uid >= 1000
-					var ile := maxi(1, roundi(float(ev["ile"])))
-					if bool(ev.get("krytyk", false)):          # trafienie krytyczne: większa liczba z wykrzyknikiem
-						Fx.tekst(self, a.position + Vector2(0, -a.wys - 14), "%d!" % ile, Color(1.0, 0.62, 0.1) if wrog else Color(1.0, 0.15, 0.1), 32)
-					else:
-						Fx.tekst(self, a.position + Vector2(0, -a.wys), str(ile), Color(1.0, 0.92, 0.5) if wrog else Color(1.0, 0.35, 0.3), 20 if wrog else 22)
 					if not wrog:
 						Audio.play("hurt")
 					elif randf() < 0.5:
 						slady.dodaj(a.position + Vector2(randf_range(-10, 24), randf_range(-4, 10)), randf_range(4.0, 7.0))
-			"pudlo", "unik":
-				if a != null:
-					Fx.tekst(self, a.position + Vector2(0, -a.wys), "pudło" if str(ev["typ"]) == "pudlo" else "unik", Color(0.7, 0.7, 0.7), 16)
 			"leczenie":
 				if a != null and float(ev["ile"]) >= 1.0:
-					Fx.tekst(self, a.position + Vector2(0, -a.wys), "+%d" % roundi(float(ev["ile"])), Color(0.4, 1.0, 0.5), 22)
+					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 21, false, true)
 			"smierc":
-				if a != null:
+				if a != null and int(ev["team"]) == 0:
+					_polegl(uid, a)
+				elif a != null:
 					a.umrzyj()
 					if int(ev["team"]) == 1:
 						Audio.play("skaven_die")
