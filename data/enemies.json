@@ -184,6 +184,41 @@
         "dzwiek": "swing_heavy"
       }
     },
+    "rat_ogre": {
+      "nazwa": "Rat Ogre",
+      "boss": true,
+      "zachowanie": "wrecz",
+      "predkosc": 50,
+      "zloto": 55,
+      "pancerz": 0.5,
+      "grafika": "res://assets/enemies/rat_ogre",
+      "placeholder": {
+        "kolor": "#8a4a36",
+        "w": 90,
+        "h": 150
+      },
+      "profil": {
+        "WW": 45,
+        "US": 0,
+        "K": 50,
+        "Odp": 48,
+        "Zr": 30,
+        "Int": 10,
+        "SW": 20,
+        "Zyw": 18.0,
+        "Sz": 5,
+        "A": 3,
+        "Op": 10,
+        "CP": 30
+      },
+      "atak": {
+        "nazwa": "Cios pięścią",
+        "typ": "wrecz",
+        "bron": 4.0,
+        "czas": 3.4,
+        "dzwiek": "swing_heavy"
+      }
+    },
     "szczurzy_herszt": {
       "nazwa": "Szczurzy Herszt",
       "boss": true,
