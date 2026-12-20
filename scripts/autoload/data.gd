@@ -5,6 +5,7 @@ var balance: Dictionary = {}
 var heroes: Dictionary = {}
 var enemies: Dictionary = {}
 var adventures: Dictionary = {}
+var tutorial: Dictionary = {}     # data/tutorial.json - narratorzy i podpowiedzi samouczka
 var items: Dictionary = {}
 var music: Dictionary = {}
 var art: Dictionary = {}
@@ -25,6 +26,7 @@ func load_all() -> void:
 	art = _load("levels_art")
 	achievements = _load("achievements")
 	arena = _load("arena")
+	tutorial = _load("tutorial")
 
 func _load(n: String) -> Dictionary:
 	var path := "res://data/%s.json" % n

@@ -35,8 +35,9 @@ func liczba_aktywnych() -> int:
 	var arr: Array = cfg.get("klienci_po_zlapanych", [0])
 	return mini(int(arr[mini(zlapane, arr.size() - 1)]), klienci.size())
 
+## Etap samouczka w karczmie = liczba gości, którzy walczą o kufle (podpowiedzi: data/tutorial.json, TAVERN_STAGE).
 func etap_podpowiedzi() -> int:
-	return mini(liczba_aktywnych(), cfg.get("podpowiedzi", []).size() - 1)
+	return liczba_aktywnych()
 
 func step(dt: float) -> void:
 	if koniec:

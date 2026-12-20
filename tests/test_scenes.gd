@@ -66,19 +66,10 @@ func test_menu_i_karczma():
 	var ramka := przycisk_ramki(k)
 	assert_not_null(ramka, "tekst fabuły jest w ramce z przyciskiem potwierdzenia")
 	await zamknij_opowiesci(k)
-	assert_true(k.aktywna or k.podpowiedz_otwarta, "po wstępie gra rusza albo czeka podpowiedź")
-	# gramy: strzał w gości tuż przed upadkiem kufla; każda podpowiedź zatrzymuje grę w ramce do potwierdzenia
+	assert_true(k.aktywna, "po wstępie gra rusza")
+	assert_eq(k.panel_przygody.tor.get_child_count(), 5, "karczma pokazuje tor prologu: 5 plansz")
 	for i in 4000:
 		k._process(0.05)
-		if k.podpowiedz_otwarta:
-			assert_false(k.aktywna, "podczas podpowiedzi gra stoi")
-			var t := k.sim.time
-			k._process(0.05)
-			assert_eq(k.sim.time, t, "czas symulacji nie płynie, póki ramka jest otwarta")
-			var ok := przycisk_ramki(k)
-			assert_not_null(ok, "podpowiedź w ramce z przyciskiem")
-			ok.pressed.emit()
-			assert_true(k.aktywna, "po potwierdzeniu gra rusza dalej")
 		if not k.sim.kufel.is_empty() and float(k.sim.kufel["T"]) - float(k.sim.kufel["t"]) < 1.2:
 			for g in k.sim.klienci:
 				if g["aktywny"] and absf(float(g["x"]) - float(k.sim.kufel["x1"])) < 120.0:
@@ -87,11 +78,11 @@ func test_menu_i_karczma():
 		if k.sim.koniec:
 			break
 	assert_true(k.sim.koniec, "karczma ukończona")
-	assert_eq(k.podpowiedzi_pokazane, k.cfg["podpowiedzi"].size(), "każda podpowiedź pokazana raz, w ramce")
 	await zamknij_opowiesci(k)
 	await wait_frames(2)
-	assert_true(main.current is BattleScene, "po karczmie - ucieczka przez wieś")
+	assert_true(main.current is BattleScene, "po karczmie od razu droga z Hufduhofu, bez menu i Koszar")
 	assert_eq(main.current.adv_id, "prolog_wies")
+	assert_eq(main.current.plansza, 1, "droga to plansza 2 tej samej przygody")
 
 func test_prolog_wies_konczy_sie_w_koszarach():
 	main.go("bitwa", {"przygoda": "prolog_wies", "trudnosc": "normal"})
@@ -115,9 +106,11 @@ func test_prolog_wies_konczy_sie_w_koszarach():
 		elif b.faza == "pauza":
 			break
 	assert_eq(najdalej, 4, "Borubar dociera do Championa Chaosu (plansza 5)")
+	assert_eq(b.adv["plansze"].size(), 5)
 	assert_eq(b.sim.result, "przegrana", "i z nim przegrywa")
 	assert_true(bool(Game.state["prolog_ukonczony"]))
 	assert_true(Game.ma("borubar"), "po prologu Borubar dołącza do drużyny")
+	await wait_seconds(2.0)          # chwila na upadek Borubara, potem zakończenie prologu
 	await zamknij_opowiesci(b)
 	await wait_frames(2)
 	assert_true(main.current is BarracksScene, "po przegranej trafiamy do Koszar")

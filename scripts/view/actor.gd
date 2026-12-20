@@ -275,6 +275,16 @@ func _draw() -> void:
 				"oslabienie": kol = Color(0.7, 0.3, 0.9)
 				"wzmocnienie": kol = Color(1.0, 0.3, 0.3)
 				"tarcza": kol = Color(0.8, 0.8, 0.9)
+				"trucizna": kol = Color(0.45, 0.95, 0.25)
+			if str(s) == "trucizna":          # zielona kropla jadu, większa od zwykłych znaczników
+				var c := Vector2(sx + 5, by - 7)
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(4.5, -1), c + Vector2(-4.5, -1)]), Color(0.05, 0.12, 0.03))
+				draw_circle(c + Vector2(0, 1), 5.5, Color(0.05, 0.12, 0.03))
+				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6.5), c + Vector2(3.6, -0.5), c + Vector2(-3.6, -0.5)]), kol)
+				draw_circle(c + Vector2(0, 1), 4.2, kol)
+				draw_circle(c + Vector2(-1.4, 0), 1.2, Color(0.85, 1.0, 0.7))
+				sx += 12.0
+				continue
 			draw_rect(Rect2(sx, by - 10, 8, 8), kol)
 			sx += 10.0
 	if pokaz_etykiete and pokaz_hp and hp_max > 0.0:
@@ -287,3 +297,28 @@ func _draw() -> void:
 		var tw2 := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		draw_string_outline(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.02, 0.01, 0.01, 0.9))
 		draw_string(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.45, 0.4))
+
+## Prostokąt (w układzie rodzica) paska życia - cel złotej strzałki samouczka.
+func rect_paska_hp() -> Rect2:
+	var bw := 86.0 if boss else 46.0
+	var by := -wys - (22.0 if spr == null else 14.0)
+	return Rect2(position + Vector2(-bw * 0.5 - 1, by - 1), Vector2(bw + 2, 8))
+
+## Prostokąt znacznika statusu (np. trucizny) nad paskiem życia; pusty, gdy postać go nie ma.
+func rect_statusu(typ: String) -> Rect2:
+	var bw := 86.0 if boss else 46.0
+	var by := -wys - (22.0 if spr == null else 14.0)
+	var sx := -bw * 0.5
+	for s in statusy:
+		var w := 12.0 if str(s) == "trucizna" else 10.0
+		if str(s) == typ:
+			return Rect2(position + Vector2(sx - 1, by - 16), Vector2(w, 14))
+		sx += w
+	return Rect2()
+
+## Prostokąt sylwetki postaci (w układzie rodzica). Poległy leży głową w lewo - wtedy prostokąt ciała na ziemi.
+func rect_postaci() -> Rect2:
+	var w := float(ph.get("w", 40))
+	if martwy and not wrog:
+		return Rect2(position + Vector2(-wys * 0.95, -w * 1.1), Vector2(wys * 1.1, w * 1.1 + 12.0))
+	return Rect2(position + Vector2(-w * 0.75, -wys), Vector2(w * 1.5, wys))

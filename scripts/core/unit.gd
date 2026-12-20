@@ -41,6 +41,7 @@ var cel: CUnit = null
 var odporny_t: float = 0.0     # po ogłuszeniu chwilowa odporność (żeby nie dało się ogłuszać bez końca)
 var w_kontakcie: bool = false
 var _acc: float = 0.0
+var _acc_trucizna: float = 0.0   # trucizna liczy się osobno od ognia (oba omijają pancerz)
 
 func status(typ: String) -> float:
 	var w := 0.0

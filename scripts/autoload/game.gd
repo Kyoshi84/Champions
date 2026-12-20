@@ -25,7 +25,8 @@ func new_game(zapisz: bool = true) -> void:
 		"osiagniecia": {},        # id -> true (nagroda odebrana)
 		"arena": {"formacja": [], "pokonani": [], "rekordy": {}},  # osobny szyk 10 bohaterów, pokonani przeciwnicy, najlepsze czasy
 		"sklep": {"oferta": [], "kupione": [], "dostawa": 0, "historia": [], "licznik": 0},  # towar kupca, co kupiono, nr dostawy, pamięć dostaw (rotacja), licznik id
-		"generowane": {}          # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
+		"generowane": {},         # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
+		"samouczek": {"pokazane": [], "pominiety": false}   # postęp samouczka (TutorialManager)
 	}
 	Data.generowane = state["generowane"]
 	for i in Formation.POLA:
@@ -67,6 +68,8 @@ func load_game() -> bool:
 			state["arena"][k] = {} if k == "rekordy" else []
 	while state["arena"]["formacja"].size() < Formation.POLA:
 		state["arena"]["formacja"].append("")
+	if not state.get("samouczek") is Dictionary:            # starszy zapis bez samouczka
+		state["samouczek"] = {"pokazane": [], "pominiety": false}
 	if not state.get("sklep") is Dictionary:                # starszy zapis bez sklepu
 		state["sklep"] = {}
 	for k in ["oferta", "kupione"]:

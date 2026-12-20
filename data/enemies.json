@@ -34,6 +34,36 @@
         "dzwiek": "hit"
       }
     },
+    "szczur_truciciel": {
+      "nazwa": "Szczur Truciciel",
+      "_opis": "Skaveński miotacz trującego wiatru. Na razie grafika Szczura Strzelca w zielonym odcieniu (pole 'odcien').",
+      "zachowanie": "dystans",
+      "dystans_x": 960,
+      "predkosc": 55,
+      "zloto": 4,
+      "grafika": "res://assets/enemies/skaven_slinger",
+      "odcien": "#a8e07a",
+      "placeholder": {
+        "kolor": "#4f7a3a",
+        "w": 34,
+        "h": 62
+      },
+      "profil": {
+        "WW": 18, "US": 32, "K": 18, "Odp": 18, "Zr": 34, "Int": 22, "SW": 18, "Zyw": 0.9, "Sz": 4, "A": 1, "Op": 25, "CP": 20
+      },
+      "atak": {
+        "nazwa": "Kula trującego wiatru",
+        "typ": "dystans",
+        "bron": 2.0,
+        "czas": 5.0,
+        "cel": "losowy",
+        "pocisk": "res://assets/fx/bomb.png",
+        "dzwiek": "stone"
+      },
+      "umiejetnosci": [
+        {"id": "trujacy_wiatr", "prog": 1, "typ": "status_przy_trafieniu", "nazwa": "Trujący wiatr", "status": "trucizna", "wartosc": 1.5, "czas": 5.0, "szansa": 1.0}
+      ]
+    },
     "szczur_strzelec": {
       "nazwa": "Szczur Strzelec",
       "zachowanie": "dystans",

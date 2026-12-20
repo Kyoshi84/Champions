@@ -216,6 +216,7 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 		return
 	u.odporny_t = maxf(0.0, u.odporny_t - dt)
 	var ogien := u.status("podpalenie")
+	var jad := u.status("trucizna")        # obrażenia na sekundę, omija pancerz; kolejne trafienia przedłużają, nie kumulują
 	for s in u.statusy:
 		s["czas"] = float(s["czas"]) - dt
 	u.statusy = u.statusy.filter(func(s): return float(s["czas"]) > 0.0)
@@ -225,6 +226,12 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 			var d := floorf(u._acc)
 			u._acc -= d
 			_zadaj(u, d, "ogien")
+	if jad > 0.0 and u.alive:
+		u._acc_trucizna += jad * dt
+		if u._acc_trucizna >= 1.0:
+			var dj := floorf(u._acc_trucizna)
+			u._acc_trucizna -= dj
+			_zadaj(u, dj, "trucizna")
 	var reg := float(u.aury.get("regeneracja", 0.0))
 	if reg > 0.0 and u.alive:
 		u.hp = minf(u.max_hp, u.hp + reg * dt)

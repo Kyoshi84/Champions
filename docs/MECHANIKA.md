@@ -4,7 +4,8 @@ Krótki opis szkieletu. Wszystkie liczby są w `data/*.json`; kod ich nie zawier
 
 ## 1. Pętla gry
 
-Menu → prolog w karczmie → prolog we wsi (przegrana z Championem Chaosu) → **Koszary** ⇄ przygoda (5 plansz, boss na piątej).
+Menu → prolog **„Upadek Hufduhofu”** (5 plansz: karczma, trzy plansze drogi z Hufduhofu, przegrana z Championem Chaosu) → **Koszary** ⇄ przygoda (5 plansz, boss na piątej).
+Karczma to plansza 1 tej samej przygody (`prolog_wies`, plansza `"typ": "karczma"`, osobny ekran z minigrą); po niej gra od razu przechodzi na drogę (plansza 2), bez menu i Koszar.
 
 Przygoda **nie resetuje** bohaterów: poziomy, specjalizacje i ekwipunek zostają. Między planszami polegli wstają,
 a wszyscy odzyskują 30% życia.
@@ -49,6 +50,9 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
   Po ogłuszeniu wróg jest chwilę odporny, bossów ogłusza znacznie krócej. W prologu strzał jest 3× silniejszy.
 - **Boss**: co 10 s rośnie furia (+10% obrażeń, +6% szybkości na stopień) — warto trzymać Ultimate na właściwy moment.
 - Cele plansz: pokonaj wszystkich, zabij bossa, przetrwaj czas, zbierz łup.
+- **Trucizna** (status `trucizna`, np. Szczur Truciciel przez `status_przy_trafieniu`): `wartosc` obrażeń na sekundę przez `czas` s,
+  omija pancerz, kolejne trafienia przedłużają czas (nie sumują się). Liczona jak podpalenie, osobnym licznikiem.
+  Znak: zielona kropla nad paskiem życia. Wariant wroga na istniejącej grafice: pole `odcien` w `data/enemies.json`.
 
 ## 4. Formacja (`scripts/core/formation.gd`)
 
@@ -89,6 +93,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 | nowy typ przedmiotu w kramie | wpis w `data/items.json` → `generator.typy` + ikony w `assets/items/gen/` |
 | przedmiot legendarny | wpis w `data/items.json` → `legendarne.przedmioty` + ikona w `assets/items/legendarne/` |
 | inna muzyka | podmiana pliku w `assets/audio/music/` albo ścieżki w `data/music.json` |
+| podpowiedź samouczka / nowy narrator | `data/tutorial.json` (`wpisy`, `narratorzy`) + w kodzie sceny jedno `TutorialManager.zdarzenie(...)`, jeśli zdarzenie jest nowe |
 
 ## 8. Czego jeszcze nie ma
 
@@ -166,3 +171,20 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 - Uwaga taktyczna: bohaterowie wręcz sięgają tylko wrogów, którzy podejdą. Strzelców i magów w tylnym rzędzie przeciwnika
   pokonają tylko strzelcy i magowie - drużyna z samych wojowników przegra.
 - Nagroda pełna za pierwsze zwycięstwo, przy powtórce `powtorka_mnoznik` koron i bez klejnotów. Zapisuje się najlepszy czas.
+
+## 15. Samouczek (`scripts/autoload/tutorial_manager.gd`, `scripts/view/tutorial_panel.gd`, `data/tutorial.json`)
+
+- Narratorka: **Odetta von Legershof**, Gwardzistka Szkarłatnej Gwardii (portret `assets/characters/odetta/portret.png`).
+- Sceny zgłaszają tylko zdarzenia: `STAGE_STARTED`, `TAVERN_STAGE`, `ENEMY_SPAWNED`, `HERO_DAMAGED`, `POISON_ENEMY_SPAWNED`,
+  `HERO_POISONED`, `STAGE_COMPLETED`, `BOSS_SPAWNED`, `HERO_DIED`, `PROLOGUE_COMPLETED` (z kontekstem: przygoda, plansza, uid, wróg…).
+  Co i kiedy powiedzieć, decyduje `TutorialManager` na podstawie `data/tutorial.json`.
+- Podpowiedź: `id`, `narrator`, `zdarzenie`, `tekst`, `cel` strzałki, `priorytet`, `warunek` (pola kontekstu), `pauza`,
+  `jednorazowa`, `rodzaj` (`mechanika` / `fabula`), opcjonalnie `portret`.
+- Jedna podpowiedź naraz, reszta w kolejce według priorytetu. Na czas podpowiedzi scena stoi (`process_mode = DISABLED`):
+  symulacja, czas walki, ruch wrogów, statusy - rekordy i balans się nie zmieniają. Klik w „OK” nie jest strzałem.
+- Panel na dole ekranu; jeśli zasłaniałby wskazywany element albo postacie, przenosi się w górę.
+  Złota strzałka szuka celu na żywo przez dostawcę celów sceny (`_cel_samouczka`), nie ze sztywnych współrzędnych.
+- Postęp (`pokazane`, `pominiety`) zapisuje się w zapisie gry (`Game.state["samouczek"]`). „Pomiń samouczek” wyłącza
+  podpowiedzi mechaniczne, fabularne zostają. W menu: „Samouczek: włączony / pominięty” i „Samouczek od nowa”.
+- Nowe miejsce samouczka (np. pierwsza wizyta w Koszarach, Tawernie, Kramie): scena wywołuje `TutorialManager.podlacz(self, dostawca)`
+  i `TutorialManager.zdarzenie("NAZWA", {...})`, a teksty dopisuje się w `data/tutorial.json`.

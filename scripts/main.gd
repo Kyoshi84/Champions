@@ -1,5 +1,5 @@
 extends Node
-## Przełączanie ekranów: menu -> prolog w karczmie -> ucieczka przez Hufduhof -> Koszary <-> bitwa.
+## Przełączanie ekranów: menu -> prolog „Upadek Hufduhofu” (plansza 1: karczma, dalej droga w bitwie) -> Koszary <-> bitwa.
 
 var current: Node = null
 
@@ -8,6 +8,7 @@ func _ready() -> void:
 
 func go(ekran: String, params: Dictionary = {}) -> void:
 	get_tree().paused = false
+	TutorialManager.odlacz()
 	# menu i Koszary wypełniają cały ekran przy każdych proporcjach, plansze gry trzymają 16:9
 	get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if ekran in ["menu", "koszary"] else Window.CONTENT_SCALE_ASPECT_KEEP
 	if current != null:
@@ -22,6 +23,7 @@ func go(ekran: String, params: Dictionary = {}) -> void:
 			b.adv_id = str(params.get("przygoda", "piwnice_carroburga"))
 			b.arena_id = str(params.get("arena", ""))
 			b.trudnosc = str(params.get("trudnosc", "normal"))
+			b.start_plansza = int(params.get("plansza", -1))
 			n = b
 		"koszary":
 			var k := BarracksScene.new()

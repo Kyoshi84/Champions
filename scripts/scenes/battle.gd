@@ -35,11 +35,13 @@ var kregi: Dictionary = {}        # uid -> Fx.Krag
 var dom: Dictionary = {}          # uid -> pole bohatera w formacji (tam wraca po doskoku)
 var _scroll_t: float = 0.0        # marsz na następną planszę - tło jedzie, walka trwa
 var _w_locie: float = 0.0         # korony w monetach, które jeszcze nie doleciały do licznika
-var panel_celu: PanelContainer
+var panel_celu: PanelPrzygody
 var lbl_nazwa: Label
 var pasek_celu: Control
-var _postep: float = 0.0
 var tor_plansz: HBoxContainer
+var start_plansza: int = -1       # od której planszy zacząć (prolog: 1 - karczmę gracz ma już za sobą)
+var _widziani: Dictionary = {}    # uid wrogów, którzy już weszli na ekran (zdarzenia samouczka)
+var _ranny_zgloszony: bool = false
 const LICZNIK := Vector2(34, 30)  # dokąd lecą monety
 var liczby: Fx.Liczby             # jedna warstwa wszystkich liczb obrażeń i leczenia
 var _dot: Dictionary = {}         # "uid:rodzaj" -> suma obrażeń od ognia / trucizny / krwawienia, zrzucana co 0,5 s
@@ -91,7 +93,14 @@ func _ready() -> void:
 			return
 		_nakladka("Brak drużyny", "Ustaw w formacji przynajmniej jednego zdrowego bohatera.", [["Koszary", func(): main.go("koszary")]])
 		return
-	_start(0)
+	TutorialManager.podlacz(self, _cel_samouczka)
+	var od := start_plansza
+	if od < 0:                   # pierwsza plansza walki (plansza "karczma" rozgrywa się na osobnym ekranie)
+		od = 0
+		var pl: Array = adv.get("plansze", [])
+		while od < pl.size() - 1 and str(pl[od].get("typ", "")) == "karczma":
+			od += 1
+	_start(od)
 
 # ---------------------------------------------------------------- przebieg
 func _start(idx: int) -> void:
@@ -106,6 +115,7 @@ func _start(idx: int) -> void:
 			tw.tween_property(stary, "modulate:a", 0.0, 0.6)
 			tw.chain().tween_callback(stary.queue_free)
 			aktorzy.erase(uid)
+	_widziani.clear()              # każda plansza numeruje wrogów od nowa
 	sim = Combat.new()
 	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)))
 	var b: Dictionary = sim.board
@@ -115,6 +125,7 @@ func _start(idx: int) -> void:
 	if podp == "":
 		podp = str(b.get("opis", ""))
 	_podpowiedz(podp, 7.0 if b.has("podpowiedz") else 3.0)
+	_odswiez_hud()
 	for h in heroes:
 		if not h.alive:          # polegli nie wracają do końca przygody - ich ciała leżą tam, gdzie padli
 			continue
@@ -124,6 +135,7 @@ func _start(idx: int) -> void:
 		aktorzy[h.uid].play("idle")
 		kregi[h.uid].visible = true
 	faza = "walka"
+	_samouczek("STAGE_STARTED", {"cel": str(b.get("cel", ""))})
 
 ## Tło, krew i ciała poległych przesuwają się razem z drogą (marsz na kolejną planszę, ucieczka w prologu).
 func _przesun_ziemie(dx: float) -> void:
@@ -236,6 +248,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(ev: InputEvent) -> void:
 	if faza != "walka" or arena_id != "":     # na arenie gracz nie strzela
 		return
+	if TutorialManager.blokuje_klik():        # „OK” na panelu samouczka to nie strzał
+		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		var pos: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
 		sim.strzal_gracza(pos.x, pos.y)
@@ -260,6 +274,7 @@ func _koniec_planszy() -> void:
 			_baner("Plansza ukończona")
 			if not bool(adv.get("ucieczka", false)):
 				_scroll_t = 1.2
+			_samouczek("STAGE_COMPLETED", {"plansza": plansza})
 			_start(plansza + 1)
 			return
 		if bool(adv.get("prolog", false)):
@@ -356,9 +371,15 @@ func _koniec_areny() -> void:
 		["Spróbuj ponownie", func(): main.go("bitwa", {"arena": arena_id})],
 		["Do areny", do_areny]])
 
+## Koniec prologu: chwila na upadek bohatera (i słowa Odetty), potem dotychczasowe zakończenie i Koszary.
 func _koniec_prologu() -> void:
 	Game.ukoncz_prolog()
-	main.opowiesc(self, "Upadek Hufduhofu", adv.get("po_przegranej", ["..."]), func(): main.go("koszary"), "Do Koszar")
+	get_tree().create_timer(1.8).timeout.connect(func():
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		_samouczek("PROLOGUE_COMPLETED")
+		TutorialManager.po_kolejce(func():
+			main.opowiesc(self, "Upadek Hufduhofu", adv.get("po_przegranej", ["..."]), func(): main.go("koszary"), "Do Koszar")))
 
 # ---------------------------------------------------------------- widok
 func _aktor_wroga(e: CUnit) -> Actor:
@@ -366,6 +387,8 @@ func _aktor_wroga(e: CUnit) -> Actor:
 	world.add_child(a)
 	a.setup(str(e.def.get("grafika", "")), "west", e.def.get("placeholder", {}), e.nazwa, true, e.boss)
 	a.position = Vector2(e.x, e.y)
+	if e.def.has("odcien") and a.spr != null:      # wariant wroga na tej samej grafice (np. Szczur Truciciel)
+		a.spr.modulate = Art.col(str(e.def["odcien"]))
 	aktorzy[e.uid] = a
 	return a
 
@@ -389,6 +412,9 @@ func _synchronizuj(delta: float) -> void:
 		if a.anim != "attack" and a.anim != "hurt":
 			a.play("walk" if ruch and not e.ma_status("ogluszenie") else "idle")
 		a.ustaw(e.hp_ulamek(), e.statusy.map(func(s): return s["typ"]), e.hp, e.max_hp)
+		if not _widziani.has(e.uid) and e.alive and e.x < 1180.0:
+			_widziani[e.uid] = true
+			_wrog_na_ekranie(e)
 	for h in heroes:
 		var a: Actor = aktorzy[h.uid]
 		if h.alive:
@@ -435,14 +461,24 @@ func _zdarzenia() -> void:
 					var wrog: bool = uid >= 1000
 					if not wrog:
 						Audio.play("hurt")
+						if not _ranny_zgloszony:
+							_ranny_zgloszony = true
+							_samouczek("HERO_DAMAGED", {"uid": uid})
 					elif randf() < 0.5:
 						slady.dodaj(a.position + Vector2(randf_range(-10, 24), randf_range(-4, 10)), randf_range(4.0, 7.0))
 			"leczenie":
 				if a != null and float(ev["ile"]) >= 1.0:
 					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 21, false, true)
+			"status":
+				if uid < 1000 and str(ev.get("status", "")) == "trucizna":
+					_samouczek("HERO_POISONED", {"uid": uid})
 			"smierc":
 				if a != null and int(ev["team"]) == 0:
 					_polegl(uid, a)
+					# Odetta odzywa się, gdy ciało już leży
+					get_tree().create_timer(1.6).timeout.connect(func():
+						if is_instance_valid(self) and is_inside_tree():
+							_samouczek("HERO_DIED", {"uid": uid}))
 				elif a != null:
 					a.umrzyj()
 					if int(ev["team"]) == 1:
@@ -493,33 +529,11 @@ func _buduj_hud() -> void:
 	lbl_korony.position = Vector2(60, 10)
 	hud.add_child(lbl_korony)
 	# panel przygody w rogu: nazwa, cel z paskiem postępu, tor plansz (ukończone / bieżąca / kłódki / boss)
-	panel_celu = Gk.rama(10.0, 0.88)
-	panel_celu.theme = Gk.theme()
-	panel_celu.position = Vector2(920, 8)
-	panel_celu.custom_minimum_size = Vector2(350, 0)
-	panel_celu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var pv := Gk.vb(4)
-	pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel_celu.add_child(pv)
-	lbl_nazwa = Gk.tytul(str(adv.get("nazwa", "")) + ("" if trudnosc == "normal" else "  ·  %s" % str(diff.get("nazwa", trudnosc))), 20)
-	lbl_nazwa.clip_text = true
-	pv.add_child(lbl_nazwa)
-	lbl_cel = Gk.tekst("", 15, Gk.TEKST, false)
-	lbl_cel.clip_text = true
-	pv.add_child(lbl_cel)
-	pasek_celu = Control.new()
-	pasek_celu.custom_minimum_size = Vector2(0, 12)
-	pasek_celu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pasek_celu.draw.connect(func():
-		var r := Rect2(Vector2.ZERO, pasek_celu.size)
-		pasek_celu.draw_rect(r, Color(0.03, 0.02, 0.02))
-		pasek_celu.draw_rect(Rect2(1, 1, (r.size.x - 2) * clampf(_postep, 0.0, 1.0), r.size.y - 2), Color(0.93, 0.6, 0.12))
-		pasek_celu.draw_rect(r, Gk.ZLOTO_C, false, 1.0))
-	pv.add_child(pasek_celu)
-	tor_plansz = Gk.hb(5)
-	tor_plansz.alignment = BoxContainer.ALIGNMENT_CENTER
-	tor_plansz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	pv.add_child(tor_plansz)
+	panel_celu = PanelPrzygody.nowy(str(adv.get("nazwa", "")) + ("" if trudnosc == "normal" else "  ·  %s" % str(diff.get("nazwa", trudnosc))))
+	lbl_nazwa = panel_celu.lbl_nazwa
+	lbl_cel = panel_celu.lbl_cel
+	pasek_celu = panel_celu.pasek
+	tor_plansz = panel_celu.tor
 	hud.add_child(panel_celu)
 	btn_tempo = UiKit.button("Tempo x1", _zmien_tempo, 130.0, 44.0)
 	btn_tempo.position = Vector2(1000, 664)
@@ -577,37 +591,7 @@ func _buduj_hud() -> void:
 
 ## Tor plansz: ukończone na zielono, bieżąca z numerem, kolejne z kłódką, ostatnia to boss.
 func _odswiez_tor() -> void:
-	for c in tor_plansz.get_children():
-		c.queue_free()
-	var plansze: Array = adv.get("plansze", [])
-	for i in plansze.size():
-		var boss := bool(plansze[i].get("boss", false))
-		var k := Control.new()
-		k.custom_minimum_size = Vector2(34, 34)
-		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var stan := 0 if i < plansza else (1 if i == plansza else 2)
-		k.draw.connect(func():
-			var r := Rect2(Vector2.ZERO, k.size)
-			var tlo := Color(0.16, 0.42, 0.14) if stan == 0 else (Color(0.45, 0.07, 0.06) if stan == 1 else Color(0.08, 0.05, 0.05))
-			k.draw_rect(r, tlo)
-			k.draw_rect(r, Gk.ZLOTO_J if stan == 1 else Gk.ZLOTO_C, false, 3.0 if stan == 1 else 1.0)
-			if stan == 1 and not boss:
-				var f := Gk.f_tytul()
-				var t := str(i + 1)
-				var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-				k.draw_string(f, Vector2((r.size.x - w) * 0.5, 25), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Gk.ZLOTO_J))
-		var ikona := ""
-		if stan == 0:
-			ikona = "ptaszek"
-		elif boss:
-			ikona = "czaszka"
-		elif stan == 2:
-			ikona = "klodka"
-		if ikona != "":
-			var ik := Ikona.nowa(ikona, 20.0, Color(0.75, 1.0, 0.7) if stan == 0 else (Gk.SZKARLAT_J if boss else Gk.PRZYG))
-			ik.position = Vector2(7, 7)
-			k.add_child(ik)
-		tor_plansz.add_child(k)
+	panel_celu.ustaw_tor(adv.get("plansze", []), plansza)
 
 ## Pas z napisem przejeżdża przez ekran i znika; niczego nie blokuje.
 func _baner(t: String) -> void:
@@ -650,10 +634,7 @@ func _odswiez_hud() -> void:
 	var limit := float(diff.get("limit_czasu", 0))
 	if limit > 0.0:
 		cel += "     Czas: %d/%d s" % [int(sim.time), int(limit)]
-	lbl_cel.text = cel
-	if absf(sim.postep_celu() - _postep) > 0.002:
-		_postep = sim.postep_celu()
-		pasek_celu.queue_redraw()
+	panel_celu.ustaw_cel(cel, sim.postep_celu())
 	lbl_korony.text = "%d" % maxi(0, int(Game.state["korony"]) + roundi(sim.zloto - _w_locie))
 	var boss: CUnit = null
 	for e in sim.enemies:
@@ -688,3 +669,63 @@ func _nakladka(tytul: String, opis: String, przyciski: Array) -> void:
 			layer.queue_free()
 			cb.call()])
 	layer.add_child(UiKit.overlay(tytul, opis, opak))
+
+# ---------------------------------------------------------------- samouczek
+## Zdarzenie dla TutorialManagera z kontekstem bitwy (przygoda, plansza, czy drużyna ma Ultimate).
+func _samouczek(nazwa: String, k: Dictionary = {}) -> void:
+	var kontekst := {"przygoda": adv_id if arena_id == "" else "arena", "plansza": plansza, "ma_ult": not ult_btns.is_empty()}
+	kontekst.merge(k, true)
+	TutorialManager.zdarzenie(nazwa, kontekst)
+
+func _wrog_na_ekranie(e: CUnit) -> void:
+	var k := {"uid": e.uid, "wrog": e.id, "boss": e.boss}
+	_samouczek("ENEMY_SPAWNED", k)
+	for s in e.skills_of("status_przy_trafieniu"):
+		if str(s.get("status", "")) == "trucizna":
+			_samouczek("POISON_ENEMY_SPAWNED", k)
+			break
+	if e.boss:
+		_samouczek("BOSS_SPAWNED", k)
+
+## Co wskazuje złota strzałka (układ ekranu 1280x720; HUD i świat gry mają tu te same współrzędne).
+func _cel_samouczka(cel: String, k: Dictionary) -> Variant:
+	var uid := int(k.get("uid", -1))
+	match cel:
+		"_chronione":
+			var out: Array = [panel_celu.get_global_rect()]
+			for a in aktorzy.values():
+				if is_instance_valid(a) and a.visible:
+					out.append((a as Actor).rect_postaci())
+			if boss_bar.visible:
+				out.append(boss_bar.get_global_rect())
+			return out
+		"przeciwnik", "boss":
+			var a: Actor = aktorzy.get(uid)
+			if a == null or not is_instance_valid(a):
+				for e in sim.enemies:
+					if e.alive and aktorzy.has(e.uid) and (cel != "boss" or e.boss):
+						a = aktorzy[e.uid]
+						break
+			return a.rect_postaci() if a != null and is_instance_valid(a) else Rect2()
+		"bohater", "pasek_hp", "ikona_zatrucia":
+			var a: Actor = aktorzy.get(uid)
+			if a == null and not heroes.is_empty():
+				a = aktorzy.get(heroes[0].uid)
+			if a == null or not is_instance_valid(a):
+				return Rect2()
+			if cel == "pasek_hp":
+				return a.rect_paska_hp()
+			if cel == "ikona_zatrucia":
+				var r := a.rect_statusu("trucizna")
+				return r if r.has_area() else a.rect_paska_hp()
+			return a.rect_postaci()
+		"umiejetnosc":
+			for b in ult_btns.values():
+				return (b as Control).get_global_rect()
+		"tor_plansz":
+			return tor_plansz.get_global_rect()
+		"nastepna_plansza":
+			return panel_celu.rect_planszy(plansza)
+		"cel_misji":
+			return panel_celu.rect_celu()
+	return Rect2()

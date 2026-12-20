@@ -41,6 +41,14 @@ func _ready() -> void:
 	var bl := _btn(_liczby_txt(), _liczby, false, "gwiazda")
 	bl.name = "btn_liczby"
 	pv.add_child(bl)
+	_zaladuj_zapis()
+	var bs := _btn(_samouczek_txt(), _samouczek, false, "zwoj")
+	bs.name = "btn_samouczek"
+	pv.add_child(bs)
+	if TutorialManager.pominiety() or not TutorialManager.stan()["pokazane"].is_empty():
+		var br := _btn("Samouczek od nowa", _samouczek_od_nowa, false, "wstecz")
+		br.name = "btn_samouczek_od_nowa"
+		pv.add_child(br)
 	if not OS.has_feature("mobile") and not OS.has_feature("web"):
 		pv.add_child(_btn("Wyjście", func(): get_tree().quit(), false, "wstecz"))
 	v.add_child(r)
@@ -91,6 +99,28 @@ func _liczby() -> void:
 	Save.save_settings()
 	main.go("menu")
 
+## Postęp samouczka leży w zapisie gry - w menu czytamy go z zapisu, żeby przełączniki działały na właściwy stan.
+func _zaladuj_zapis() -> void:
+	if Save.has_save() and not _wczytany:
+		_wczytany = Game.load_game()
+
+static var _wczytany: bool = false
+
+func _samouczek_txt() -> String:
+	return "Samouczek: %s" % ("pominięty" if TutorialManager.pominiety() else "włączony")
+
+func _samouczek() -> void:
+	TutorialManager.ustaw_pominiety(not TutorialManager.pominiety())
+	if Save.has_save():
+		Game.save()
+	main.go("menu")
+
+func _samouczek_od_nowa() -> void:
+	TutorialManager.od_nowa()
+	if Save.has_save():
+		Game.save()
+	main.go("menu")
+
 func _kontynuuj() -> void:
 	if not Game.load_game():
 		Game.new_game()
@@ -102,7 +132,10 @@ func _osiagniecia() -> void:
 	main.go("koszary", {"ekran": "osiagniecia", "powrot": "menu"})
 
 func _nowa() -> void:
-	Game.new_game()
+	var pomijaj := TutorialManager.pominiety()     # wybór z menu przechodzi na nową grę
+	Game.new_game(false)
+	TutorialManager.ustaw_pominiety(pomijaj)
+	Game.save()
 	main.go("karczma")
 
 func _pomin() -> void:

@@ -40,17 +40,40 @@ func test_determinizm():
 	assert_almost_eq(a.time, b.time, 0.001, "to samo ziarno = ten sam przebieg")
 	assert_almost_eq(a.zloto, b.zloto, 0.001)
 
-func test_prolog_borubar_wygrywa_plansze_1_do_4_ze_strzalami():
+func test_prolog_borubar_przechodzi_droge_ze_strzalami():
 	Game.new_game(false)
 	var adv := Data.adventure("prolog_wies")
+	assert_eq(adv["plansze"].size(), 5, "prolog: karczma + 3 plansze drogi + Champion (było 6)")
+	assert_eq(str(adv["plansze"][0].get("typ", "")), "karczma", "plansza 1 to karczma")
 	var heroes := Game.druzyna(adv)
 	assert_eq(heroes.size(), 1)
 	assert_eq(heroes[0].id, "borubar")
-	for i in 4:
+	for i in range(1, 4):
 		var c := rozegraj(heroes, adv, i, true, 20 + i)
 		assert_eq(c.result, "wygrana", "plansza %d prologu do przejścia ze strzałami" % (i + 1))
 		gut.p("prolog plansza %d: %.0f s, HP Borubara %.0f/%.0f" % [i + 1, c.time, heroes[0].hp, heroes[0].max_hp])
 		c.odpoczynek()
+
+func test_truciciel_zatruwa_a_trucizna_omija_pancerz():
+	var adv := Data.adventure("prolog_wies")
+	var bor := Progression.bohater("borubar", 1, "", {}, 2)
+	var c := Combat.new()
+	c.setup([bor], adv, 1, Data.difficulty("normal"), 5)
+	var zatruty := false
+	var od_jadu := 0.0
+	for i in 600:
+		c.step(DT)
+		for ev in c.events:
+			if str(ev["typ"]) == "status" and int(ev["uid"]) == bor.uid and str(ev["status"]) == "trucizna":
+				zatruty = true
+			if str(ev["typ"]) == "obrazenia" and int(ev["uid"]) == bor.uid and str(ev["rodzaj"]) == "trucizna":
+				od_jadu += float(ev["ile"])
+				assert_eq(float(ev["ile"]), 1.0, "jad zadaje pełne punkty co sekundę, bez redukcji pancerza")
+		c.events.clear()
+		if od_jadu >= 3.0 or c.result != "":
+			break
+	assert_true(zatruty, "Szczur Truciciel zatruwa Borubara")
+	assert_gte(od_jadu, 3.0, "trucizna odbiera życie co sekundę")
 
 func test_prolog_champion_zawsze_wygrywa():
 	var adv := Data.adventure("prolog_wies")

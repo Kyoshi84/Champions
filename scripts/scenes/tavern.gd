@@ -1,8 +1,9 @@
 class_name TavernScene
 extends Node2D
-## Prolog, część 1: karczma "Pod Złotym Kuflem". Nauka strzelania.
+## Prolog „Upadek Hufduhofu”, plansza 1: karczma "Pod Złotym Kuflem". Nauka strzelania.
 ## Borubar sam biega po kufle (TavernSim), gracz dotyka ekranu, żeby odepchnąć gości.
-## Każdy tekst (fabuła i podpowiedzi) pojawia się w ramce z przyciskiem potwierdzenia; na czas podpowiedzi gra stoi.
+## Fabuła w ramce z przyciskiem; podpowiedzi mówi Odetta (TutorialManager) - na ich czas gra stoi.
+## Po karczmie gracz od razu trafia na drogę z Hufduhofu (plansza 2 tej samej przygody).
 
 var main: Node
 var sim := TavernSim.new()
@@ -14,10 +15,10 @@ var barman: Sprite2D
 var goscie: Array = []        # Array[Actor] - goście (assets/characters/goscie): idle, walk (bieg), catch (łapanie kufla)
 var kufel: Sprite2D
 var lbl_licznik: Label
+var panel_przygody: PanelPrzygody
 var aktywna: bool = false
-var podpowiedz_otwarta: bool = false
-var podpowiedzi_pokazane: int = 0
 var _etap: int = -1
+const PRZYGODA := "prolog_wies"   # karczma to plansza 0 tej przygody
 var py: float = 600.0
 
 func _ready() -> void:
@@ -74,10 +75,12 @@ func _ready() -> void:
 	kufel.visible = false
 	add_child(kufel)
 	_hud()
+	TutorialManager.podlacz(self, _cel_samouczka)
 	main.opowiesc(self, "Pod Złotym Kuflem", [
-		"Hufduhof, wieczór. W karczmie Borubara tłok jak nigdy - barman rzuca kufle przez całą salę, a kto pierwszy złapie, ten pije.",
-		"Borubar łapie kufle do beczki. Sam wie, dokąd biec - ty mu tylko pomagasz.\n\nDotknij ekranu, żeby strzelić piorunem z nieba. Strzał odpycha i spowalnia gości, którzy pchają się po kufel."
-	], func(): aktywna = true, "Zaczynamy", true)
+		"Hufduhof, wieczór. W karczmie Borubara tłok jak nigdy - barman rzuca kufle przez całą salę, a kto pierwszy złapie, ten pije."
+	], func():
+		aktywna = true
+		_samouczek("STAGE_STARTED"), "Zaczynamy", true)
 
 func _sprite(path: String, pos: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -104,12 +107,17 @@ func _hud() -> void:
 	lbl_licznik = UiKit.outlined(UiKit.label("", 30, UiKit.GOLD, false))
 	lbl_licznik.position = Vector2(24, 16)
 	root.add_child(lbl_licznik)
+	# panel przygody jak w bitwie: karczma to pierwsza z plansz prologu
+	var adv := Data.adventure(PRZYGODA)
+	panel_przygody = PanelPrzygody.nowy(str(adv.get("nazwa", "")))
+	panel_przygody.ustaw_tor(adv.get("plansze", []), 0)
+	root.add_child(panel_przygody)
 	var skip := UiKit.button("Pomiń", _koniec, 130.0, 46.0)
-	skip.position = Vector2(1130, 14)
+	skip.position = Vector2(1130, 664)
 	root.add_child(skip)
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if not aktywna:
+	if not aktywna or TutorialManager.blokuje_klik():     # „OK” na panelu samouczka to nie strzał
 		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 		var pos: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
@@ -150,24 +158,51 @@ func _process(delta: float) -> void:
 		kufel.visible = true
 		kufel.position = a.lerp(b, u) - Vector2(0, sin(u * PI) * 330.0)
 		kufel.rotation = u * TAU * 2.0
+	# kolejny etap karczmy (więcej gości walczy o kufle) - Odetta tłumaczy, co robić; pierwszy, gdy poleci kufel
 	var e := sim.etap_podpowiedzi()
-	if aktywna and e != _etap and not sim.koniec:
+	if aktywna and e != _etap and not sim.koniec and (e > 0 or not sim.kufel.is_empty()):
 		_etap = e
-		_podpowiedz(str(cfg.get("podpowiedzi", [""])[e]))
+		_samouczek("TAVERN_STAGE", {"etap": e})
 	lbl_licznik.text = "Kufle w beczce: %d/%d      Zabrane przez gości: %d" % [sim.zlapane, sim.cel(), sim.skradzione]
+	panel_przygody.ustaw_cel("Złap kufle do beczki: %d/%d" % [sim.zlapane, sim.cel()], float(sim.zlapane) / maxf(1.0, float(sim.cel())))
 	queue_redraw()
 
-## Nowa podpowiedź: gra staje, tekst w ramce, po potwierdzeniu gra rusza dalej.
-func _podpowiedz(tekst: String) -> void:
-	if tekst == "":
-		return
-	aktywna = false
-	podpowiedz_otwarta = true
-	podpowiedzi_pokazane += 1
-	main.opowiesc(self, "Wskazówka", [tekst], func():
-		podpowiedz_otwarta = false
-		if not _zakonczono:
-			aktywna = true, "Rozumiem", true)
+func _samouczek(nazwa: String, k: Dictionary = {}) -> void:
+	var kontekst := {"przygoda": PRZYGODA, "plansza": 0}
+	kontekst.merge(k, true)
+	TutorialManager.zdarzenie(nazwa, kontekst)
+
+## Co wskazuje złota strzałka w karczmie (układ ekranu 1280x720).
+func _cel_samouczka(cel: String, _k: Dictionary) -> Variant:
+	match cel:
+		"_chronione":
+			var out: Array = [panel_przygody.get_global_rect(), lbl_licznik.get_global_rect(), borubar.rect_postaci()]
+			for g in goscie:
+				out.append((g as Actor).rect_postaci())
+			return out
+		"licznik":
+			return lbl_licznik.get_global_rect()
+		"borubar":
+			return borubar.rect_postaci()
+		"cien_kufla":
+			if sim.kufel.is_empty():
+				return borubar.rect_postaci()
+			return Rect2(float(sim.kufel["x1"]) - 50.0, py - 14.0, 100.0, 34.0)
+		"gosc":
+			var x := float(sim.kufel["x1"]) if not sim.kufel.is_empty() else sim.borubar_x
+			var best: Actor = null
+			var aktywni := sim.klienci.any(func(kl): return bool(kl["aktywny"]))
+			for i in goscie.size():
+				if aktywni and not bool(sim.klienci[i]["aktywny"]):
+					continue
+				if best == null or absf(goscie[i].position.x - x) < absf(best.position.x - x):
+					best = goscie[i]
+			return best.rect_postaci() if best != null else Rect2()
+		"tor_plansz":
+			return panel_przygody.tor.get_global_rect()
+		"cel_misji":
+			return panel_przygody.rect_celu()
+	return Rect2()
 
 func _draw() -> void:
 	# cień w miejscu, gdzie spadnie kufel
@@ -214,12 +249,13 @@ func _koniec() -> void:
 		return
 	_zakonczono = true
 	aktywna = false
-	for l in get_children():        # otwarta podpowiedź znika - zastępuje ją zakończenie
-		if l is CanvasLayer and l.layer >= 40:
+	for l in get_children():        # otwarta ramka fabularna znika - zastępuje ją zakończenie
+		if l is CanvasLayer and l.layer >= 40 and not l is TutorialPanel:
 			l.queue_free()
-	podpowiedz_otwarta = false
 	Audio.play("door")
+	panel_przygody.ustaw_tor(Data.adventure(PRZYGODA).get("plansze", []), 1)
+	# karczma ukończona - prosto na drogę z Hufduhofu, kolejna plansza tej samej przygody (bez menu i Koszar)
 	main.opowiesc(self, "Szczury!", [
 		"Drzwi wylatują z zawiasów. Do karczmy wpadają szczuroludzie, a za nimi - coś znacznie gorszego.",
-		"Borubar zarzuca na plecy ostatnią pełną beczkę i ucieka przez wieś.\n\nDotykaj wrogów, żeby razić ich piorunami. Borubar jest twardy, ale sam się nie obroni."
-	], func(): main.go("bitwa", {"przygoda": "prolog_wies", "trudnosc": "normal"}), "W nogi!", true)
+		"Borubar zarzuca na plecy ostatnią pełną beczkę i ucieka przez wieś."
+	], func(): main.go("bitwa", {"przygoda": PRZYGODA, "trudnosc": "normal", "plansza": 1}), "W nogi!", true)
