@@ -7,3 +7,12 @@ rysowaną ikonę swojego slotu.
 
 Obecne (wycięte z makiety „Kram Gottfrieda Siegla”): palka_debowa, skorznia_zwiadowcy, wstega_vereny,
 medalik_shallyi, rekawice_skorzane.
+
+gen/ - ikony przedmiotów generowanych dla kramu (wycięte z planszy „Scarlet Guard Fantasy Inventory Grid”), 256x256 px,
+z przezroczystym tłem. Nazwa pliku = rodzaj + motyw + numer, np. tarcza_wilk_1, pieczec_golebica_2. Motyw (wilk, kruk,
+jelen, golebica) generator zamienia na patrona: Ulryk, Morr, Taal, Shallya. Którą ikonę dostaje który typ przedmiotu -
+data/items.json -> generator.typy. Pominięte z planszy wszystkie pola z krzyżem (tarcze, tabardy, napierśniki, eliksiry,
+pieczęcie, zwoje, księga, medaliony, dzwonek) oraz kapliczka z postacią świętego. Wycięte, ale jeszcze bez slotu:
+pistolety, naramienniki, buty, latarnia, kadzielnica (generator.rezerwa).
+
+legendarne/ - osobne ikony przedmiotów legendarnych (nagrody za zadania), data/items.json -> legendarne.

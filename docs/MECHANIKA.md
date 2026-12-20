@@ -65,7 +65,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 - Umiejętności odblokowują się na progach (`prog`). Typy: `atak_mnoznik`, `co_n_atak`, `stat`, `aura`, `leczenie`,
   `status_przy_trafieniu`, `prowokacja`, `modyfikacja`, `ultimate`.
 - Specjalizacja (poziom 10): jedna z dwóch gałęzi; każda to lista modyfikacji umiejętności, ataku lub cech.
-- Ekwipunek: 6 slotów, przedmioty dodają cechy, obrażenia broni, pancerz, odporność na ogłuszenie.
+- Ekwipunek: 8 slotów (broń, tarcza/dodatek, hełm, zbroja, rękawice, amulet, wstęga, eliksir), przedmioty dodają cechy, obrażenia broni, pancerz, odporność na ogłuszenie. Eliksir działa przez jedną misję kampanii.
 
 ## 6. Ekonomia
 
@@ -73,6 +73,8 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 - **Favor**: +5% do wszystkich koron za pierwsze ukończenie każdej przygody na każdej trudności.
 - **Klejnoty**: za bossów na Hard i Hardcore. Na razie tylko się zbierają (sklep — do zrobienia).
 - **Łup z bossa**: losowy przedmiot do magazynu.
+- **Kram (Sklep)**: nowa dostawa po każdej misji kampanii — broń, zbroja i wstęga zawsze, plus 2 okazje z innych slotów niż poprzednio. Towar tworzy generator (`scripts/core/generator_przedmiotow.gd`, dane `data/items.json` → `generator`): typ (miecz, topór, kusza, tarcza, napierśnik, hełm, pieczęć, eliksir…) + ikona z `assets/items/gen/` + jakość (zwykła 70% / solidna 24% / przednia 6%). Zwykły przedmiot: 2 cechy +1 i stałe dodatki typu (obrażenia +1, pancerz +0,5/+1), cena 25–55 koron; solidny i przedni mają +1/+2 więcej i kosztują ×1,6/×2,4. Ikona z motywem wilka/kruka/jelenia/gołębicy dodaje patrona (Ulryk/Morr/Taal/Shallya) do nazwy i jego cechy. Ikony z 3 ostatnich dostaw nie wracają. Wygenerowane przedmioty żyją w zapisie (`state.generowane`); niekupione są sprzątane przy następnej dostawie.
+- **Przedmioty legendarne**: osobna sekcja `data/items.json` → `legendarne` (własne ikony w `assets/items/legendarne/`, nazwy, cechy, pole `zadanie`). Nie ma ich w kramie ani w generatorze; nagrodę wydaje `Game.daj_legendarny(id)`.
 - **Hardcore**: limit czasu na planszę i zapis najlepszych czasów (przygoda, plansza, czas, skład).
 
 ## 7. Jak dodać zawartość bez programowania
@@ -84,6 +86,8 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 | nowa przygoda / plansza | `data/adventures.json` (liczba plansz = wielokrotność 5, boss na co piątej) |
 | nowa trudność | wpis w `trudnosci` i `kolejnosc_trudnosci` |
 | nowy poziom graficzny | wpis w `data/levels_art.json` + pliki według `SPECYFIKACJA_GRAFIKI_POZIOMOW.md` |
+| nowy typ przedmiotu w kramie | wpis w `data/items.json` → `generator.typy` + ikony w `assets/items/gen/` |
+| przedmiot legendarny | wpis w `data/items.json` → `legendarne.przedmioty` + ikona w `assets/items/legendarne/` |
 | inna muzyka | podmiana pliku w `assets/audio/music/` albo ścieżki w `data/music.json` |
 
 ## 8. Czego jeszcze nie ma

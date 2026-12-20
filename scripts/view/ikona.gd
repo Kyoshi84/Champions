@@ -128,6 +128,11 @@ func _draw() -> void:
 				_l([0.41, 0.18 + i * 0.1, 0.59, 0.18 + i * 0.1], 0.035, tlo)
 			_k(0.5, 0.64, 0.18, Color(0.62, 0.08, 0.06))
 			_k(0.5, 0.64, 0.09, Color(0.85, 0.2, 0.14))
+		"eliksir":        # flaszka: szyjka z korkiem, okrągły brzuch z płynem
+			_w([0.42, 0.08, 0.58, 0.08, 0.58, 0.32, 0.42, 0.32])
+			_k(0.5, 0.64, 0.3)
+			_k(0.5, 0.64, 0.2, tlo)
+			_k(0.5, 0.7, 0.14, Color(0.62, 0.08, 0.06))
 		"amulet":
 			draw_arc(_p(0.5, 0.36), 0.3 * minf(size.x, size.y), 0.25, PI - 0.25, 18, kolor, maxf(1.5, 0.05 * minf(size.x, size.y)), true)
 			_k(0.5, 0.68, 0.2)

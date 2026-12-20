@@ -10,6 +10,7 @@ var music: Dictionary = {}
 var art: Dictionary = {}
 var achievements: Dictionary = {}
 var arena: Dictionary = {}
+var generowane: Dictionary = {}     # przedmioty z generatora kramu (id -> przedmiot); ten sam słownik co Game.state["generowane"]
 
 func _ready() -> void:
 	load_all()
@@ -54,8 +55,17 @@ func adventure_ids() -> Array:
 func difficulty(id: String) -> Dictionary:
 	return adventures.get("trudnosci", {}).get(id, {})
 
+## Przedmiot po id: stały (przedmioty), legendarny (legendarne.przedmioty) albo wygenerowany dla kramu (generowane).
 func item(id: String) -> Dictionary:
-	return items.get("przedmioty", {}).get(id, {})
+	var it: Dictionary = items.get("przedmioty", {}).get(id, {})
+	if it.is_empty():
+		it = legendarny(id)
+	if it.is_empty():
+		it = generowane.get(id, {})
+	return it
+
+func legendarny(id: String) -> Dictionary:
+	return items.get("legendarne", {}).get("przedmioty", {}).get(id, {})
 
 func walka() -> Dictionary:
 	return balance.get("walka", {})

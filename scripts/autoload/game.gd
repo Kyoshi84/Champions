@@ -24,8 +24,10 @@ func new_game(zapisz: bool = true) -> void:
 		"ranking": [],
 		"osiagniecia": {},        # id -> true (nagroda odebrana)
 		"arena": {"formacja": [], "pokonani": [], "rekordy": {}},  # osobny szyk 10 bohaterów, pokonani przeciwnicy, najlepsze czasy
-		"sklep": {"oferta": [], "kupione": [], "dostawa": 0}         # bieżący towar kupca, co już kupiono, numer dostawy
+		"sklep": {"oferta": [], "kupione": [], "dostawa": 0, "historia": [], "licznik": 0},  # towar kupca, co kupiono, nr dostawy, pamięć dostaw (rotacja), licznik id
+		"generowane": {}          # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
 	}
+	Data.generowane = state["generowane"]
 	for i in Formation.POLA:
 		state["formacja"].append("")
 		state["arena"]["formacja"].append("")
@@ -72,6 +74,12 @@ func load_game() -> bool:
 			state["sklep"][k] = []
 	if not state["sklep"].has("dostawa"):
 		state["sklep"]["dostawa"] = 0
+	if not state["sklep"].get("historia") is Array:
+		state["sklep"]["historia"] = []
+	state["sklep"]["licznik"] = int(state["sklep"].get("licznik", 0))
+	if not state.get("generowane") is Dictionary:           # starszy zapis bez generatora
+		state["generowane"] = {}
+	Data.generowane = state["generowane"]
 	_odblokuj_koszary()                                     # nowi bohaterowie w Koszarach także w starszych zapisach
 	_auto_formacja()
 	changed.emit()
@@ -215,7 +223,7 @@ func losuj_przedmiot(rng: RandomNumberGenerator) -> String:
 func sklep_oferta() -> Array:
 	var s: Dictionary = state["sklep"]
 	if s["oferta"].is_empty():
-		s["oferta"] = Sklep.losuj_oferte(_rng(), state["bohaterowie"].keys())
+		s["oferta"] = Sklep.losuj_oferte(_rng(), state["bohaterowie"].keys(), s, state["generowane"])
 		s["kupione"] = []
 		s["dostawa"] = maxi(1, int(s["dostawa"]))
 	return s["oferta"]
@@ -227,10 +235,53 @@ func sklep_dostawa() -> int:
 ## Nowy towar - wywoływane po każdej misji kampanii (wygranej albo przegranej).
 func sklep_nowa_dostawa(rng: RandomNumberGenerator = null) -> void:
 	var s: Dictionary = state["sklep"]
-	s["oferta"] = Sklep.losuj_oferte(rng if rng != null else _rng(), state["bohaterowie"].keys())
+	s["oferta"] = Sklep.losuj_oferte(rng if rng != null else _rng(), state["bohaterowie"].keys(), s, state["generowane"])
 	s["kupione"] = []
 	s["dostawa"] = int(s["dostawa"]) + 1
+	_sprzataj_generowane()
 	save()
+
+## Usuwa wygenerowane przedmioty, których nie ma już na kramie, w magazynie ani na żadnym bohaterze.
+func _sprzataj_generowane() -> void:
+	var uzywane := {}
+	for id in state["sklep"]["oferta"] + state["magazyn"]:
+		uzywane[str(id)] = true
+	for h in state["bohaterowie"]:
+		for slot in ekwipunek(str(h)):
+			uzywane[str(ekwipunek(str(h))[slot])] = true
+	for id in state["generowane"].keys():
+		if not uzywane.has(str(id)):
+			state["generowane"].erase(id)
+
+## Po misji kampanii: eliksiry (jednorazowy) bohaterów z szyku są wypite. Zwraca nazwy zużytych.
+func zuzyj_eliksiry() -> Array:
+	var out: Array = []
+	for h in state["formacja"]:
+		if str(h) == "" or not ma(str(h)):
+			continue
+		var ekw: Dictionary = state["bohaterowie"][str(h)]["ekwipunek"]
+		for slot in ekw.keys():
+			var it := Data.item(str(ekw[slot]))
+			if bool(it.get("jednorazowy", false)):
+				out.append(str(it.get("nazwa", "")))
+				ekw.erase(slot)
+	return out
+
+## Nagroda za zadanie: przedmiot legendarny (data/items.json -> legendarne) trafia do magazynu, jeśli jeszcze go nie ma.
+func daj_legendarny(id: String) -> bool:
+	if Data.legendarny(id).is_empty() or posiada_przedmiot(id):
+		return false
+	state["magazyn"].append(id)
+	save()
+	return true
+
+func posiada_przedmiot(id: String) -> bool:
+	if state["magazyn"].has(id):
+		return true
+	for h in state["bohaterowie"]:
+		if ekwipunek(str(h)).values().has(id):
+			return true
+	return false
 
 func sklep_kupiony(item_id: String) -> bool:
 	return state["sklep"]["kupione"].has(item_id)

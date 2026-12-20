@@ -1,0 +1,4 @@
+Ikony przedmiotów legendarnych - nagród za zadania. Osobny zestaw, nie mieszać z assets/items/gen/.
+Plik: <id_przedmiotu>.png, kwadrat ok. 256x256 px albo 270x180, bez ramki (ramkę rysuje gra).
+Wpis przedmiotu: data/items.json -> legendarne.przedmioty (pole "ikona": "res://assets/items/legendarne/<id>.png",
+"rzadkosc": "legendary", "zadanie": id zadania). Wydanie nagrody w kodzie: Game.daj_legendarny("<id>").

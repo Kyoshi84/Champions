@@ -267,8 +267,11 @@ func _koniec_planszy() -> void:
 			return
 		Game.zapisz_zdrowie(heroes)
 		var n := Game.ukoncz_przygode(adv_id, trudnosc, rng, sim.mnoznik_klejnotow())
+		var wypite := Game.zuzyj_eliksiry()
 		Game.sklep_nowa_dostawa(rng)
 		var opis := "Zdobyte w walce: %d koron\nNagroda za przygodę: %d koron" % [roundi(_zebrane), int(n["korony"])]
+		if not wypite.is_empty():
+			opis += "\nWypite eliksiry: %s" % ", ".join(wypite)
 		if int(n["klejnoty"]) > 0:
 			opis += "\nKlejnoty: +%d" % int(n["klejnoty"])
 		if str(n["przedmiot"]) != "":
@@ -285,6 +288,7 @@ func _koniec_planszy() -> void:
 	if bool(adv.get("prolog", false)):
 		Game.save()
 	else:
+		Game.zuzyj_eliksiry()             # eliksiry działają przez jedną misję
 		Game.sklep_nowa_dostawa(rng)      # misja rozegrana (także przegrana) - kupiec przywozi nowy towar
 	var powod := "Upłynął limit czasu." if sim.powod == "czas" else "Cała drużyna poległa."
 	var przyciski: Array = [["Spróbuj ponownie", func():
