@@ -53,9 +53,9 @@
     "stale": ["bron", "zbroja", "wstega"],
     "dodatkowe": 2,
     "kupiec": {
-      "imie": "Gottfried Siegel",
-      "tytul": "Herold i kramarz z Altdorfu",
-      "kram": "Kram Gottfrieda Siegla",
+      "imie": "Aver Sod",
+      "tytul": "Pielgrzymujący handlarz",
+      "kram": "Kram Avera Soda",
       "grafika": "res://assets/ui/sklep/kupiec.png",
       "powitanie": "Dobra stal, mocna skóra i wstęgi z pieczęcią, co odpędzą niejedno nieszczęście! Po każdej waszej wyprawie przywożę nowy towar — kto się waha, ten potem żałuje.",
       "wyprzedane": "Wykupiliście wszystko, co miałem na wozie. Wróćcie po następnej misji — przywiozę nowy towar."

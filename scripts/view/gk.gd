@@ -548,7 +548,7 @@ static func wstega(t: String, rozmiar: int = 22) -> Control:
 	h.add_child(linia)
 	return h
 
-## Zwój tytułowy w nagłówku (np. „Kram Gottfrieda Siegla”): pergamin ze zwiniętymi końcami i szkarłatne proporce.
+## Zwój tytułowy w nagłówku (np. „Kram Avera Soda”): pergamin ze zwiniętymi końcami i szkarłatne proporce.
 static func zwoj(t: String, rozmiar: int = 30) -> Control:
 	var m := MarginContainer.new()
 	m.name = "zwoj_tytulowy"

@@ -1,6 +1,6 @@
 class_name KSklep
 extends RefCounted
-## 10. Sklep: kram Gottfrieda Siegla, według makiety „Kram Gottfrieda Siegla”.
+## 10. Sklep: kram Avera Soda, według makiety „Kram Avera Soda”.
 ## Po lewej kupiec stoi w swoim kramie (tło assets/ui/koszary/sklep.jpg), pod nim tabliczka z imieniem i pergamin
 ## z jego słowami; po prawej towar w złotej ramie - zawsze broń, pancerz i wstęga ochronna plus okazje z dostawy.
 ## Wszystkie napisy są tekstem gry (data/items.json -> sklep.kupiec i sklep.teksty), żadnego nie ma na obrazkach.
