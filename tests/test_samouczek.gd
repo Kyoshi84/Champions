@@ -207,9 +207,14 @@ func test_caly_prolog_z_odetta():
 		b._process(0.1)
 		if b.faza == "walka":
 			var best: CUnit = null
+			# Truciciela (i wrogów obok niego - piorun trafia obszarowo) zostawiamy w spokoju, aż zatruje Borubara
+			var chroniony: CUnit = null
+			if not TutorialManager.pokazany("T06_zatrucie"):
+				for e in b.sim.enemies:
+					if e.alive and e.id == "szczur_truciciel":
+						chroniony = e
 			for e in b.sim.enemies:
-				# Truciciela zostawiamy w spokoju, aż zatruje Borubara (żeby samouczek pokazał truciznę)
-				if e.id == "szczur_truciciel" and not TutorialManager.pokazany("T06_zatrucie"):
+				if chroniony != null and Vector2(e.x, e.y).distance_to(Vector2(chroniony.x, chroniony.y)) < 150.0:
 					continue
 				if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 					best = e
