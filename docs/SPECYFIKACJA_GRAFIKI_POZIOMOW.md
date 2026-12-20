@@ -75,7 +75,7 @@ W repozytorium są już wersje tymczasowe z Hufduhofu (rzut izometryczny) — do
 
 | Plik | Rozmiar (obecny → zalecany) | Kotwica | Opis |
 |---|---|---|---|
-| `barman.png` | 84×100 → do 100×120 | dolny środek | karczmarz zwrócony **w lewo / przodem do sali**, ręka uniesiona do rzutu. Dolna połowa będzie zasłonięta ladą |
+| ~~`barman.png`~~ | — | — | **Już nieużywane.** Karczmarz jest animowaną postacią w `assets/characters/karczmarz/` (idle = oddech, attack = rzut kuflem), klatki generuje `tools/karczmarz_rig.py` z `zrodlo.png`. Wysokość ustawia `barman_stopy_y` w `data/adventures.json` |
 | ~~`klient_1.png` … `klient_4.png`~~ | — | — | **Już nieużywane.** Goście są animowanymi postaciami w `assets/characters/goscie/<id>/` (idle, walk = bieg, catch = łapanie kufla), klatki generuje `tools/goscie_rig.py` z `zrodlo.png`. Kolejność gości: `klienci_postacie` w `data/adventures.json` |
 | `kufel.png` | 24×28 | dolny środek | kufel z pianą; w locie gra go obraca |
 | `kufel_rozbity.png` | ok. 40×20 | dolny środek | skorupy i plama piwa na podłodze (pojawia się, gdy nikt nie złapie) |

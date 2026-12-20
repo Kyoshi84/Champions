@@ -19,6 +19,7 @@
     "podloga_x": [150, 1000],
     "barman_x": 1140,
     "barman_y": 600,
+    "barman_stopy_y": 544,
     "borubar_start_x": 560,
     "borubar_predkosc": 150,
     "klient_predkosc": 205,

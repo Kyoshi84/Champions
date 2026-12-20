@@ -1,0 +1,34 @@
+{
+ "canvas": [
+  136,
+  148
+ ],
+ "pivot": [
+  68,
+  145
+ ],
+ "patrzy": "east",
+ "czasy": {
+  "idle": [
+   700,
+   160,
+   650,
+   160
+  ],
+  "attack": [
+   100,
+   120,
+   70,
+   100,
+   160,
+   180,
+   220
+  ]
+ },
+ "wypuszczenie_ms": 220,
+ "dlon": [
+  -26,
+  -118
+ ],
+ "_opis": "Karczmarz (prolog). Klatki generuje tools/karczmarz_rig.py z zrodlo.png. attack = rzut kuflem; wypuszczenie_ms = moment, w którym kufel opuszcza dłoń; dlon = miejsce kufla względem pivotu."
+}

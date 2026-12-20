@@ -11,7 +11,9 @@ var cfg: Dictionary = {}
 var bg: LevelBg
 var world: Node2D
 var borubar: Actor
-var barman: Sprite2D
+var barman: Actor             # karczmarz (assets/characters/karczmarz): idle, attack = rzut kuflem
+var barman_rzuca: bool = false
+var _karczmarz_meta: Dictionary = {}
 var goscie: Array = []        # Array[Actor] - goście (assets/characters/goscie): idle, walk (bieg), catch (łapanie kufla)
 var kufel: Sprite2D
 var lbl_licznik: Label
@@ -33,9 +35,13 @@ func _ready() -> void:
 	world.y_sort_enabled = true
 	add_child(world)
 	var folder := "res://assets/levels/karczma/props"
-	# barman za ladą
-	barman = _sprite(folder + "/barman.png", Vector2(float(cfg.get("barman_x", 1140)), float(cfg.get("barman_y", 600)) - 60.0))
+	# karczmarz za ladą (lada zasłania go od pasa w dół)
+	barman = Actor.new()
 	world.add_child(barman)
+	barman.setup("res://assets/characters/karczmarz", "east", {"w": 70, "h": 120, "kolor": "#6b4a2a"}, "Karczmarz", false)
+	barman.pokaz_hp = false
+	_karczmarz_meta = Art.sprite_meta("res://assets/characters/karczmarz")
+	barman.position = Vector2(float(cfg.get("barman_x", 1140)), float(cfg.get("barman_stopy_y", 544)))
 	var lada := Art.tex(folder + "/lada.png")
 	if lada != null:
 		var s := Sprite2D.new()
@@ -81,6 +87,15 @@ func _ready() -> void:
 	], func():
 		aktywna = true
 		_samouczek("STAGE_STARTED"), "Zaczynamy", true)
+
+## Moment (s od początku rzutu), w którym kufel opuszcza dłoń karczmarza.
+func _wypuszczenie() -> float:
+	return float(_karczmarz_meta.get("wypuszczenie_ms", 220)) / 1000.0
+
+## Skąd wylatuje kufel: dłoń karczmarza (sprite.json "dlon" względem stóp).
+func _dlon_karczmarza() -> Vector2:
+	var d: Array = _karczmarz_meta.get("dlon", [-40, -96])
+	return barman.position + Vector2(float(d[0]), float(d[1]))
 
 func _sprite(path: String, pos: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -149,11 +164,17 @@ func _process(delta: float) -> void:
 		if absf(ruch) > 0.05 and absf(float(k["odrzut"])) <= 0.5:
 			g.zwrot(ruch < 0.0)             # odrzucony strzałem leci tyłem, nie odwraca się
 		g.play("walk" if absf(ruch) > 0.05 else "idle")
+	# karczmarz: zamach zaczyna się tak, by kufel opuścił dłoń w chwili rzutu
+	if not sim.kufel.is_empty():
+		barman_rzuca = false
+	elif aktywna and not sim.koniec and not barman_rzuca and sim.przerwa_t <= _wypuszczenie():
+		barman_rzuca = true
+		barman.play("attack", false, barman.czas_animacji("attack"))
 	if sim.kufel.is_empty():
 		kufel.visible = false
 	else:
 		var u := clampf(float(sim.kufel["t"]) / float(sim.kufel["T"]), 0.0, 1.0)
-		var a := Vector2(float(sim.kufel["x0"]), py - 150.0)
+		var a := _dlon_karczmarza()
 		var b := Vector2(float(sim.kufel["x1"]), py - 96.0)
 		kufel.visible = true
 		kufel.position = a.lerp(b, u) - Vector2(0, sin(u * PI) * 330.0)

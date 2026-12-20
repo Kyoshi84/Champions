@@ -63,3 +63,10 @@ func test_goscie_maja_animacje():
 		var f := "res://assets/characters/goscie/" + str(p)
 		for a in ["idle", "walk", "catch"]:
 			assert_gt(Art.frames(f, a, "east").size(), 1, "%s: animacja %s" % [p, a])
+
+func test_karczmarz_ma_animacje_rzutu():
+	var f := "res://assets/characters/karczmarz"
+	assert_gt(Art.frames(f, "idle", "east").size(), 1, "karczmarz oddycha")
+	assert_gt(Art.frames(f, "attack", "east").size(), 2, "karczmarz rzuca kuflem")
+	var m := Art.sprite_meta(f)
+	assert_true(m.has("wypuszczenie_ms") and m.has("dlon"), "sprite.json mówi, kiedy i skąd leci kufel")
