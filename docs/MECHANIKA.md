@@ -167,12 +167,22 @@ Osiągnięcia liczą się ze stanu gry; nagrodę w klejnotach odbiera się ręcz
 
 ## 13. Karta postaci (ekran bohatera)
 
-Wzorowana na papierowej karcie WFRP, rozłożona na trzy kolumny (`scripts/scenes/koszary/bohater.gd`, klocki w `karta.gd`).
-- **Strona I:** Postać, Szczegóły osobiste, Profil postaci (Początkowa / Rozwinięcie / Obecna, cechy główne i dodatkowe) |
-  logo i Wyposażenie na sylwetce (sloty jak lokacje trafień z rzutem k100) | Służba, Doświadczenie, Walka, Podsumowanie zdolności.
-- **Strona II:** Historia, Rola w drużynie, Pochodzenie | Umiejętności i talenty z opisami, Specjalizacja.
+Dwustronicowa księga wzorowana na papierowej karcie WFRP (`scripts/scenes/koszary/bohater.gd`, klocki w `karta.gd`,
+opisy umiejętności w `opis_umiejetnosci.gd`). Pod stronami: poprzedni / Ekwipunek / następny bohater i przełącznik stron.
+- **Strona I** - lewa: Postać (pasek HP z aktualnym i maksymalnym HP nad pełną sylwetką, stan ranny / poległy,
+  pod sylwetką dwa rzędy slotów wyposażenia prowadzących do ekwipunku), Szczegóły osobiste (z imieniem, rasą i profesjami),
+  Służba; prawa: Profil postaci (Początkowa / Rozwinięcie / Obecna), Doświadczenie (poziom, pasek postępu, wydane korony,
+  koszt kolejnego poziomu, specjalizacja, przycisk „Awans i trening”), Walka (atak, obrażenia, czas między atakami, pancerz, krytyk, zasięg).
+- **Strona II** - lewa: lista Umiejętności (Aktywne, Wsparcie, Ultimate), Talentów pasywnych i gałęzi Specjalizacji z ikoną,
+  rodzajem, wymaganym poziomem i statusem; zablokowane przyciemnione z kłódką, ale klikalne; własne przewijanie.
+  Prawa: panel szczegółów zaznaczonego elementu (zmiana bez przebudowy strony; po wejściu zaznaczona pierwsza odblokowana).
+  Pokazuje tylko pola danej umiejętności: warunek aktywacji, obrażenia, odnowienie, czas trwania, zasięg, cel, statusy,
+  wpływ na statystyki, powiązanie ze specjalizacją; aura ma schemat formacji 2×5. Wszystkie liczby liczy `KOpisUm`
+  z danych po modyfikacjach i specjalizacji oraz z tych samych wzorów co walka (`Wfrp`, `Formation`). Gdy talent albo
+  specjalizacja zmienia umiejętność, pod opisem z danych jest dopisek, że opis dotyczy wersji podstawowej.
+- Historia, rola i pochodzenie zostają w `data/heroes.json` (`fabula`, `opis`, `role`, `karta`), choć karta ich nie pokazuje.
 - Szczegóły osobiste (rasa, wiek, oczy, znak gwiezdny…) są w `data/heroes.json` → `karta` i można je dowolnie zmieniać.
-- Logo „Carroburg Champions” (główne logo gry: menu, karta postaci, ekran startowy): `scripts/view/logo.gd` (Cinzel Black + ozdobne skrajne litery Cinzel Decorative, złoty gradient z shadera).
+- Logo „Carroburg Champions” (główne logo gry: menu, miasto, ekran startowy): `scripts/view/logo.gd` (Cinzel Black + ozdobne skrajne litery Cinzel Decorative, złoty gradient z shadera).
 
 Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/logo.png` (przezroczyste tło, 1157×256).
 

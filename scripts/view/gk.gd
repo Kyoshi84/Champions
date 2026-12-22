@@ -469,7 +469,14 @@ static func sylwetka(hero_id: String, rozmiar: Vector2, stan: String = "") -> Co
 		c.draw_circle(Vector2.ZERO, wym.x * 0.36, Color(0, 0, 0, 0.35))
 		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		c.draw_texture_rect_region(tex, Rect2(poz, wym), obszar)
-		c.draw_rect(r.grow(-1), Color(0.33, 0.33, 0.33) if stan == "polegly" else ZLOTO_C, false, 1.0))
+		c.draw_rect(r.grow(-1), Color(0.33, 0.33, 0.33) if stan == "polegly" else ZLOTO_C, false, 1.0)
+		if stan == "ranny":            # ranny: czerwony krzyżyk w rogu, jak na portretach w Koszarach
+			var k := 30.0
+			var s := Vector2(r.size.x - k * 0.5 - 6.0, k * 0.5 + 6.0)
+			c.draw_circle(s, k * 0.5, Color(0.05, 0.02, 0.02, 0.9))
+			c.draw_arc(s, k * 0.5, 0.0, TAU, 24, SZKARLAT_J, 1.5)
+			c.draw_rect(Rect2(s.x - k * 0.11, s.y - k * 0.32, k * 0.22, k * 0.64), SZKARLAT_J)
+			c.draw_rect(Rect2(s.x - k * 0.32, s.y - k * 0.11, k * 0.64, k * 0.22), SZKARLAT_J))
 	return c
 
 static func _shader_szary() -> Shader:
