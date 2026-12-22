@@ -10,13 +10,19 @@ var def: Dictionary = {}
 var poziom: int = 1
 var cechy: Dictionary = {}
 var atak: Dictionary = {}
-var skills: Array = []         # odblokowane umiejętności po modyfikacjach
+var skills: Array = []:        # odblokowane umiejętności po modyfikacjach (po zmianie przypisz całą tablicę)
+	set(v):
+		skills = v
+		_wg_typu.clear()
+var _wg_typu: Dictionary = {}  # typ -> umiejętności; walka pyta o nie w każdym kroku
 var max_hp: float = 1.0
 var hp: float = 1.0
 var pancerz: float = 0.0
 var odp_ogluszenie: float = 0.0
 var x: float = 0.0
 var y: float = 0.0
+var px: float = 0.0            # pozycja z poprzedniego kroku - widok rysuje ruch płynnie między krokami
+var py: float = 0.0
 var slot: int = -1
 var tor: int = 0
 var alive: bool = true
@@ -65,11 +71,13 @@ func dodaj_status(typ: String, wartosc: float, czas: float) -> void:
 	statusy.append({"typ": typ, "wartosc": wartosc, "czas": czas})
 
 func skills_of(typ: String) -> Array:
-	var out: Array = []
-	for s in skills:
-		if str(s.get("typ", "")) == typ:
-			out.append(s)
-	return out
+	if not _wg_typu.has(typ):
+		var out: Array = []
+		for s in skills:
+			if str(s.get("typ", "")) == typ:
+				out.append(s)
+		_wg_typu[typ] = out
+	return _wg_typu[typ]
 
 func hp_ulamek() -> float:
 	return clampf(hp / max_hp, 0.0, 1.0)

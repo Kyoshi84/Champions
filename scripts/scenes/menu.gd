@@ -13,28 +13,29 @@ func _ready() -> void:
 	var srodek := CenterContainer.new()
 	srodek.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(srodek)
-	var v := Gk.vb(10)
+	# wszystkie przyciski (do 9) muszą się zmieścić na ekranie 720 px wysokości
+	var v := Gk.vb(4)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	srodek.add_child(v)
 
-	var logo := LogoCC.nowe(210.0)
+	var logo := LogoCC.nowe(150.0)
 	logo.name = "logo"
-	logo.custom_minimum_size = Vector2(760, 210)
+	logo.custom_minimum_size = Vector2(760, 150)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(logo)
 	var pod := Gk.tekst("Taktyczny auto-battler w Starym Świecie", 20, Gk.PRZYG, false)
 	pod.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(pod)
-	v.add_child(Gk.rozpor(0, 10))
+	v.add_child(Gk.rozpor(0, 2))
 
-	var r := Gk.rama(18.0, 0.88)
+	var r := Gk.rama(12.0, 0.88)
 	r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var pv := Gk.vb(10)
+	var pv := Gk.vb(6)
 	r.add_child(pv)
 	if Save.has_save():
 		pv.add_child(_btn("Kontynuuj", _kontynuuj, true, "miecze"))
-	pv.add_child(_btn("Nowa gra", _nowa, not Save.has_save(), "zwoj"))
-	pv.add_child(_btn("Pomiń prolog (od razu Koszary)", _pomin, false, "dalej"))
+	pv.add_child(_btn("Nowa gra", _potwierdz.bind(_nowa), not Save.has_save(), "zwoj"))
+	pv.add_child(_btn("Pomiń prolog (od razu Koszary)", _potwierdz.bind(_pomin), false, "dalej"))
 	if Save.has_save():
 		pv.add_child(_btn("Osiągnięcia", _osiagniecia, false, "puchar"))
 	pv.add_child(_btn(_muzyka_txt(), _muzyka, false, "menu"))
@@ -74,7 +75,7 @@ func _ready() -> void:
 
 
 func _btn(t: String, cb: Callable, glowny: bool = false, ikona: String = "") -> Button:
-	var b := Gk.przycisk(t, cb, glowny, 440.0, 52.0, ikona)
+	var b := Gk.przycisk(t, cb, glowny, 440.0, 46.0, ikona)
 	b.name = "btn_" + t.get_slice(" ", 0).to_lower()
 	b.add_theme_font_size_override("font_size", 20)
 	return b
@@ -130,6 +131,21 @@ func _osiagniecia() -> void:
 	if not Game.load_game():
 		Game.new_game()
 	main.go("koszary", {"ekran": "osiagniecia", "powrot": "menu"})
+
+## Nowa gra kasuje postęp, więc przy istniejącym zapisie najpierw pyta.
+func _potwierdz(cb: Callable) -> void:
+	if not Save.has_save():
+		cb.call()
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "potwierdzenie"
+	layer.layer = 40
+	add_child(layer)
+	layer.add_child(UiKit.overlay("Zacząć od nowa?", "Obecny zapis zostanie zastąpiony: bohaterowie, korony i ukończone misje przepadną.", [
+		["Wróć do menu", layer.queue_free],
+		["Zacznij od nowa", func():
+			layer.queue_free()
+			cb.call()]]))
 
 func _nowa() -> void:
 	var pomijaj := TutorialManager.pominiety()     # wybór z menu przechodzi na nową grę

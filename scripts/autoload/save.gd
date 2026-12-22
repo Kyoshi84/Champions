@@ -11,29 +11,64 @@ var save_path: String = "user://champions_zapis.json"   # testy podmieniają śc
 func _ready() -> void:
 	load_settings()
 
-func has_save() -> bool:
-	return FileAccess.file_exists(save_path)
+## Poprzedni zapis - używany, gdy główny plik jest uszkodzony albo go brakuje.
+func sciezka_kopii() -> String:
+	return save_path + ".bak"
 
+func has_save() -> bool:
+	return FileAccess.file_exists(save_path) or FileAccess.file_exists(sciezka_kopii())
+
+## Zapis przez plik tymczasowy: dopóki nowy plik nie jest cały na dysku, stary zostaje nietknięty.
+## Przerwanie w dowolnym momencie (zamknięta gra, brak miejsca) zostawia działający zapis albo jego kopię.
 func write(state: Dictionary) -> bool:
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	var tmp := save_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		push_error("Nie można zapisać gry: " + save_path)
 		return false
 	f.store_string(JSON.stringify(state, " "))
+	f.flush()
+	var blad := f.get_error()
 	f.close()
+	if blad != OK:
+		push_error("Zapis gry przerwany (błąd %d) - zostaje poprzedni." % blad)
+		return false
+	if FileAccess.file_exists(save_path):
+		# uszkodzony plik główny nie może nadpisać dobrej kopii - odkładamy go na bok
+		_przenies(save_path, sciezka_kopii() if _glowny_dobry else save_path + ".uszkodzony")
+	if _przenies(tmp, save_path) != OK:
+		push_error("Nie można podmienić zapisu gry: " + save_path)
+		return false
+	_glowny_dobry = true
 	return true
 
 func read() -> Dictionary:
-	if not has_save():
-		return {}
-	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if d is Dictionary:
-		return d
-	return {}
+	var d := _czytaj(save_path)
+	_glowny_dobry = not d.is_empty() or not FileAccess.file_exists(save_path)
+	if d.is_empty():
+		d = _czytaj(sciezka_kopii())
+		if not d.is_empty():
+			push_warning("Główny zapis nieczytelny - wczytano kopię.")
+	return d
 
 func delete_save() -> void:
-	if has_save():
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	for p in [save_path, sciezka_kopii(), save_path + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	_glowny_dobry = true
+
+var _glowny_dobry: bool = true       # czy plik główny dał się ostatnio odczytać
+
+func _czytaj(p: String) -> Dictionary:
+	if not FileAccess.file_exists(p):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(p)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+func _przenies(z: String, na: String) -> Error:
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(z), ProjectSettings.globalize_path(na))
 
 func load_settings() -> void:
 	if not FileAccess.file_exists(SETTINGS_PATH):

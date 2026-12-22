@@ -8,6 +8,8 @@ func _ready() -> void:
 
 func go(ekran: String, params: Dictionary = {}) -> void:
 	get_tree().paused = false
+	# „wstecz” w Androidzie zamyka grę tylko z menu; w walce i karczmie nie przerywa misji, w Koszarach cofa ekran
+	get_tree().set_quit_on_go_back(ekran == "menu")
 	TutorialManager.odlacz()
 	# menu i Koszary wypełniają cały ekran przy każdych proporcjach, plansze gry trzymają 16:9
 	get_tree().root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if ekran in ["menu", "koszary"] else Window.CONTENT_SCALE_ASPECT_KEEP

@@ -32,8 +32,20 @@ func _ready() -> void:
 	for n in SFX:
 		streams[n] = _load_override(n)
 		if streams[n] == null:
-			streams[n] = _synth(n)
+			_do_syntezy.append(n)
 	apply_volumes()
+
+var _do_syntezy: Array = []        # dźwięki tymczasowe liczone po jednym na klatkę, żeby nie wydłużać startu gry
+
+func _process(_delta: float) -> void:
+	if _do_syntezy.is_empty():
+		set_process(false)
+		return
+	_syntezuj(_do_syntezy[0])
+
+func _syntezuj(n: String) -> void:
+	_do_syntezy.erase(n)
+	streams[n] = _synth(n)
 
 func apply_volumes() -> void:
 	_set_bus("Music", Save.music_volume)
@@ -45,6 +57,8 @@ func _set_bus(bus: String, v: float) -> void:
 	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)))
 
 func play(name_: String, pitch: float = 1.0) -> void:
+	if _do_syntezy.has(name_):          # potrzebny, zanim przyszła jego kolej
+		_syntezuj(name_)
 	var s = streams.get(name_)
 	if s == null:
 		return

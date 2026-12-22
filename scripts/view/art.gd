@@ -28,7 +28,29 @@ static func frames(folder: String, anim: String, dir: String) -> Array:
 		i += 1
 	return out
 
+static var _animacje: Dictionary = {}     # "folder|kierunek" -> {anim: klatki}
+static var _meta: Dictionary = {}
+
+const ANIMACJE := ["idle", "walk", "attack", "hurt", "death", "catch"]
+
+## Wszystkie animacje postaci naraz. Wynik zostaje w pamięci - kolejny taki sam wróg nie szuka plików od nowa.
+static func animacje(folder: String, dir: String) -> Dictionary:
+	var klucz := folder + "|" + dir
+	if not _animacje.has(klucz):
+		var out := {}
+		for a in ANIMACJE:
+			var fr := frames(folder, a, dir)
+			if not fr.is_empty():
+				out[a] = fr
+		_animacje[klucz] = out
+	return _animacje[klucz]
+
 static func sprite_meta(folder: String) -> Dictionary:
+	if not _meta.has(folder):
+		_meta[folder] = _wczytaj_meta(folder)
+	return _meta[folder]
+
+static func _wczytaj_meta(folder: String) -> Dictionary:
 	var p := folder + "/sprite.json"
 	if not FileAccess.file_exists(p):
 		return {}

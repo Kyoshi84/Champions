@@ -7,8 +7,8 @@ Krótki opis szkieletu. Wszystkie liczby są w `data/*.json`; kod ich nie zawier
 Menu → prolog **„Upadek Hufduhofu”** (5 plansz: karczma, trzy plansze drogi z Hufduhofu, przegrana z Championem Chaosu) → **Koszary** ⇄ przygoda (5 plansz, boss na piątej).
 Karczma to plansza 1 tej samej przygody (`prolog_wies`, plansza `"typ": "karczma"`, osobny ekran z minigrą); po niej gra od razu przechodzi na drogę (plansza 2), bez menu i Koszar.
 
-Przygoda **nie resetuje** bohaterów: poziomy, specjalizacje i ekwipunek zostają. Między planszami polegli wstają,
-a wszyscy odzyskują 30% życia.
+Przygoda **nie resetuje** bohaterów: poziomy, specjalizacje i ekwipunek zostają. Między planszami żywi odzyskują
+30% życia; polegli nie wstają do końca przygody.
 
 ## 2. Cechy WFRP w walce — „Carroburg WFRP-lite” (`scripts/core/wfrp.gd`)
 
@@ -98,7 +98,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 ## 8. Czego jeszcze nie ma
 
 Sklep za klejnoty i skrzynie (ekran jest, zamknięty), osobny ekran rankingu, role „Healer" jako osobny bohater, animacje gości w karczmie,
-docelowe grafiki poziomów oraz sprite'y Psa Chaosu, Zwierzoczłeka i Championa Chaosu.
+sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Ursy, Ciernia i Zygfryda.
 
 
 ## 9. Koszary — struktura ekranów (`scripts/scenes/barracks.gd`, `scripts/scenes/koszary/`)
@@ -142,6 +142,11 @@ Osiągnięcia liczą się ze stanu gry; nagrodę w klejnotach odbiera się ręcz
 - **Plansza ukończona** nie zatrzymuje walki: przez ekran przejeżdża napis, drużyna rusza dalej, a wrogowie kolejnej planszy już idą.
   Każda przygoda to tor plansz zakończony bossem; tor widać w rogu ekranu (ukończone, bieżąca, kłódki, czaszka bossa).
 - **Doskok:** atak wręcz bohatera jest pokazany jako doskok do celu i powrót na pole. To tylko obraz ciosu - cel, zasięg i obrażenia liczy Combat po staremu.
+- **Chwila trafienia:** symulacja liczy cios od razu, a ekran pokazuje skutek (liczba, błysk, krew, śmierć, monety) dopiero wtedy, gdy broń albo pocisk
+  dosięga celu: początek ostatniej klatki animacji `attack` (`Actor.moment_trafienia`), a przy pociskach dodatkowo czas lotu. Kolejka: `BattleScene._za()`.
+- **Ruch:** wróg jest rysowany między dwoma ostatnimi krokami symulacji (`CUnit.px/py`, `Combat.ulamek_kroku()`), więc idzie równo przy każdej liczbie klatek.
+- **Brakujące animacje:** bohater albo wróg bez klatek `idle` / `walk` / `attack` dostaje ruch zastępczy całej sylwetki (`Actor._poza`): oddech, kołysanie, zamach.
+  Wrzucenie klatek do folderu postaci wyłącza zastępstwo bez zmian w kodzie.
 - **Monety** wypadają z pokonanych wrogów i po chwili same lecą do licznika; licznik rośnie, gdy dolecą.
 - **Krąg pod bohaterem:** obrażenia jednego ciosu (przed pancerzem celu) i wskaźnik odnowienia ataku. **Wrogowie** mają pod stopami nazwę i HP.
 - Trafiony wróg błyska na biało; krew zostaje na ziemi do końca planszy.

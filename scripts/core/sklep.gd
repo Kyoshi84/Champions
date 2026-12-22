@@ -15,13 +15,15 @@ static func losuj_oferte(rng: RandomNumberGenerator, druzyna: Array, stan: Dicti
 	var historia: Array = stan.get("historia", [])
 	var unikaj_ikon: Array = []
 	var poprzednie_sloty: Array = []
+	var niedawne: Array = []        # stałe przedmioty z ostatnich dostaw - rotują tak samo jak ikony
 	for h in historia:
 		unikaj_ikon.append_array(h.get("ikony", []))
+		niedawne.append_array(h.get("stale", []))
 	if not historia.is_empty():
 		poprzednie_sloty = historia[historia.size() - 1].get("sloty", [])
 	var out: Array = []
 	var ikony: Array = []
-	var ctx := {"stan": stan, "rejestr": rejestr, "unikaj": unikaj_ikon, "ikony": ikony}
+	var ctx := {"stan": stan, "rejestr": rejestr, "unikaj": unikaj_ikon, "ikony": ikony, "niedawne": niedawne}
 
 	for slot in stale:
 		var id := _pozycja(rng, str(slot), druzyna, out, ctx)
@@ -46,7 +48,8 @@ static func losuj_oferte(rng: RandomNumberGenerator, druzyna: Array, stan: Dicti
 			sloty_okazji.append(slot)
 
 	if stan.has("historia"):
-		historia.append({"ikony": ikony, "sloty": sloty_okazji})
+		var stale_id: Array = out.filter(func(id): return not (rejestr as Dictionary).has(id))
+		historia.append({"ikony": ikony, "sloty": sloty_okazji, "stale": stale_id})
 		var pamiec := int(Data.items.get("generator", {}).get("pamiec_dostaw", 3))
 		while historia.size() > maxi(1, pamiec):
 			historia.pop_front()
@@ -65,7 +68,7 @@ static func _pozycja(rng: RandomNumberGenerator, slot: String, druzyna: Array, b
 	for h in kolejka:
 		var dla: Array = [h] if str(h) != "" else []
 		var typy := GeneratorPrzedmiotow.typy_slotu(slot, dla)
-		var stale_dla: Array = stale_ids.filter(func(id): return not bez.has(id) and (dla.is_empty() or przydatny(str(id), dla)))
+		var stale_dla: Array = stale_ids.filter(func(id): return not bez.has(id) and not ctx["niedawne"].has(id) and (dla.is_empty() or przydatny(str(id), dla)))
 		var stary := not stale_dla.is_empty() and (typy.is_empty() or rng.randf() < float(gcfg.get("udzial_stalych", 0.0)))
 		if stary:
 			return str(stale_dla[rng.randi_range(0, stale_dla.size() - 1)])

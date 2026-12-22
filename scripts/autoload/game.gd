@@ -3,6 +3,8 @@ extends Node
 
 signal changed
 
+const RANKING_NA_PLANSZE := 5      # tyle najlepszych czasów Hardcore trzymamy dla każdej planszy
+
 var state: Dictionary = {}
 var czas_testowy: float = -1.0     # testy podmieniają zegar
 
@@ -50,6 +52,9 @@ func load_game() -> bool:
 		return false
 	new_game(false)
 	for k in d:
+		if state.has(k) and not _ten_sam_rodzaj(state[k], d[k]):      # pole zepsute w pliku - zostaje wartość startowa
+			push_warning("Zapis: pole '%s' ma zły typ, pomijam." % k)
+			continue
 		state[k] = d[k]
 	while state["formacja"].size() < Formation.POLA:
 		state["formacja"].append("")
@@ -83,10 +88,45 @@ func load_game() -> bool:
 	if not state.get("generowane") is Dictionary:           # starszy zapis bez generatora
 		state["generowane"] = {}
 	Data.generowane = state["generowane"]
+	_napraw_zapis()
 	_odblokuj_koszary()                                     # nowi bohaterowie w Koszarach także w starszych zapisach
 	_auto_formacja()
 	changed.emit()
 	return true
+
+static func _ten_sam_rodzaj(a, b) -> bool:
+	if a is float or a is int:
+		return b is float or b is int
+	return typeof(a) == typeof(b)
+
+## Porządki po wczytaniu: usunięci z danych bohaterowie i przedmioty, dublety w szyku, liczby spoza zakresu.
+## Dzięki temu zapis ze starszej wersji (albo ręcznie zmieniony) nie wywraca ekranów Koszar ani walki.
+func _napraw_zapis() -> void:
+	for k in ["korony", "klejnoty"]:
+		state[k] = maxi(0, int(state[k]))
+	state["favor"] = maxf(0.0, float(state["favor"]))
+	for id in state["bohaterowie"].keys():
+		var b = state["bohaterowie"][id]
+		if not b is Dictionary or Data.hero(str(id)).is_empty():
+			state["bohaterowie"].erase(id)
+			continue
+		b["poziom"] = clampi(int(b.get("poziom", 1)), 1, Progression.max_poziom())
+		if not b.get("ekwipunek") is Dictionary:
+			b["ekwipunek"] = {}
+		for slot in b["ekwipunek"].keys():
+			if Data.item(str(b["ekwipunek"][slot])).is_empty():
+				b["ekwipunek"].erase(slot)
+	for id in Data.hero_ids():        # bohater startowy musi być zawsze, nawet gdy zapis go zgubił
+		if str(Data.hero(id).get("odblokowanie", {}).get("typ", "")) == "start":
+			_odblokuj(id)
+	state["magazyn"] = state["magazyn"].filter(func(it): return not Data.item(str(it)).is_empty())
+	for f in [state["formacja"], state["arena"]["formacja"]]:
+		var byli := {}
+		for i in f.size():
+			var id := str(f[i])
+			if id != "" and (byli.has(id) or not ma(id)):
+				f[i] = ""
+			byli[id] = true
 
 # ---------------------------------------------------------------- bohaterowie
 func _odblokuj(id: String) -> void:
@@ -229,6 +269,7 @@ func sklep_oferta() -> Array:
 		s["oferta"] = Sklep.losuj_oferte(_rng(), state["bohaterowie"].keys(), s, state["generowane"])
 		s["kupione"] = []
 		s["dostawa"] = maxi(1, int(s["dostawa"]))
+		save()          # inaczej ponowne uruchomienie gry losowałoby pierwszą dostawę od nowa
 	return s["oferta"]
 
 func sklep_dostawa() -> int:
@@ -518,7 +559,11 @@ func _odswiez_zdrowie(id: String) -> void:
 	var b: Dictionary = state["bohaterowie"][id]
 	var t := teraz()
 	var hp := float(b.get("hp", 1.0))
-	var od := float(b.get("hp_czas", t))
+	var od := minf(float(b.get("hp_czas", t)), t)
+	# cofnięty zegar telefonu: poległy nie może czekać dłużej niż pełny pobyt w lazarecie
+	var najdalej := t + float(Data.lazaret().get("czas_poleglego_s", 180))
+	if float(b.get("polegly_do", 0.0)) > najdalej:
+		b["polegly_do"] = najdalej
 	if bool(b.get("polegly", false)):
 		if t < float(b.get("polegly_do", 0.0)):
 			b["hp"] = 0.0
@@ -745,5 +790,9 @@ func zapisz_ranking(adv_id: String, trudnosc: String, plansza: int, czas: float,
 	state["ranking"].append({"przygoda": str(Data.adventure(adv_id).get("nazwa", adv_id)), "trudnosc": trudnosc,
 		"plansza": plansza, "czas": snappedf(czas, 0.1), "sklad": sklad})
 	state["ranking"].sort_custom(func(a, b): return float(a["czas"]) < float(b["czas"]))
-	if state["ranking"].size() > 50:
-		state["ranking"].resize(50)
+	# limit osobno na każdą planszę: krótkie pierwsze plansze nie wypychają rekordów z bossem
+	var ile := {}
+	state["ranking"] = state["ranking"].filter(func(r):
+		var klucz := "%s|%d" % [str(r.get("przygoda", "")), int(r.get("plansza", 0))]
+		ile[klucz] = int(ile.get(klucz, 0)) + 1
+		return ile[klucz] <= RANKING_NA_PLANSZE)

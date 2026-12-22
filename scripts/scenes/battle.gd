@@ -51,6 +51,13 @@ const DOT := ["ogien", "trucizna", "krwawienie"]
 const KOLOR_RODZAJU := {"wrecz": Color(1.0, 0.93, 0.62), "dystans": Color(1.0, 0.93, 0.62), "magia": Color(0.78, 0.55, 1.0),
 	"ogien": Color(1.0, 0.56, 0.16), "trucizna": Color(0.55, 0.95, 0.32), "krwawienie": Color(0.9, 0.12, 0.12), "strzal": Color(0.72, 0.9, 1.0)}
 var rng := RandomNumberGenerator.new()
+var _plan: Array = []             # [[pozostały czas, Callable]] - skutki ciosów czekające na klatkę trafienia
+var _umierajacy: Dictionary = {}  # uid -> Actor wroga, który nie żyje już w symulacji, a na ekranie czeka na cios albo pada
+var _czeka: Dictionary = {}       # uid -> czas, do którego pasek HP czeka na zadany cios
+var _zegar: float = 0.0
+var _hud_t: float = 0.0
+var _opis_kregu: Dictionary = {}  # uid -> [premia aury, napis] - liczone tylko po zmianie aur
+const HUD_CO := 0.1               # napisy HUD odświeżane 10 razy na sekundę, nie w każdej klatce
 
 func _ready() -> void:
 	rng.randomize()
@@ -59,6 +66,7 @@ func _ready() -> void:
 	bg = LevelBg.new()
 	add_child(bg)
 	bg.setup(str(adv.get("poziom_grafiki", "hufduhof")))
+	_wczytaj_grafike_wrogow()
 	slady = Fx.Krew.new()
 	add_child(slady)
 	podloze = Node2D.new()
@@ -102,6 +110,49 @@ func _ready() -> void:
 			od += 1
 	_start(od)
 
+## Klatki wszystkich wrogów tej przygody wczytane przed walką - wejście nowego wroga nie zacina gry.
+func _wczytaj_grafike_wrogow() -> void:
+	var ids := {}
+	for p in adv.get("plansze", []):
+		for id in p.get("sklad", []):
+			ids[str(id)] = true
+		for f in p.get("fale", []):
+			for id in f.get("wrogowie", {}):
+				ids[str(id)] = true
+	for id in ids:
+		var def := Data.enemy(id)
+		Art.animacje(str(def.get("grafika", "")), "west")
+		Art.sprite_meta(str(def.get("grafika", "")))
+		Art.tex(str(def.get("atak", {}).get("pocisk", "")))
+
+# ---------------------------------------------------------------- skutki w chwili trafienia
+## Symulacja liczy cios od razu, a widok pokazuje jego skutek (liczba, błysk, krew, śmierć) dopiero wtedy,
+## gdy broń albo pocisk dosięga celu. Kolejka idzie z zegarem sceny, więc staje razem z samouczkiem.
+func _za(czas: float, f: Callable) -> void:
+	if czas <= 0.0:
+		f.call()
+	else:
+		_plan.append([czas, f])
+
+func _wykonaj_plan(delta: float) -> void:
+	if _plan.is_empty():
+		return
+	var teraz: Array = []
+	var potem: Array = []
+	for p in _plan:
+		p[0] -= delta
+		(teraz if p[0] <= 0.0 else potem).append(p)
+	_plan = potem
+	for p in teraz:
+		p[1].call()
+
+## Aktor na ekranie - także ten, który już zginął w symulacji, ale cios jeszcze do niego leci.
+func _aktor(uid: int) -> Actor:
+	var a = _umierajacy.get(uid)
+	if a == null:
+		a = aktorzy.get(uid)
+	return a if is_instance_valid(a) else null
+
 # ---------------------------------------------------------------- przebieg
 func _start(idx: int) -> void:
 	plansza = idx
@@ -115,8 +166,15 @@ func _start(idx: int) -> void:
 			tw.tween_property(stary, "modulate:a", 0.0, 0.6)
 			tw.chain().tween_callback(stary.queue_free)
 			aktorzy.erase(uid)
-	_widziani.clear()              # każda plansza numeruje wrogów od nowa
+	_widziani.clear()
+	_czeka.clear()
+	for uid in _umierajacy.keys():
+		if not is_instance_valid(_umierajacy[uid]):
+			_umierajacy.erase(uid)
+	_hud_t = 0.0
+	var numer := sim._uid if sim != null else 1000
 	sim = Combat.new()
+	sim._uid = numer               # numeracja biegnie dalej: spóźniony cios z poprzedniej planszy nie trafi w nowego wroga
 	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)))
 	var b: Dictionary = sim.board
 	Audio.play_track("boss" if bool(b.get("boss", false)) else str(adv.get("muzyka", "walka")))
@@ -164,7 +222,7 @@ func _liczba(a: Actor, txt: String, kol: Color, rozmiar: int, krytyk: bool = fal
 func _zrzuc_dot() -> void:
 	for klucz in _dot:
 		var czesci: PackedStringArray = str(klucz).split(":")
-		var akt: Actor = aktorzy.get(int(czesci[0]))
+		var akt := _aktor(int(czesci[0]))
 		var ile := roundi(float(_dot[klucz]))
 		if akt != null and ile >= 1:
 			_liczba(akt, str(ile), KOLOR_RODZAJU.get(czesci[1], Color.WHITE), 17)
@@ -191,7 +249,7 @@ func _pokaz_obrazenia(lista: Array) -> void:
 			grupy[klucz]["krytyk"] = true
 	for klucz in kolejnosc:
 		var g: Dictionary = grupy[klucz]
-		var akt: Actor = aktorzy.get(int(g["uid"]))
+		var akt := _aktor(int(g["uid"]))
 		if akt == null:
 			continue
 		var ciosy: Array = g["ciosy"]
@@ -213,6 +271,8 @@ func _pokaz_obrazenia(lista: Array) -> void:
 		_liczba(akt, txt, kol, 30 if kryt else (19 if wrog else 21), kryt)
 
 func _process(delta: float) -> void:
+	_zegar += delta
+	_wykonaj_plan(delta)
 	_dot_t += delta
 	if _dot_t >= 0.5:
 		_dot_t = 0.0
@@ -224,8 +284,11 @@ func _process(delta: float) -> void:
 		"walka":
 			sim.step(delta * tempo)
 			_zdarzenia()
-			_synchronizuj(delta)
-			_odswiez_hud()
+			_synchronizuj()
+			_hud_t -= delta
+			if _hud_t <= 0.0:
+				_hud_t = HUD_CO
+				_odswiez_hud()
 			if bool(adv.get("ucieczka", false)):
 				var kontakt := false
 				for e in sim.enemies:
@@ -257,6 +320,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func _koniec_planszy() -> void:
 	faza = "pauza"
 	_zdarzenia()
+	_odswiez_hud()
 	var b: Dictionary = sim.board
 	var ostatnia: bool = plansza >= adv.get("plansze", []).size() - 1
 	if arena_id != "":
@@ -334,18 +398,13 @@ func _polegl(uid: int, a: Actor) -> void:
 
 ## „Spróbuj ponownie”: polegli wstają, ciała i kałuże znikają.
 func _wskrzes_widok() -> void:
+	_wykonaj_plan(INF)        # nic spóźnionego nie może dosięgnąć postaci, które właśnie wstały
 	for p in polegli:
 		if is_instance_valid(p[1]):
 			p[1].queue_free()
 	polegli.clear()
 	for h in heroes:
-		var akt: Actor = aktorzy[h.uid]
-		akt.create_tween().kill()
-		akt.visible = true
-		akt.rotation = 0.0
-		akt.position = dom[h.uid]
-		if akt._mat != null:
-			akt._mat.set_shader_parameter("ziemia", 100000.0)
+		(aktorzy[h.uid] as Actor).wstan(dom[h.uid])
 
 func _koniec_areny() -> void:
 	var op := Data.arena_przeciwnik(arena_id)
@@ -374,9 +433,8 @@ func _koniec_areny() -> void:
 ## Koniec prologu: chwila na upadek bohatera (i słowa Odetty), potem dotychczasowe zakończenie i Koszary.
 func _koniec_prologu() -> void:
 	Game.ukoncz_prolog()
-	get_tree().create_timer(1.8).timeout.connect(func():
-		if not is_instance_valid(self) or not is_inside_tree():
-			return
+	# ta sama kolejka co śmierć bohatera (1,2 s po upadku), więc Odetta zawsze mówi we właściwej kolejności
+	_za(1.9, func():
 		_samouczek("PROLOGUE_COMPLETED")
 		TutorialManager.po_kolejce(func():
 			main.opowiesc(self, "Upadek Hufduhofu", adv.get("po_przegranej", ["..."]), func(): main.go("koszary"), "Do Koszar")))
@@ -401,25 +459,46 @@ func _jednostka(uid: int) -> CUnit:
 			return e
 	return null
 
-func _synchronizuj(delta: float) -> void:
+const BEZ_STATUSOW: Array = []
+
+func _typy_statusow(u: CUnit) -> Array:
+	return BEZ_STATUSOW if u.statusy.is_empty() else u.statusy.map(func(s): return s["typ"])
+
+func _synchronizuj() -> void:
+	var u := sim.ulamek_kroku()
 	for e in sim.enemies:
 		var a: Actor = aktorzy.get(e.uid)
 		if a == null:
 			a = _aktor_wroga(e)
-		var cel := Vector2(e.x, e.y)
-		var ruch: bool = cel.distance_to(a.position) > 0.6
-		a.position = a.position.lerp(cel, minf(1.0, delta * 14.0))
+		# ruch: płynnie między dwoma ostatnimi krokami symulacji (krok 0,1 s), niezależnie od liczby klatek
+		if not a.w_skoku:
+			a.position = Vector2(lerpf(e.px, e.x, u), lerpf(e.py, e.y, u))
+		a.tempo = tempo
+		a.dryf = Vector2(e.x - e.px, e.y - e.py) / float(sim.B.get("tick", 0.1)) * tempo
+		a.tempo_chodu = tempo * maxf(0.3, 1.0 - e.status("spowolnienie"))
 		if a.anim != "attack" and a.anim != "hurt":
+			var ruch: bool = absf(e.x - e.px) + absf(e.y - e.py) > 0.05
 			a.play("walk" if ruch and not e.ma_status("ogluszenie") else "idle")
-		a.ustaw(e.hp_ulamek(), e.statusy.map(func(s): return s["typ"]), e.hp, e.max_hp)
+		if _zegar >= float(_czeka.get(e.uid, 0.0)):
+			a.ustaw(e.hp_ulamek(), _typy_statusow(e), e.hp, e.max_hp)
 		if not _widziani.has(e.uid) and e.alive and e.x < 1180.0:
 			_widziani[e.uid] = true
 			_wrog_na_ekranie(e)
 	for h in heroes:
 		var a: Actor = aktorzy[h.uid]
-		if h.alive:
-			a.ustaw(h.hp_ulamek(), h.statusy.map(func(s): return s["typ"]))
-		kregi[h.uid].ustaw("%d obr." % roundi(_obrazenia(h)), 1.0 - clampf(h.cd / maxf(h.cd_max, 0.1), 0.0, 1.0), h.alive)
+		a.tempo = tempo
+		a.tempo_chodu = 1.3 if _scroll_t > 0.0 else tempo
+		if h.alive and _zegar >= float(_czeka.get(h.uid, 0.0)):
+			a.ustaw(h.hp_ulamek(), _typy_statusow(h))
+		kregi[h.uid].ustaw(_napis_kregu(h), 1.0 - clampf(h.cd / maxf(h.cd_max, 0.1), 0.0, 1.0), h.alive)
+
+func _napis_kregu(h: CUnit) -> String:
+	var premia := float(h.aury.get("obrazenia", 0.0))
+	var o: Array = _opis_kregu.get(h.uid, [])
+	if o.is_empty() or o[0] != premia:
+		o = [premia, "%d obr." % roundi(_obrazenia(h))]
+		_opis_kregu[h.uid] = o
+	return o[1]
 
 ## Obrażenia jednego ciosu bohatera przed pancerzem celu (liczba w kręgu pod bohaterem).
 func _obrazenia(h: CUnit) -> float:
@@ -428,74 +507,132 @@ func _obrazenia(h: CUnit) -> float:
 		mn *= float(s.get("mnoznik", 1.0))
 	return Wfrp.obrazenia_srednie(str(h.atak.get("typ", "wrecz")), float(h.atak.get("bron", 1.0)), h.cechy, {}, 0.0, mn) * Wfrp.ataki(h.cechy)
 
+## Pokazuje atak i zwraca, za ile sekund cios albo pocisk dosięgnie celu.
+func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
+	var id_od := int(ev["od"])
+	var od := _aktor(id_od)
+	var dzwiek := str(ev["dzwiek"])
+	if od == null:
+		Audio.play(dzwiek)
+		return 0.0
+	var k := 1.0 / maxf(tempo, 0.1)
+	var wrecz := str(ev["rodzaj"]) == "wrecz"
+	var trafi := 0.0
+	od.tempo = tempo
+	od.strzela = not wrecz
+	if wrecz and id_od < 1000 and a != null and not od.w_doskoku:
+		# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
+		var przy := a.position + Vector2(-52, 2)
+		Fx.smuga(self, od.position + Vector2(0, -od.wys * 0.5), przy + Vector2(0, -od.wys * 0.5))
+		trafi = od.doskok(przy, dom[id_od])
+	else:
+		var cios := od.czas_ciosu()
+		od.play("attack", false, cios)
+		trafi = cios * od.moment_trafienia() * k + (Actor.SKOK_S * k if od.w_skoku else 0.0)
+	if a != null and wrecz:
+		_za(trafi, func():
+			Audio.play(dzwiek)
+			if id_od < 1000 and is_instance_valid(a):
+				Fx.ciecie(self, a.position + Vector2(-6, -a.wys * 0.5)))
+	elif a != null:
+		# pocisk wylatuje w chwili wypuszczenia, skutek dopiero po dolocie
+		var lot := 0.22 * k
+		var luk := 70.0 if str(ev["pocisk"]).ends_with("bomb.png") else 0.0
+		if luk > 0.0:
+			lot = 0.34 * k
+		var kol := Color(0.5, 1.0, 0.4) if str(ev["rodzaj"]) == "magia" else Color(0.9, 0.9, 0.8)
+		var tex := str(ev["pocisk"])
+		_za(trafi, func():
+			Audio.play(dzwiek)
+			if is_instance_valid(od) and is_instance_valid(a):
+				Fx.pocisk(self, od.position + Vector2(0, -od.wys * 0.6), a.position + Vector2(0, -a.wys * 0.5), tex, kol, lot, luk))
+		trafi += lot
+	if str(ev["specjalny"]) != "":
+		Fx.tekst(self, od.position + Vector2(0, -od.wys - 30), str(ev["specjalny"]) + "!", UiKit.GOLD, 20)
+		var promien := float(ev["promien"])
+		if promien > 0.0 and a != null:
+			_za(trafi, func():
+				if is_instance_valid(a):
+					Fx.ring(self, a.position + Vector2(0, -20), promien, Color(1.0, 0.6, 0.2)))
+	return trafi
+
+## Trafienie widoczne na ekranie: błysk i odrzut postaci, krew albo okrzyk bólu.
+func _pokaz_trafienie(uid: int, dot: bool, kryt: bool) -> void:
+	var a := _aktor(uid)
+	if a == null:
+		return
+	if dot:
+		a.blysk()          # ogień i trucizna tylko błyskają - postać nie zatacza się co sekundę
+	else:
+		a.oberwij(kryt)
+	if uid < 1000:
+		Audio.play("hurt")
+		if not _ranny_zgloszony:
+			_ranny_zgloszony = true
+			_samouczek("HERO_DAMAGED", {"uid": uid})
+	elif randf() < 0.5:
+		slady.dodaj(a.position + Vector2(randf_range(-10, 24), randf_range(-4, 10)), randf_range(4.0, 7.0))
+
+func _pokaz_smierc(uid: int, a: Actor, team: int) -> void:
+	if not is_instance_valid(a):
+		return
+	if team == 0:
+		_polegl(uid, a)
+		# Odetta odzywa się, gdy ciało już leży
+		_za(1.2, func(): _samouczek("HERO_DIED", {"uid": uid}))
+		return
+	Audio.play("skaven_die")
+	slady.dodaj(a.position + Vector2(8, 4), 26.0 if a.boss else randf_range(11.0, 16.0))
+	a.umrzyj()
+
 func _zdarzenia() -> void:
-	_pokaz_obrazenia(sim.events.filter(func(e): return str(e["typ"]) == "obrazenia"))
+	if sim.events.is_empty():
+		return
+	var kiedy: Dictionary = {}       # numer serii ciosów -> za ile sekund trafi
+	var grupy: Dictionary = {}       # za ile sekund -> obrażenia do pokazania razem
+	var opoznienie := 0.0            # skutki trafienia (śmierć, złoto, status) idą zaraz po jego obrażeniach
 	for ev in sim.events:
 		var uid := int(ev.get("uid", ev.get("do", 0)))
-		var a: Actor = aktorzy.get(uid)
+		var a := _aktor(uid)
 		match str(ev["typ"]):
 			"atak":
-				var od: Actor = aktorzy.get(int(ev["od"]))
-				if od != null:
-					var id_od := int(ev["od"])
-					if str(ev["rodzaj"]) == "wrecz" and id_od < 1000 and a != null and not od.w_doskoku:
-						# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
-						var przy := a.position + Vector2(-52, 2)
-						Fx.smuga(self, od.position + Vector2(0, -od.wys * 0.5), przy + Vector2(0, -od.wys * 0.5))
-						od.doskok(przy, dom[id_od], tempo)
-						var gdzie := a.position + Vector2(-6, -a.wys * 0.5)
-						get_tree().create_timer(0.13 / tempo).timeout.connect(func(): Fx.ciecie(self, gdzie))
-					else:
-						od.play("attack", false, 0.4)
-					if str(ev["rodzaj"]) != "wrecz" and a != null:
-						Fx.pocisk(self, od.position + Vector2(0, -od.wys * 0.6), a.position + Vector2(0, -a.wys * 0.5), str(ev["pocisk"]),
-							Color(0.5, 1.0, 0.4) if str(ev["rodzaj"]) == "magia" else Color(0.9, 0.9, 0.8))
-					if str(ev["specjalny"]) != "":
-						Fx.tekst(self, od.position + Vector2(0, -od.wys - 30), str(ev["specjalny"]) + "!", UiKit.GOLD, 20)
-						if float(ev["promien"]) > 0.0 and a != null:
-							Fx.ring(self, a.position + Vector2(0, -20), float(ev["promien"]), Color(1.0, 0.6, 0.2))
-				Audio.play(str(ev["dzwiek"]))
+				opoznienie = _pokaz_atak(ev, a)
+				kiedy[int(ev.get("seria", 0))] = opoznienie
 			"obrazenia":
-				if a != null:          # liczby pokazuje _pokaz_obrazenia (łączenie ciosów i statusów)
-					a.blysk()
-					var wrog: bool = uid >= 1000
-					if not wrog:
-						Audio.play("hurt")
-						if not _ranny_zgloszony:
-							_ranny_zgloszony = true
-							_samouczek("HERO_DAMAGED", {"uid": uid})
-					elif randf() < 0.5:
-						slady.dodaj(a.position + Vector2(randf_range(-10, 24), randf_range(-4, 10)), randf_range(4.0, 7.0))
+				opoznienie = float(kiedy.get(int(ev.get("seria", 0)), 0.0))
+				if not grupy.has(opoznienie):
+					grupy[opoznienie] = []
+				grupy[opoznienie].append(ev)
+				if opoznienie > 0.0 and _zegar >= float(_czeka.get(uid, 0.0)):
+					_czeka[uid] = _zegar + opoznienie
+				_za(opoznienie, _pokaz_trafienie.bind(uid, str(ev.get("rodzaj", "")) in DOT, bool(ev.get("krytyk", false))))
 			"leczenie":
 				if a != null and float(ev["ile"]) >= 1.0:
 					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 21, false, true)
 			"status":
 				if uid < 1000 and str(ev.get("status", "")) == "trucizna":
-					_samouczek("HERO_POISONED", {"uid": uid})
+					_za(opoznienie, func(): _samouczek("HERO_POISONED", {"uid": uid}))
 			"smierc":
-				if a != null and int(ev["team"]) == 0:
-					_polegl(uid, a)
-					# Odetta odzywa się, gdy ciało już leży
-					get_tree().create_timer(1.6).timeout.connect(func():
-						if is_instance_valid(self) and is_inside_tree():
-							_samouczek("HERO_DIED", {"uid": uid}))
-				elif a != null:
-					a.umrzyj()
-					if int(ev["team"]) == 1:
-						Audio.play("skaven_die")
-						slady.dodaj(a.position + Vector2(8, 4), 26.0 if a.boss else randf_range(11.0, 16.0))
+				if a != null:
+					var team := int(ev["team"])
+					if team == 1:
 						aktorzy.erase(uid)
-						get_tree().create_timer(1.0).timeout.connect(a.queue_free)
+						_umierajacy[uid] = a
+						a.skazany = true
+					_za(opoznienie, _pokaz_smierc.bind(uid, a, team))
 			"zloto":
 				# monety wypadają z wroga i po chwili same lecą do licznika; licznik rośnie, gdy dolecą
 				var ile := float(ev["ile"])
 				var sztuk := clampi(1 + int(ile / 2.0), 2, 5)
 				_w_locie += ile
 				var czesc := ile / sztuk
-				Fx.monety(self, Vector2(float(ev.get("x", 640)), float(ev.get("y", 480))), LICZNIK, sztuk, func():
-					_w_locie = maxf(0.0, _w_locie - czesc)
-					Audio.play("coin", 1.0 + randf() * 0.3), tempo)
+				var skad := Vector2(float(ev.get("x", 640)), float(ev.get("y", 480)))
+				_za(opoznienie, func():
+					Fx.monety(self, skad, LICZNIK, sztuk, func():
+						_w_locie = maxf(0.0, _w_locie - czesc)
+						Audio.play("coin", 1.0 + randf() * 0.3), tempo))
 			"strzal":
+				opoznienie = 0.0
 				Fx.bolt(self, Vector2(float(ev["x"]), float(ev["y"])), float(Data.balance.get("strzal_gracza", {}).get("promien", 64)))
 				Audio.play("lightning", 1.5)
 			"ultimate":
@@ -508,8 +645,12 @@ func _zdarzenia() -> void:
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 40), "FURIA %d" % int(ev["stopien"]), Color(1.0, 0.2, 0.2), 26)
 			"skok":
 				if a != null:
-					a.position = Vector2(_jednostka(uid).x, _jednostka(uid).y) if _jednostka(uid) != null else a.position
+					var j := _jednostka(uid)
+					a.tempo = tempo
+					a.skocz(Vector2(j.x, j.y) if j != null else a.position)
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 10), "Skok!", Color(1.0, 0.5, 0.4), 20)
+	for o in grupy:
+		_za(o, _pokaz_obrazenia.bind(grupy[o]))
 	sim.events.clear()
 
 # ---------------------------------------------------------------- HUD
@@ -581,11 +722,15 @@ func _buduj_hud() -> void:
 	hb.position = Vector2(16, 650)
 	hb.add_theme_constant_override("separation", 10)
 	hud.add_child(hb)
+	# pasek kończy się przed przyciskami „Tempo” i „Koszary” (x = 1000), ilu by nie było bohaterów z Ultimate
+	var ile_ult := maxi(1, heroes.filter(func(x): return not x.ult.is_empty()).size())
+	var szer := minf(230.0, floorf((974.0 - 10.0 * (ile_ult - 1)) / ile_ult))
 	for h in heroes:
 		if h.ult.is_empty() or bool(adv.get("auto_ult", false)):      # na arenie Ultimate odpalają się same
 			continue
-		var b := UiKit.button("", func(): sim.uzyj_ult(h), 230.0, 56.0)
-		b.add_theme_font_size_override("font_size", 18)
+		var b := UiKit.button("", func(): sim.uzyj_ult(h), szer, 56.0)
+		b.add_theme_font_size_override("font_size", 18 if szer > 200.0 else 14)
+		b.clip_text = true
 		hb.add_child(b)
 		ult_btns[h.uid] = b
 

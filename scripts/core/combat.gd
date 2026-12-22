@@ -73,7 +73,14 @@ func step(delta: float) -> void:
 	while _acc >= tick and guard < 50:
 		_acc -= tick
 		guard += 1
+		for e in enemies:
+			e.px = e.x
+			e.py = e.y
 		_tick(tick)
+
+## Ile bieżącego kroku już minęło (0..1). Widok rysuje wroga między pozycją z poprzedniego i ostatniego kroku.
+func ulamek_kroku() -> float:
+	return clampf(_acc / float(B.get("tick", 0.1)), 0.0, 1.0)
 
 func _tick(dt: float) -> void:
 	if result != "":
@@ -157,6 +164,8 @@ func _spawn() -> void:
 		e.y = float(tory[e.tor]) + rng.randf_range(-8.0, 8.0)
 		e.cd = float(e.atak.get("czas", 3.0)) * rng.randf_range(0.3, 0.9)
 		e.cd_max = maxf(e.cd, 0.1)
+		e.px = e.x
+		e.py = e.y
 		e.niesmiertelny = board.get("niesmiertelni", []).has(id)
 		if e.boss:
 			_boss_pojawil_sie = true
@@ -181,6 +190,8 @@ func _ustaw_druzyne_przeciwnika() -> void:
 		e.tor = Formation.tor(pole)
 		e.x = float(Data.arena.get("front_x" if Formation.rzad(pole) == 0 else "tyl_x", 900))
 		e.y = float(tory[e.tor])
+		e.px = e.x
+		e.py = e.y
 		e.cd = float(e.atak.get("czas", 3.0)) * rng.randf_range(0.4, 0.9)
 		e.cd_max = maxf(e.cd, 0.1)
 		enemies.append(e)
@@ -215,11 +226,14 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 	if not u.alive:
 		return
 	u.odporny_t = maxf(0.0, u.odporny_t - dt)
-	var ogien := u.status("podpalenie")
-	var jad := u.status("trucizna")        # obrażenia na sekundę, omija pancerz; kolejne trafienia przedłużają, nie kumulują
-	for s in u.statusy:
-		s["czas"] = float(s["czas"]) - dt
-	u.statusy = u.statusy.filter(func(s): return float(s["czas"]) > 0.0)
+	var ogien := 0.0
+	var jad := 0.0
+	if not u.statusy.is_empty():
+		ogien = u.status("podpalenie")
+		jad = u.status("trucizna")        # obrażenia na sekundę, omija pancerz; kolejne trafienia przedłużają, nie kumulują
+		for s in u.statusy:
+			s["czas"] = float(s["czas"]) - dt
+		u.statusy = u.statusy.filter(func(s): return float(s["czas"]) > 0.0)
 	if ogien > 0.0:
 		u._acc += ogien * dt
 		if u._acc >= 1.0:
@@ -277,27 +291,31 @@ func _cel_bohatera(h: CUnit) -> CUnit:
 	var kand: Array = []
 	var wrecz := str(h.atak.get("typ", "wrecz")) == "wrecz"
 	var zasieg := float(h.atak.get("zasieg", 200))
+	var ekran := float(B.get("ekran_x", 1260))
 	for e in enemies:
-		if not e.alive or e.x > float(B.get("ekran_x", 1260)):
+		if not e.alive or e.x > ekran:
 			continue
 		if wrecz and Vector2(e.x - h.x, (e.y - h.y) * 0.5).length() > zasieg:
 			continue
 		kand.append(e)
 	if kand.is_empty():
 		return null
-	match str(h.atak.get("cel", "najblizszy")):
-		"losowy":
-			return kand[rng.randi_range(0, kand.size() - 1)]
-		"najmniej_hp":
-			kand.sort_custom(func(a, b): return a.hp < b.hp if a.hp != b.hp else a.uid < b.uid)
-		"najwiecej_hp":
-			kand.sort_custom(func(a, b): return a.hp > b.hp if a.hp != b.hp else a.uid < b.uid)
-		_:
-			kand.sort_custom(func(a, b):
-				var da := Vector2(a.x - h.x, (a.y - h.y) * 0.5).length()
-				var db := Vector2(b.x - h.x, (b.y - h.y) * 0.5).length()
-				return da < db if da != db else a.uid < b.uid)
-	return kand[0]
+	var wybor := str(h.atak.get("cel", "najblizszy"))
+	if wybor == "losowy":
+		return kand[rng.randi_range(0, kand.size() - 1)]
+	# jeden przebieg zamiast sortowania; remis rozstrzyga niższy uid
+	var best: CUnit = null
+	var best_w := INF
+	for e in kand:
+		var w := 0.0
+		match wybor:
+			"najmniej_hp": w = e.hp
+			"najwiecej_hp": w = -e.hp
+			_: w = Vector2(e.x - h.x, (e.y - h.y) * 0.5).length()
+		if w < best_w or (w == best_w and e.uid < best.uid):
+			best = e
+			best_w = w
+	return best
 
 func _najbardziej_ranny() -> CUnit:
 	var best: CUnit = null
@@ -438,7 +456,7 @@ func _atak(att: CUnit, cel: CUnit) -> void:
 			if o != cel and o.alive and Vector2(o.x - cel.x, o.y - cel.y).length() <= promien:
 				cele.append(o)
 	events.append({"typ": "atak", "od": att.uid, "do": cel.uid, "rodzaj": typ, "specjalny": str(specjalny.get("nazwa", "")),
-		"pocisk": str(att.atak.get("pocisk", "")), "dzwiek": str(att.atak.get("dzwiek", "hit")), "promien": promien})
+		"pocisk": str(att.atak.get("pocisk", "")), "dzwiek": str(att.atak.get("dzwiek", "hit")), "promien": promien, "seria": _seria + 1})
 	# A ciosów w cyklu, każdy zawsze trafia i ma własny rzut na krytyk (WW / US / Op)
 	_seria += 1
 	_akt_seria = _seria

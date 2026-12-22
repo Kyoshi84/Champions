@@ -65,7 +65,8 @@ static func ring(parent: Node, pos: Vector2, promien: float, kol: Color) -> void
 	r.z_index = 140
 	parent.add_child(r)
 
-static func pocisk(parent: Node, od: Vector2, do_: Vector2, tex_path: String, kol: Color) -> void:
+## czas = lot w sekundach; luk > 0 = rzut po łuku (bomba), z obrotem w powietrzu.
+static func pocisk(parent: Node, od: Vector2, do_: Vector2, tex_path: String, kol: Color, czas: float = 0.22, luk: float = 0.0) -> void:
 	var t := Art.tex(tex_path)
 	var n: Node2D
 	if t != null:
@@ -84,7 +85,13 @@ static func pocisk(parent: Node, od: Vector2, do_: Vector2, tex_path: String, ko
 	n.z_index = 130
 	parent.add_child(n)
 	var tw := n.create_tween()
-	tw.tween_property(n, "position", do_, 0.22)
+	if luk > 0.0:
+		var obrot := n.rotation
+		tw.tween_method(func(u: float):
+			n.position = od.lerp(do_, u) - Vector2(0, sin(u * PI) * luk)
+			n.rotation = obrot - u * TAU, 0.0, 1.0, czas)
+	else:
+		tw.tween_property(n, "position", do_, czas)
 	tw.tween_callback(n.queue_free)
 
 # ---------------------------------------------------------------- cięcie, smuga doskoku
@@ -212,7 +219,7 @@ class Krag extends Node2D:
 	var postep := 0.0            # 0..1 - ile odnowienia już minęło
 	var aktywny := true
 	func ustaw(t: String, p: float, a: bool) -> void:
-		if t != tekst or absf(p - postep) > 0.01 or a != aktywny:
+		if t != tekst or absf(p - postep) > 0.02 or a != aktywny:
 			tekst = t
 			postep = p
 			aktywny = a

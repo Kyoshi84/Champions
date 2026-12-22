@@ -18,7 +18,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 
 	# ---- ławka: wszyscy bohaterowie
 	var lewa := Gk.rama(12.0)
-	lewa.custom_minimum_size = Vector2(330, 0)
+	lewa.custom_minimum_size = Vector2(290, 0)
 	var lv := Gk.vb(8)
 	lewa.add_child(lv)
 	lv.add_child(Gk.naglowek("Bohaterowie", 20))
@@ -85,7 +85,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 			var w_aurze := false
 			if sel_unit != null and pole != sel_pole:
 				for s in sel_unit.skills_of("aura"):
-					if Formation.w_zasiegu(sel_pole, pole, str(s.get("zasieg", ""))):
+					if Formation.w_zasiegu(sel_pole, pole, Wfrp.zasieg_cp(str(s.get("zasieg", "")), sel_unit.cechy)):      # CP poszerza aurę - jak w walce
 						w_aurze = true
 			var karta := Gk.karta(func(): _dotknij(k, p, pole), pole == sel_pole and sel_pole != -1, 6.0)
 			var pan: PanelContainer = karta[0]
@@ -129,7 +129,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 
 	# ---- buffy i podpowiedzi
 	var prawa := Gk.rama(12.0)
-	prawa.custom_minimum_size = Vector2(320, 0)
+	prawa.custom_minimum_size = Vector2(290, 0)
 	var pv := Gk.vb(8)
 	prawa.add_child(Gk.przewijany(pv))
 	if sel == "":
@@ -156,7 +156,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 				var ef2: Array = []
 				for e in s.get("efekty", {}):
 					ef2.append(Formation.nazwa_efektu(e, float(s["efekty"][e])))
-				pv.add_child(Gk.tekst("%s: %s\nzasięg: %s" % [str(s.get("nazwa", "")), ", ".join(ef2), Formation.nazwa_zasiegu(str(s.get("zasieg", "")))], 16, Gk.TEKST))
+				pv.add_child(Gk.tekst("%s: %s\nzasięg: %s" % [str(s.get("nazwa", "")), ", ".join(ef2), Formation.nazwa_zasiegu(Wfrp.zasieg_cp(str(s.get("zasieg", "")), sel_unit.cechy))], 16, Gk.TEKST))
 			pv.add_child(Gk.tekst("Zielone pola są w zasięgu jego aury.", 14, Gk.PRZYG))
 			var zd := Gk.przycisk("Zdejmij z szyku", func():
 				Game.zdejmij(sel, kl)
@@ -187,7 +187,7 @@ static func _zamkniete_pole(k: BarracksScene, pole: int) -> Control:
 	var stac := Game.moze_kupic_pole(pole)
 	var b := Gk.przycisk("%d" % Game.koszt_pola(), func():
 		var ok := Game.kup_pole(pole)
-		k.odswiez("Pole odblokowane." if ok else "Za mało koron — potrzeba %d." % Game.koszt_pola()), stac, 110.0, 44.0, "korona")
+		k.odswiez("Pole odblokowane." if ok else "Za mało koron — potrzeba %d." % Game.koszt_pola()), stac, 92.0, 44.0, "korona")
 	b.name = "odblokuj_pole_%d" % pole
 	b.tooltip_text = "Wykup to pole szyku"
 	b.disabled = not stac

@@ -30,6 +30,21 @@ var hp_akt: float = 0.0
 var hp_max: float = 0.0
 var pokaz_etykiete: bool = false     # wrogowie: nazwa i liczby HP pod stopami
 var w_doskoku: bool = false
+var w_skoku: bool = false            # wróg przeskakuje pierwszą linię - pozycję prowadzi skocz(), nie symulacja
+var strzela: bool = false            # atak z dystansu albo czar - ruch zastępczy bez doskoku
+## Tempo walki (×1/×2/×3): ciosy, upadki i chód przyspieszają razem z symulacją; oddech zostaje w czasie rzeczywistym.
+var tempo: float = 1.0
+var tempo_chodu: float = 1.0         # tempo × spowolnienie - żeby nogi nie ślizgały się po ziemi
+var dryf: Vector2 = Vector2.ZERO     # prędkość na ekranie (px/s) z ostatniego kroku symulacji
+var skazany: bool = false            # zabity w symulacji, pocisk jeszcze leci - do trafienia idzie dalej, zamiast stanąć w miejscu
+var _czas: float = 0.0               # zegar ruchu zastępczego (oddech, kołysanie)
+var _faza: float = 0.0               # przesunięcie cyklu: grupa szczurów nie idzie w nogę
+var _wstrzas: float = 0.0            # 1 -> 0 po trafieniu: odrzut tułowia
+var _wznios: float = 0.0             # wysokość nad ziemią podczas doskoku
+var _poza_zerowa: bool = false
+var _progi: Dictionary = {}          # anim -> narastające czasy klatek [ms]
+var _hurt_cd: float = 0.0
+var _tw: Tween = null                # jedyny tween ruchu/śmierci - nowy zawsze zastępuje stary
 var _mat: ShaderMaterial = null
 
 ## Błysk trafienia (sila/barwa) i „tonięcie” poległego: piksele poniżej linii ziemi (współrzędne świata) znikają,
@@ -67,10 +82,16 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 	fps = meta.get("fps", {})
 	czasy = meta.get("czasy", {})
 	patrzy_zachod = str(meta.get("patrzy", "east")) == "west"
-	for a in ["idle", "walk", "attack", "hurt", "death", "catch"]:
-		var fr := Art.frames(folder, a, dir)
-		if not fr.is_empty():
-			anims[a] = fr
+	anims = Art.animacje(folder, dir)
+	for a in czasy:
+		var suma := 0.0
+		var progi := PackedFloat32Array()
+		for m in czasy[a]:
+			suma += float(m)
+			progi.append(suma)
+		if suma > 0.0:
+			_progi[a] = progi
+	_faza = randf()
 	if anims.has("idle"):
 		spr = Sprite2D.new()
 		spr.centered = false
@@ -95,19 +116,42 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 	pokaz_etykiete = wrog
 	play("idle")
 
+## Animacje, które bez własnych klatek zastępuje ruch całej sylwetki (_poza): nikt nie stoi jak wycięty z kartonu.
+const ZASTEPCZE := ["walk", "attack", "hurt"]
+
+func ma_klatki(a: String) -> bool:
+	return anims.has(a) and (anims[a] as Array).size() > 1
+
+func _dlugosc_petli(a: String) -> float:
+	if _progi.has(a):
+		return _progi[a][-1] / 1000.0
+	return float((anims.get(a, []) as Array).size()) / maxf(float(fps.get(a, 6)), 1.0)
+
+## Ile trwa cios (s, przy tempie ×1).
+func czas_ciosu() -> float:
+	var t := czas_animacji("attack")
+	return clampf(t, 0.36, 0.55) if t > 0.0 else 0.42
+
+## W którym momencie ciosu (0..1) pada trafienie albo wylatuje pocisk: początek ostatniej klatki (docs: „ostatnia = trafienie”).
+func moment_trafienia() -> float:
+	if not ma_klatki("attack"):
+		return 0.5
+	if _progi.has("attack") and _progi["attack"].size() > 1:
+		return _progi["attack"][-2] / _progi["attack"][-1]
+	var n := (anims["attack"] as Array).size()
+	return float(n - 1) / n
+
 func ma_sprite() -> bool:
 	return spr != null
 
 func play(a: String, petla: bool = true, czas: float = 0.4) -> void:
 	if a == anim and petla:
 		return
-	if not anims.has(a):
-		if a == "walk" and anims.has("idle"):
-			a = "idle"
-		elif spr != null:
-			return
+	if not anims.has(a) and spr != null and not a in ZASTEPCZE:
+		return
 	anim = a
-	_t = 0.0
+	# chód i spoczynek zaczynają się w losowym miejscu cyklu, ciosy zawsze od początku
+	_t = _faza * _dlugosc_petli(a) if petla else 0.0
 	_petla = petla
 	_czas_jednorazowy = czas
 	_klatka()
@@ -137,36 +181,35 @@ func czas_animacji(a: String) -> float:
 	return suma / 1000.0
 
 ## Indeks klatki wg czasów z sprite.json (ms na klatkę). Pętla: czas rzeczywisty; jednorazowa: rozłożona na czas_jednorazowy proporcjonalnie.
-func _klatka_wg_czasow(ms: Array, n: int) -> int:
-	var suma := 0.0
-	for m in ms:
-		suma += float(m)
-	if suma <= 0.0:
-		return 0
+func _klatka_wg_czasow(progi: PackedFloat32Array, n: int) -> int:
+	var suma := progi[-1]
 	var t := fmod(_t * 1000.0, suma) if _petla else clampf(_t / maxf(_czas_jednorazowy, 0.05), 0.0, 0.999) * suma
-	var acc := 0.0
-	for i in mini(ms.size(), n):
-		acc += float(ms[i])
-		if t < acc:
-			return i
-	return mini(ms.size(), n) - 1
+	return mini(progi.bsearch(t, false), n - 1)
 
 func _klatka() -> void:
-	if spr == null or not anims.has(anim):
+	if spr == null:
 		return
-	var fr: Array = anims[anim]
-	var f := float(fps.get(anim, 6))
+	var fr: Array = anims.get(anim, anims["idle"])
 	var i := 0
-	if czasy.has(anim) and czasy[anim] is Array and not (czasy[anim] as Array).is_empty():
-		i = _klatka_wg_czasow(czasy[anim], fr.size())
-	elif _petla:
-		i = int(_t * maxf(f, 1.0)) % fr.size()
-	else:
-		i = mini(fr.size() - 1, int(_t / maxf(_czas_jednorazowy, 0.05) * fr.size()))
-	spr.texture = fr[i]
+	if fr.size() > 1:
+		if _progi.has(anim):
+			i = _klatka_wg_czasow(_progi[anim], fr.size())
+		elif _petla or not anims.has(anim):
+			i = int(_t * maxf(float(fps.get(anim, 6)), 1.0)) % fr.size()
+		else:
+			i = mini(fr.size() - 1, int(_t / maxf(_czas_jednorazowy, 0.05) * fr.size()))
+	if spr.texture != fr[i]:
+		spr.texture = fr[i]
 
 func _process(delta: float) -> void:
-	_t += delta
+	var szybciej := tempo
+	if _petla:
+		szybciej = tempo_chodu if anim == "walk" else 1.0
+	_t += delta * szybciej
+	_czas += delta * (tempo_chodu if anim == "walk" else 1.0)
+	_hurt_cd = maxf(0.0, _hurt_cd - delta)
+	if skazany and not martwy and not w_skoku:
+		position += dryf * delta
 	if not _petla and _t >= _czas_jednorazowy and anim != "death":
 		play("idle")
 	_klatka()
@@ -174,8 +217,74 @@ func _process(delta: float) -> void:
 		_blysk = maxf(0.0, _blysk - delta * 7.0)
 		if _mat != null:
 			_mat.set_shader_parameter("sila", minf(1.0, _blysk * 1.6))
+	if _wstrzas > 0.0:
+		_wstrzas = maxf(0.0, _wstrzas - delta * 6.0 * tempo)
 	if spr == null:
 		queue_redraw()
+	elif _wznios != 0.0 or _wstrzas > 0.0 or not ma_klatki(anim):
+		var p := _poza()
+		spr.position = p[0]
+		spr.rotation = p[1]
+		spr.scale = p[2]
+		_poza_zerowa = false
+	elif not _poza_zerowa:          # pełne klatki i nic się nie dzieje - sylwetka w spoczynku, bez liczenia co klatkę
+		_poza_zerowa = true
+		spr.position = Vector2.ZERO
+		spr.rotation = 0.0
+		spr.scale = Vector2.ONE
+
+## Ruch całej sylwetki wokół stóp: [przesunięcie, obrót, skala].
+## Postać z klatkami dostaje tylko wznios doskoku i odrzut po trafieniu; brakujące animacje (idle / walk / attack)
+## zastępują oddech, kołysanie i zamach. Dorobienie klatek w PixelWright wyłącza zastępstwo samo z siebie.
+func _poza() -> Array:
+	var poz := Vector2(0, -_wznios)
+	var obrot := 0.0
+	var skala := Vector2.ONE
+	if martwy:
+		return [Vector2.ZERO, 0.0, skala]
+	var przod := 1.0 if wrog == w_lewo else -1.0          # w którą stronę postać ma przed sobą cel
+	if anim == "attack" and not ma_klatki("attack"):
+		var u := clampf(_t / maxf(_czas_jednorazowy, 0.05), 0.0, 1.0)
+		# zamach w tył do 35%, cios w połowie, powrót
+		var w := 0.0
+		if u < 0.35:
+			w = -sin(u / 0.35 * PI * 0.5)
+		elif u < 0.5:
+			w = lerpf(-1.0, 1.0, (u - 0.35) / 0.15)
+		else:
+			w = 1.0 - ease((u - 0.5) / 0.5, 0.6)
+		if strzela:          # łucznik i mag: odchylenie, naprężenie i odrzut po wypuszczeniu
+			poz.x += przod * (3.0 * w if w < 0.0 else -4.0 * w)
+			obrot = przod * (0.05 * w if w < 0.0 else -0.035 * w)
+			skala = Vector2(1.0 - 0.02 * w, 1.0 + 0.03 * absf(w))
+		else:
+			poz.x += przod * (6.0 * w if w < 0.0 else 16.0 * w)
+			obrot = przod * (0.10 * w if w < 0.0 else 0.17 * w)
+	elif anim == "walk" and not ma_klatki("walk"):
+		var k := (_czas + _faza) * 8.0
+		poz.y -= absf(sin(k)) * 5.0
+		obrot = sin(k) * 0.045
+	elif not ma_klatki("idle"):
+		var o := sin((_czas + _faza * 2.6) * 2.4)
+		skala = Vector2(1.0 - 0.006 * o, 1.0 + 0.012 * o)
+	if _wstrzas > 0.0:
+		var s := _wstrzas * _wstrzas
+		poz.x -= przod * 7.0 * s
+		obrot -= przod * 0.07 * s
+	return [poz, obrot, skala]
+
+## Bezpośrednie trafienie: błysk, odrzut tułowia i - jeśli postać nie jest w trakcie ciosu - klatki bólu.
+## Boss reaguje tylko na mocne ciosy, a między reakcjami jest przerwa, żeby przy ×3 nikt nie drgał bez końca.
+func oberwij(mocno: bool = false) -> void:
+	blysk()
+	if martwy or (boss and not mocno):
+		return
+	if _hurt_cd > 0.0 and not mocno:
+		return
+	_hurt_cd = 0.45
+	_wstrzas = 1.0 if mocno else 0.7
+	if anims.has("hurt") and anim in ["idle", "walk"] and not w_doskoku:
+		play("hurt", false, 0.24)
 
 func blysk() -> void:
 	_blysk = 1.0
@@ -188,20 +297,54 @@ func ustaw(hp_: float, statusy_: Array, akt: float = 0.0, maks: float = 0.0) -> 
 		hp_max = maks
 		queue_redraw()
 
-## Wizualizacja ataku wręcz: szybki doskok do celu, cios, jeszcze szybszy powrót na pole. Zasad walki nie zmienia.
-func doskok(cel: Vector2, dom: Vector2, skala_czasu: float = 1.0) -> void:
+func _nowy_tween() -> Tween:
+	if _tw != null and _tw.is_valid():
+		_tw.kill()
+	_tw = create_tween()
+	return _tw
+
+const DOSKOK_S := 0.17
+const POWROT_S := 0.15
+
+## Wizualizacja ataku wręcz: susem do celu, cios po wylądowaniu, powrót na pole. Zasad walki nie zmienia.
+## Zamach zaczyna się w locie, więc trafienie wypada tuż po wylądowaniu. Zwraca czas do trafienia (s).
+func doskok(cel: Vector2, dom: Vector2) -> float:
+	var k := 1.0 / maxf(tempo, 0.1)
+	var cios := czas_ciosu()
+	var do_trafienia := maxf(DOSKOK_S + 0.03, cios * moment_trafienia())
 	if martwy:
-		return
-	var k := 1.0 / maxf(skala_czasu, 0.1)
+		return do_trafienia * k
 	w_doskoku = true
 	z_index = 5
-	var tw := create_tween()
-	tw.tween_property(self, "position", cel, 0.13 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func(): play("attack", false, 0.3 * k))
-	tw.tween_interval(0.3 * k)
-	tw.tween_property(self, "position", dom, 0.1 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var tw := _nowy_tween()
+	var start := do_trafienia - cios * moment_trafienia()
+	tw.tween_property(self, "position", cel, DOSKOK_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_method(_ustaw_wznios.bind(26.0), 0.0, 1.0, DOSKOK_S * k)
+	tw.parallel().tween_callback(play.bind("attack", false, cios)).set_delay(start * k)
+	tw.tween_interval(maxf(start + cios - DOSKOK_S, 0.05) * k)
+	tw.tween_property(self, "position", dom, POWROT_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.parallel().tween_method(_ustaw_wznios.bind(16.0), 0.0, 1.0, POWROT_S * k)
 	tw.tween_callback(func():
 		w_doskoku = false
+		z_index = 0)
+	return do_trafienia * k
+
+func _ustaw_wznios(u: float, wys_skoku: float) -> void:
+	_wznios = sin(u * PI) * wys_skoku
+
+## Skok wroga nad pierwszą linią (Pies Chaosu): łukiem do celu zamiast natychmiastowego przeniesienia.
+const SKOK_S := 0.32
+func skocz(cel: Vector2) -> void:
+	if martwy:
+		return
+	var k := 1.0 / maxf(tempo, 0.1)
+	w_skoku = true
+	z_index = 5
+	var tw := _nowy_tween()
+	tw.tween_property(self, "position", cel, SKOK_S * k)
+	tw.parallel().tween_method(_ustaw_wznios.bind(80.0), 0.0, 1.0, SKOK_S * k)
+	tw.tween_callback(func():
+		w_skoku = false
 		z_index = 0)
 
 ## Śmierć bohatera: przewraca się (animacja śmierci albo obrót na plecy), pod nim rozlewa się kałuża,
@@ -209,13 +352,14 @@ func doskok(cel: Vector2, dom: Vector2, skala_czasu: float = 1.0) -> void:
 func polegnij(po_upadku: Callable, tonie_s: float = 5.0) -> void:
 	martwy = true
 	pokaz_hp = false
+	_wyzeruj_ruch()
 	queue_redraw()
 	var ma_smierc := anims.has("death")
 	var grubosc := float(ph.get("w", 46))
-	var tw := create_tween()
+	var tw := _nowy_tween()          # przerywa też trwający doskok - ciało zostaje tam, gdzie padło
 	if ma_smierc:
 		play("death", false, 0.9)
-		tw.tween_interval(0.95)
+		tw.tween_interval(0.95 / maxf(tempo, 0.1))
 		grubosc = 56.0
 	else:
 		play("idle")
@@ -233,21 +377,61 @@ func polegnij(po_upadku: Callable, tonie_s: float = 5.0) -> void:
 		tw.tween_property(self, "modulate:a", 0.0, tonie_s)          # placeholder bez obrazka: po prostu zanika
 	tw.tween_callback(func(): visible = false)
 
+## Śmierć wroga: cała animacja upadku, chwila leżenia, dopiero potem ciało znika (i węzeł się zwalnia).
 func umrzyj() -> void:
 	martwy = true
 	pokaz_hp = false
-	play("death", false, 0.6)
-	var tw := create_tween()
-	tw.tween_interval(0.35)
-	tw.tween_property(self, "modulate:a", 0.0, 0.5)
+	_wyzeruj_ruch()
+	queue_redraw()
+	var k := 1.0 / maxf(tempo, 0.1)
+	var tw := _nowy_tween()
+	if anims.has("death"):
+		var ile := clampf(czas_animacji("death"), 0.6, 1.0)
+		play("death", false, ile)
+		tw.tween_interval((ile + 0.25) * k)
+	else:
+		tw.tween_property(self, "rotation", PI * 0.5 if wrog else -PI * 0.5, 0.35 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_interval(0.25 * k)
+	tw.tween_property(self, "modulate:a", 0.0, 0.4 * k)
+	tw.tween_callback(queue_free)
+
+func _wyzeruj_ruch() -> void:
+	w_doskoku = false
+	w_skoku = false
+	z_index = 0
+	_wznios = 0.0
+	_wstrzas = 0.0
+
+## „Spróbuj ponownie”: postać wstaje na swoim polu. Przerywa upadek i tonięcie, jeśli jeszcze trwają.
+func wstan(pole: Vector2) -> void:
+	if _tw != null and _tw.is_valid():
+		_tw.kill()
+	_wyzeruj_ruch()
+	martwy = false
+	pokaz_hp = true
+	visible = true
+	rotation = 0.0
+	position = pole
+	modulate = Color.WHITE
+	if _mat != null:
+		_mat.set_shader_parameter("ziemia", 100000.0)
+	anim = ""
+	play("idle")
 	queue_redraw()
 
 func _draw() -> void:
 	var w := float(ph.get("w", 40))
+	if wrog and not martwy:          # miękki cień - wróg stoi na ziemi, a nie wisi nad nią (bohater ma krąg)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.28))
+		draw_circle(Vector2.ZERO, w * 0.62, Color(0, 0, 0, 0.22))
+		draw_circle(Vector2.ZERO, w * 0.46, Color(0, 0, 0, 0.26))
+		draw_set_transform(Vector2.ZERO)
 	if spr == null:
+		var poza := _poza()
+		draw_set_transform(poza[0], poza[1], poza[2])
 		# placeholder: sylwetka w kolorze postaci
 		var c := Art.col(str(ph.get("kolor", "#777777")))
-		var bob := sin(_t * (9.0 if anim == "walk" else 2.5)) * (3.0 if anim == "walk" else 1.0)
+		var bob := 0.0          # ruch całej sylwetki liczy _poza()
 		var body := Rect2(-w * 0.5, -wys + bob + w * 0.45, w, wys - w * 0.45)
 		draw_rect(body.grow(2), Color(0.05, 0.03, 0.03))
 		draw_rect(body, c)
@@ -261,6 +445,7 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -wys + bob + w * 0.3), w * 0.36, b)
 		if anim == "attack":
 			draw_line(Vector2(kier * w * 0.5, -wys * 0.6), Vector2(kier * (w * 0.5 + 46), -wys * 0.75), Color(0.9, 0.9, 0.85), 4)
+		draw_set_transform(Vector2.ZERO)
 	if pokaz_hp:
 		var bw := 86.0 if boss else 46.0
 		var by := -wys - (22.0 if spr == null else 14.0)

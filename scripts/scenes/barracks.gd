@@ -32,13 +32,10 @@ func _ready() -> void:
 	theme = Gk.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Audio.play_track("koszary")
-	get_tree().set_quit_on_go_back(false)
 	var e := str(start.get("ekran", ""))
 	if EKRANY.has(e) and e != "hub":
 		stos.append([e, start.get("parametry", {})])
 	_buduj()
-
-	get_tree().set_quit_on_go_back(true)
 
 # ---------------------------------------------------------------- nawigacja
 func ekran() -> String:
