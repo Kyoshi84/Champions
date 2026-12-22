@@ -28,6 +28,7 @@ func _ready() -> void:
 	py = float(cfg.get("podloga_y", 600))
 	sim.setup(cfg, int(Time.get_ticks_usec()))
 	Audio.play_track(str(cfg.get("muzyka", "karczma")))
+	Audio.play_ambient("karczma")
 	bg = LevelBg.new()
 	add_child(bg)
 	bg.setup(str(cfg.get("poziom_grafiki", "karczma")))

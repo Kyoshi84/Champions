@@ -122,7 +122,7 @@ func setup(wpis: Dictionary, narrator: Dictionary, ok: Callable, pomin: Callable
 	_ustaw_polozenie()
 	var tw := create_tween()
 	tw.tween_property(self, "_wjazd", 1.0, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	Audio.play("ui_click")
+	Audio.play("ui_samouczek")
 
 func _klik(cb: Callable) -> void:
 	if _schodzi:

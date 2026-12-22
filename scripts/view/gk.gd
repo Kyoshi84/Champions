@@ -272,6 +272,7 @@ static func przycisk(t: String, cb: Callable, glowny: bool = false, min_w: float
 	b.pressed.connect(func():
 		Audio.play("ui_click")
 		cb.call())
+	_dzwieki_ui(b)
 	return b
 
 ## Klikalna karta o dowolnej zawartości: [panel, przycisk]. Zawartość dodaje się do panelu PRZED przyciskiem
@@ -294,8 +295,18 @@ static func karta(cb: Callable, wybrana: bool = false, margines: float = 12.0) -
 	b.pressed.connect(func():
 		Audio.play("ui_click")
 		cb.call())
+	_dzwieki_ui(b)
 	p.add_child(b)
 	return [p, b]
+
+## Wspólne dźwięki interfejsu: bardzo cichy dźwięk najechania i stłumiony odgłos przy niedostępnej akcji.
+static func _dzwieki_ui(b: Button) -> void:
+	b.mouse_entered.connect(func():
+		if not b.disabled:
+			Audio.play("ui_najechanie"))
+	b.gui_input.connect(func(ev: InputEvent):
+		if b.disabled and ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			Audio.play("ui_odmowa"))
 
 ## Wkłada zawartość do karty pod przycisk-nakładkę.
 static func do_karty(k: Array, zawartosc: Control) -> void:
@@ -405,6 +416,60 @@ static func portret(hero_id: String, rozmiar: Vector2, stan: String = "", cala: 
 			ramka.draw_rect(Rect2(s.x - k * 0.11, s.y - k * 0.32, k * 0.22, k * 0.64), SZKARLAT_J)
 			ramka.draw_rect(Rect2(s.x - k * 0.32, s.y - k * 0.11, k * 0.64, k * 0.22), SZKARLAT_J))
 	c.add_child(ramka)
+	return c
+
+## Pełna sylwetka do Karty Postaci (od stóp do głów, bez przycinania i rozciągania, w proporcjach oryginału).
+## Trzy rodzaje grafik bohatera są rozdzielone: „portret” + „portret_kadr” - mały portret na listach,
+## „sylwetka” - pełna postać na Karcie Postaci, „grafika” - klatki do walki. Gdy „sylwetki” jeszcze nie ma,
+## zostaje dotychczasowa grafika (portret, a przy portrecie poziomym - klatka postaci z gry), też w całości.
+static func sylwetka(hero_id: String, rozmiar: Vector2, stan: String = "") -> Control:
+	var def := Data.hero(hero_id)
+	var tex := tekstura(str(def.get("sylwetka", "")))
+	var pixel := false
+	if tex == null:
+		tex = tekstura(str(def.get("portret", "")))
+		if tex != null and tex.get_width() > tex.get_height():
+			var klatki := Art.frames(str(def.get("grafika", "")), "idle", "east")
+			if not klatki.is_empty():
+				tex = klatki[0]
+				pixel = true
+	var c := Control.new()
+	c.name = "sylwetka"
+	c.custom_minimum_size = rozmiar
+	c.clip_contents = true
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
+	if stan == "polegly":
+		var m := ShaderMaterial.new()
+		m.shader = _shader_szary()
+		c.material = m
+	var obszar := Rect2(Vector2.ZERO, tex.get_size()) if tex != null else Rect2()
+	if tex != null:              # bez pustych marginesów płótna - liczy się sama postać
+		var img := tex.get_image()
+		if img != null:
+			if img.is_compressed():
+				img.decompress()
+			var u := img.get_used_rect()
+			if u.size.x > 0:
+				obszar = Rect2(u)
+	c.draw.connect(func():
+		var r := Rect2(Vector2.ZERO, c.size)
+		c.draw_rect(r, Color(0.16, 0.07, 0.06))
+		c.draw_rect(Rect2(0, r.size.y * 0.62, r.size.x, r.size.y * 0.38), Color(0.09, 0.04, 0.04))
+		if tex == null:
+			return
+		var wolne := r.grow(-8.0)
+		var sk := minf(wolne.size.x / obszar.size.x, wolne.size.y / obszar.size.y)
+		if pixel:
+			sk = maxf(1.0, floorf(sk))           # pixel art tylko w całych wielokrotnościach
+			sk = minf(sk, minf(wolne.size.x / obszar.size.x, wolne.size.y / obszar.size.y)) if sk * obszar.size.y > wolne.size.y else sk
+		var wym := obszar.size * sk
+		var poz := Vector2(wolne.position.x + (wolne.size.x - wym.x) * 0.5, wolne.end.y - wym.y)
+		c.draw_set_transform(Vector2(poz.x + wym.x * 0.5, wolne.end.y), 0.0, Vector2(1.0, 0.28))
+		c.draw_circle(Vector2.ZERO, wym.x * 0.36, Color(0, 0, 0, 0.35))
+		c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		c.draw_texture_rect_region(tex, Rect2(poz, wym), obszar)
+		c.draw_rect(r.grow(-1), Color(0.33, 0.33, 0.33) if stan == "polegly" else ZLOTO_C, false, 1.0))
 	return c
 
 static func _shader_szary() -> Shader:

@@ -1,0 +1,112 @@
+# Zasoby do dostarczenia – pakiet 0.5
+
+## 1. Pełne sylwetki bohaterów (Karta Postaci)
+
+Na Karcie Postaci gra pokazuje pole `sylwetka` z `data/heroes.json`. Postać jest wpasowana w ramkę w całości:
+bez przycinania, bez rozciągania i w proporcjach oryginału. Puste marginesy płótna są pomijane, więc liczy się sama postać.
+Dopóki nie ma sylwetki, zostaje dotychczasowa grafika: pionowy portret w całości, a przy portrecie poziomym klatka postaci z gry.
+
+Trzy rodzaje grafik są rozdzielone:
+
+| Pole w heroes.json | Do czego | Gdzie widać |
+|---|---|---|
+| `portret` + `portret_kadr` | mały portret | listy, Formacja, Zbrojownia, nagłówki |
+| `sylwetka` | pełna postać od stóp do głów | Karta Postaci (Wyposażenie) |
+| `grafika` (folder z `sprite.json`) | klatki animacji | walka, stół taktyczny |
+
+### Audyt
+
+| Bohater | Portret | Pełna sylwetka | Sprite bojowy | Brakujące zasoby |
+|---|---|---|---|---|
+| Ivo Eggert | jest (583×900, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
+| Borubar | kadr poziomy głowy (254×144) | **brak** (tymczasowo klatka z gry) | idle, walk, attack | sylwetka; animacje hurt, death |
+| Modraszka | jest (199×300, pełna postać) | jest (ten sam plik, mała rozdzielczość) | idle, walk, attack, hurt, death | sylwetka w większej rozdzielczości (zalecane) |
+| Ursa | jest (168×304, pełna postać) | jest (ten sam plik, mała rozdzielczość) | tylko idle | sylwetka w większej rozdzielczości (zalecane); walk, attack, hurt, death |
+| Pia | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
+| Ignacy | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
+| Thomas | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
+| Slavko | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
+| Cierń | jest (358×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
+| Zygfryd | jest (353×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
+
+Bohaterowie bez animacji walk, attack, hurt lub death walczą na klatce idle z doskokiem, odrzutem i obrotem przy śmierci.
+
+### Specyfikacja pliku sylwetki
+
+- Ścieżka: `assets/characters/<id>/sylwetka.png`, np. `assets/characters/pia/sylwetka.png`.
+- Format: PNG RGBA z przezroczystym tłem, bez cienia i bez podłoża.
+- Kadr: cała postać od stóp do czubka głowy (z bronią i nakryciem głowy), stopy przy dolnej krawędzi.
+- Rozmiar: około **360×600 px (3:5)**, minimum 240×400. Wysokość postaci to 90–95% płótna.
+- Styl: jak obecne pełne portrety Ivo, Ciernia i Zygfryda, z tym samym kierunkiem światła.
+
+Po dodaniu pliku wystarczy jedna linia w `data/heroes.json` przy bohaterze:
+`"sylwetka": "res://assets/characters/pia/sylwetka.png",`
+
+## 2. Dźwięki
+
+Wszystkie pliki w `assets/audio/sfx/` powstały proceduralnie w `tools/dzwieki.py` (numpy/scipy, kodowanie ffmpeg).
+Są to syntezy, a nie nagrania ani dźwięki z generatora AI. Nie użyto żadnych kluczy API ani płatnych usług.
+Generator odtwarza całą bibliotekę jednym poleceniem: `python3 tools/dzwieki.py` (około 35 s).
+
+Wymiana dźwięku nie wymaga zmian w kodzie. Wystarczy podmienić plik o tej samej nazwie:
+
+- format: **OGG Vorbis, 44,1 kHz, mono**, szczyt około −1 dBFS, cisza na początku krótsza niż 5 ms;
+- nazwa: `assets/audio/sfx/<nazwa>_<n>.ogg`, gdzie n = 1…warianty;
+- liczbę wariantów, głośność, limit i priorytet ustawia się w `data/audio.json`.
+
+### Najlepiej zastąpić nagraniem lub generatorem
+
+Synteza najsłabiej oddaje głosy i złożone tła. Poniżej są gotowe opisy (prompty) do generatora efektów albo do biblioteki nagrań.
+
+| Plik | Warianty | Długość | Prompt (EN) |
+|---|---|---|---|
+| `bol` | 3 | 0,3–0,4 s | short male pain grunt, medieval soldier hit, dry, no reverb |
+| `smierc_szczur` | 3 | 0,5 s | giant rat-man death squeal, short shriek fading, gritty |
+| `smierc_bestia` | 2 | 0,8 s | beast death growl and collapse, wolf-like, low |
+| `smierc_ciezka` | 1 | 1,5 s | heavy armored brute death roar, falls to stone floor with metal clatter |
+| `smierc_bohater` | 1 | 2,3 s | dying warrior final breath, sword drops on stone, sombre |
+| `ultimate` | 2 | 2,5 s | epic dark fantasy power surge, rising choir hit and impact, short |
+| `awans` | 1 | 2,2 s | short triumphant medieval brass fanfare, level up, grim tone |
+| `otoczenie_karczma` | 1 (pętla) | 10 s | medieval tavern ambience loop, murmuring crowd, fireplace crackle, mugs, seamless loop |
+| `otoczenie_wies` | 1 (pętla) | 10 s | burnt village ambience loop, distant fire, wind, crows, seamless loop |
+| `otoczenie_las` | 1 (pętla) | 10 s | dark forest road ambience loop, wind in trees, distant birds, seamless loop |
+| `otoczenie_piwnice` | 1 (pętla) | 10 s | damp stone cellar ambience loop, water drips, low rumble, rats in distance, seamless loop |
+
+### Pozostałe dźwięki (synteza wystarcza, wymiana opcjonalna)
+
+| Plik | Warianty | Długość | Do czego |
+|---|---|---|---|
+| `miecz_swist` | 3 | 0,3 s | świst miecza przy zamachu |
+| `miecz_ciezki_swist` | 3 | 0,4 s | świst broni dwuręcznej |
+| `zamach_krotki` | 2 | 0,2 s | szybki zamach sztyletem |
+| `trafienie_cialo` | 3 | 0,3 s | trafienie w ciało |
+| `trafienie_pancerz` | 3 | 0,7 s | trafienie w zbroję metalową |
+| `trafienie_ciezkie` | 2 | 0,7 s | krytyk, cios bossa |
+| `blok_tarcza` | 2 | 0,8 s | blok tarczą |
+| `cios_tepy` | 3 | 0,25 s | pałka, beczka |
+| `luk_strzal` | 3 | 0,5 s | cięciwa w chwili wypuszczenia |
+| `strzala_trafienie` | 3 | 0,35 s | grot wbija się w cel |
+| `rzut` | 2 | 0,2 s | rzut kamieniem lub kuflem |
+| `wybuch_maly` | 2 | 0,9 s | mały wybuch |
+| `granat_trujacy` | 2 | 1,1 s | trujący granat Szczura Truciciela |
+| `magia_pocisk` | 2 | 0,8 s | wypuszczenie magicznego pocisku |
+| `magia_trafienie` | 2 | 0,6 s | trafienie magią |
+| `kula_ognia` | 2 | 0,7 s | wypuszczenie kuli ognia |
+| `ogien_wybuch` | 2 | 1,0 s | trafienie ogniem |
+| `piorun` | 3 | 1,3 s | piorun (strzał gracza) |
+| `leczenie` | 2 | 1,8 s | leczenie |
+| `blogoslawienstwo` | 1 | 2,3 s | wzmocnienie, tarcza |
+| `klatwa` | 1 | 1,8 s | osłabienie |
+| `ogluszenie` | 2 | 0,7 s | ogłuszenie |
+| `monety` | 3 | 0,6 s | korony |
+| `ui_klik` | 4 | 0,1 s | przycisk |
+| `ui_najechanie` | 2 | 0,06 s | najechanie na przycisk |
+| `ui_wybor` | 2 | 0,25 s | wybór bohatera lub przedmiotu |
+| `ui_tab` | 3 | 0,2 s | zmiana zakładki |
+| `ui_pergamin` | 1 | 0,75 s | misje, mapa |
+| `ui_samouczek` | 1 | 0,2 s | wypowiedź Odetty |
+| `ui_drzwi` | 1 | 1,4 s | wejście do Koszar |
+| `ui_zbrojownia` | 1 | 0,8 s | wejście do Zbrojowni |
+| `zaloz_metal` / `zaloz_skora` / `zaloz_tkanina` / `zaloz_szklo` | 2/2/2/1 | 0,3–0,7 s | zakładanie przedmiotu wg materiału |
+| `ui_odmowa` | 1 | 0,2 s | niedostępna akcja |
+| `kufel_lap`, `kufel_rozbity`, `drzwi` | 2/2/1 | 0,35–1,1 s | prolog w karczmie |

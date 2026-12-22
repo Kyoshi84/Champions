@@ -1,0 +1,560 @@
+{
+ "_opis": "Efekty dźwiękowe (Audio). Pliki: assets/audio/sfx/<nazwa>_<n>.ogg (n = 1..warianty), generator tools/dzwieki.py - można je podmienić własnymi nagraniami o tych samych nazwach. Pola: magistrala (Combat / UI / Ambient), db (głośność), wysokosc (losowy rozrzut wysokości, ±), rozrzut_db (losowy rozrzut głośności, ±), limit (najwięcej naraz tego samego dźwięku), priorytet (0-100, przy braku wolnych głosów ważniejszy zabiera głos mniej ważnemu), odstep_ms (najkrótszy odstęp między powtórzeniami). 'aliasy' tłumaczą stare nazwy z kodu i danych. 'ataki' wiążą rodzaj ataku z dźwiękiem wykonania (start) i trafienia; 'trafienie': 'auto' wybiera ciało / pancerz / tarczę według celu. 'smierc' - dźwięk śmierci wg rodzaju wroga (początek id). 'otoczenie' - pętla tła poziomu.",
+ "glosy": {
+  "Combat": 14,
+  "UI": 6,
+  "Ambient": 2
+ },
+ "dzwieki": {
+  "miecz_swist": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.07,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 30,
+   "odstep_ms": 40
+  },
+  "miecz_ciezki_swist": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -7,
+   "wysokosc": 0.06,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 30,
+   "odstep_ms": 40
+  },
+  "zamach_krotki": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -9,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 2,
+   "priorytet": 25,
+   "odstep_ms": 40
+  },
+  "trafienie_cialo": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -5,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 50,
+   "odstep_ms": 35
+  },
+  "trafienie_pancerz": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.06,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 50,
+   "odstep_ms": 35
+  },
+  "trafienie_ciezkie": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -4,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 70,
+   "odstep_ms": 60
+  },
+  "blok_tarcza": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 55,
+   "odstep_ms": 50
+  },
+  "cios_tepy": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -5,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 45,
+   "odstep_ms": 35
+  },
+  "luk_strzal": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -9,
+   "wysokosc": 0.05,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 35,
+   "odstep_ms": 40
+  },
+  "strzala_trafienie": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -7,
+   "wysokosc": 0.07,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 45,
+   "odstep_ms": 35
+  },
+  "rzut": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -12,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 2,
+   "priorytet": 20,
+   "odstep_ms": 60
+  },
+  "wybuch_maly": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 65,
+   "odstep_ms": 80
+  },
+  "granat_trujacy": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 65,
+   "odstep_ms": 80
+  },
+  "magia_pocisk": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -10,
+   "wysokosc": 0.04,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 40,
+   "odstep_ms": 60
+  },
+  "magia_trafienie": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 55,
+   "odstep_ms": 50
+  },
+  "kula_ognia": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 40,
+   "odstep_ms": 60
+  },
+  "ogien_wybuch": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 65,
+   "odstep_ms": 70
+  },
+  "piorun": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -9,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 3,
+   "priorytet": 60,
+   "odstep_ms": 40
+  },
+  "leczenie": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -10,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 2,
+   "priorytet": 45,
+   "odstep_ms": 350
+  },
+  "blogoslawienstwo": {
+   "warianty": 1,
+   "magistrala": "Combat",
+   "db": -10,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 50,
+   "odstep_ms": 600
+  },
+  "klatwa": {
+   "warianty": 1,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 50,
+   "odstep_ms": 500
+  },
+  "ogluszenie": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 50,
+   "odstep_ms": 150
+  },
+  "smierc_szczur": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -7,
+   "wysokosc": 0.1,
+   "rozrzut_db": 2,
+   "limit": 3,
+   "priorytet": 60,
+   "odstep_ms": 60
+  },
+  "smierc_bestia": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -5,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 65,
+   "odstep_ms": 80
+  },
+  "smierc_ciezka": {
+   "warianty": 1,
+   "magistrala": "Combat",
+   "db": -2,
+   "wysokosc": 0.03,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 90,
+   "odstep_ms": 500
+  },
+  "smierc_bohater": {
+   "warianty": 1,
+   "magistrala": "Combat",
+   "db": -4,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 90,
+   "odstep_ms": 400
+  },
+  "bol": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 2,
+   "priorytet": 40,
+   "odstep_ms": 150
+  },
+  "ultimate": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -3,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 100,
+   "odstep_ms": 300
+  },
+  "monety": {
+   "warianty": 3,
+   "magistrala": "UI",
+   "db": -12,
+   "wysokosc": 0.06,
+   "rozrzut_db": 2,
+   "limit": 2,
+   "priorytet": 20,
+   "odstep_ms": 90
+  },
+  "awans": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -5,
+   "wysokosc": 0.0,
+   "rozrzut_db": 0,
+   "limit": 1,
+   "priorytet": 90,
+   "odstep_ms": 300
+  },
+  "ui_klik": {
+   "warianty": 4,
+   "magistrala": "UI",
+   "db": -10,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 30,
+   "odstep_ms": 40
+  },
+  "ui_najechanie": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -26,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 1,
+   "priorytet": 5,
+   "odstep_ms": 90
+  },
+  "ui_wybor": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -12,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 30,
+   "odstep_ms": 50
+  },
+  "ui_tab": {
+   "warianty": 3,
+   "magistrala": "UI",
+   "db": -10,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 1,
+   "priorytet": 30,
+   "odstep_ms": 80
+  },
+  "ui_pergamin": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -8,
+   "wysokosc": 0.03,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 300
+  },
+  "ui_samouczek": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -10,
+   "wysokosc": 0.04,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 120
+  },
+  "ui_drzwi": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -6,
+   "wysokosc": 0.03,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 50,
+   "odstep_ms": 500
+  },
+  "ui_zbrojownia": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -7,
+   "wysokosc": 0.03,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 50,
+   "odstep_ms": 400
+  },
+  "zaloz_metal": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -7,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1.5,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 150
+  },
+  "zaloz_skora": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -8,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 150
+  },
+  "zaloz_tkanina": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -9,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 150
+  },
+  "zaloz_szklo": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -9,
+   "wysokosc": 0.04,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 150
+  },
+  "ui_odmowa": {
+   "warianty": 1,
+   "magistrala": "UI",
+   "db": -8,
+   "wysokosc": 0.04,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 40,
+   "odstep_ms": 120
+  },
+  "kufel_lap": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.08,
+   "rozrzut_db": 2,
+   "limit": 2,
+   "priorytet": 50,
+   "odstep_ms": 60
+  },
+  "kufel_rozbity": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.06,
+   "rozrzut_db": 1.5,
+   "limit": 2,
+   "priorytet": 50,
+   "odstep_ms": 80
+  },
+  "drzwi": {
+   "warianty": 1,
+   "magistrala": "Combat",
+   "db": -3,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 80,
+   "odstep_ms": 500
+  }
+ },
+ "aliasy": {
+  "swing": "miecz_swist",
+  "swing_heavy": "miecz_ciezki_swist",
+  "hit": "cios_tepy",
+  "miss": "zamach_krotki",
+  "hurt": "bol",
+  "death": "smierc_bohater",
+  "skaven_die": "smierc_szczur",
+  "coin": "monety",
+  "pickup": "monety",
+  "levelup": "awans",
+  "ui_click": "ui_klik",
+  "lightning": "piorun",
+  "door": "drzwi",
+  "mug_catch": "kufel_lap",
+  "mug_break": "kufel_rozbity",
+  "bolt": "magia_pocisk",
+  "fire": "kula_ognia",
+  "stone": "rzut",
+  "warp": "klatwa",
+  "shrine": "blogoslawienstwo",
+  "potion": "zaloz_szklo",
+  "chest": "ui_zbrojownia",
+  "no_mana": "ui_odmowa",
+  "splash": "granat_trujacy",
+  "skaven_alert": "smierc_szczur",
+  "fill": "kufel_lap"
+ },
+ "ataki": {
+  "wrecz": {
+   "swing_heavy": {
+    "start": "miecz_ciezki_swist",
+    "trafienie": "auto"
+   },
+   "swing": {
+    "start": "miecz_swist",
+    "trafienie": "auto"
+   },
+   "hit": {
+    "start": "zamach_krotki",
+    "trafienie": "cios_tepy"
+   }
+  },
+  "pociski": {
+   "arrow.png": {
+    "start": "luk_strzal",
+    "trafienie": "strzala_trafienie"
+   },
+   "bomb.png": {
+    "start": "rzut",
+    "trafienie": "wybuch_maly"
+   },
+   "fireball.png": {
+    "start": "kula_ognia",
+    "trafienie": "ogien_wybuch"
+   },
+   "magic_bolt.png": {
+    "start": "magia_pocisk",
+    "trafienie": "magia_trafienie"
+   },
+   "stone.png": {
+    "start": "rzut",
+    "trafienie": "cios_tepy"
+   }
+  },
+  "pancerz_metalowy": 1.0
+ },
+ "statusy": {
+  "ogluszenie": "ogluszenie",
+  "oslabienie": "klatwa",
+  "wzmocnienie": "blogoslawienstwo",
+  "tarcza": "blogoslawienstwo"
+ },
+ "smierc": {
+  "szczurzy_herszt": "smierc_ciezka",
+  "czempion": "smierc_ciezka",
+  "wodz": "smierc_ciezka",
+  "szczur": "smierc_szczur",
+  "pies": "smierc_bestia",
+  "zwierz": "smierc_bestia",
+  "_domyslna": "smierc_szczur",
+  "_boss": "smierc_ciezka"
+ },
+ "otoczenie": {
+  "hufduhof": "otoczenie_wies",
+  "trakt": "otoczenie_las",
+  "piwnice": "otoczenie_piwnice",
+  "karczma": "otoczenie_karczma"
+ },
+ "otoczenie_db": -14
+}

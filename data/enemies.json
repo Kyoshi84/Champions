@@ -58,7 +58,8 @@
         "czas": 5.0,
         "cel": "losowy",
         "pocisk": "res://assets/fx/bomb.png",
-        "dzwiek": "stone"
+        "dzwiek": "stone",
+        "dzwieki": {"trafienie": "granat_trujacy"}
       },
       "umiejetnosci": [
         {"id": "trujacy_wiatr", "prog": 1, "typ": "status_przy_trafieniu", "nazwa": "Trujący wiatr", "status": "trucizna", "wartosc": 1.5, "czas": 5.0, "szansa": 1.0}

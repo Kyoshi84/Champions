@@ -5,7 +5,11 @@ const SETTINGS_PATH := "user://champions_ustawienia.json"
 
 var music_volume: float = 0.8
 var liczby: String = "wszystkie"     # liczby obrażeń: wszystkie | krytyki (krytyki i leczenie) | brak
-var sfx_volume: float = 0.9
+var sfx_volume: float = 0.9          # starszy zbiorczy suwak efektów - przy odczycie przenoszony na walkę i interfejs
+var master_volume: float = 1.0
+var ambient_volume: float = 0.7
+var combat_volume: float = 0.9
+var ui_volume: float = 0.8
 var save_path: String = "user://champions_zapis.json"   # testy podmieniają ścieżkę
 
 func _ready() -> void:
@@ -78,9 +82,14 @@ func load_settings() -> void:
 		music_volume = float(d.get("music", music_volume))
 		liczby = str(d.get("liczby", liczby))
 		sfx_volume = float(d.get("sfx", sfx_volume))
+		master_volume = float(d.get("glowna", master_volume))
+		ambient_volume = float(d.get("otoczenie", ambient_volume))
+		combat_volume = float(d.get("walka", sfx_volume))
+		ui_volume = float(d.get("interfejs", minf(ui_volume, sfx_volume)))
 
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby}))
+		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby, "glowna": master_volume,
+			"otoczenie": ambient_volume, "walka": combat_volume, "interfejs": ui_volume}))
 		f.close()

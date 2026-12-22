@@ -230,6 +230,21 @@ func zaloz(hero_id: String, item_id: String) -> bool:
 	save()
 	return true
 
+## Zmiana właściciela: przedmiot przechodzi z bohatera „od” na bohatera „do” (poprzedni przedmiot „do” wraca do magazynu).
+## Jeden egzemplarz nigdy nie jest u dwóch bohaterów naraz.
+func przenies(item_id: String, od: String, do: String) -> bool:
+	var slot := str(Data.item(item_id).get("slot", ""))
+	if not ma(od) or not ma(do) or od == do or str(ekwipunek(od).get(slot, "")) != item_id or not pasuje(item_id, do, slot):
+		return false
+	state["bohaterowie"][od]["ekwipunek"].erase(slot)
+	var ekw: Dictionary = state["bohaterowie"][do]["ekwipunek"]
+	var obecny := str(ekw.get(slot, ""))
+	if obecny != "":
+		state["magazyn"].append(obecny)
+	ekw[slot] = item_id
+	save()
+	return true
+
 func zdejmij_przedmiot(hero_id: String, slot: String) -> bool:
 	if not ma(hero_id):
 		return false

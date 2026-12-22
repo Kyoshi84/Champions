@@ -43,6 +43,7 @@
         0.34
       ],
       "portret": "res://assets/characters/ivo/portrait.png",
+      "sylwetka": "res://assets/characters/ivo/portrait.png",
       "placeholder": {
         "kolor": "#b0282a",
         "w": 46,
@@ -404,6 +405,7 @@
         0.36
       ],
       "portret": "res://assets/characters/modraszka/portrait.png",
+      "sylwetka": "res://assets/characters/modraszka/portrait.png",
       "placeholder": {
         "kolor": "#c9532b",
         "w": 40,
@@ -568,6 +570,7 @@
         0.36
       ],
       "portret": "res://assets/characters/ursa/portrait.png",
+      "sylwetka": "res://assets/characters/ursa/portrait.png",
       "placeholder": {
         "kolor": "#d98a1f",
         "w": 40,
@@ -1294,6 +1297,7 @@
         0.36
       ],
       "portret": "res://assets/characters/ciern/portrait.png",
+      "sylwetka": "res://assets/characters/ciern/portrait.png",
       "placeholder": {
         "kolor": "#8e1c24",
         "w": 42,
@@ -1452,6 +1456,7 @@
         0.36
       ],
       "portret": "res://assets/characters/zygfryd/portrait.png",
+      "sylwetka": "res://assets/characters/zygfryd/portrait.png",
       "placeholder": {
         "kolor": "#3a3a44",
         "w": 52,

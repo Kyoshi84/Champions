@@ -164,8 +164,9 @@ func pomin() -> void:
 	zamknij()
 
 # ---------------------------------------------------------------- wnętrze
+## Fabuła i pomoc na żądanie („?”) pokazują się zawsze - także po pominięciu samouczka.
 func _fabula(w: Dictionary) -> bool:
-	return str(w.get("rodzaj", "mechanika")) == "fabula"
+	return str(w.get("rodzaj", "mechanika")) in ["fabula", "pomoc"]
 
 func _warunek(war: Dictionary, k: Dictionary) -> bool:
 	for klucz in war:

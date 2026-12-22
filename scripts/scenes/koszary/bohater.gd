@@ -287,7 +287,7 @@ static func _srodek(k: BarracksScene, v: VBoxContainer, p: Dictionary, id: Strin
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	s[1].add_child(h)
 	h.add_child(_sloty(k, id, LEWE))
-	var fig := Gk.portret(id, Vector2(150, 300), Gk.stan_bohatera(id), true)
+	var fig := Gk.sylwetka(id, Vector2(150, 250), Gk.stan_bohatera(id))
 	fig.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fig.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.add_child(fig)

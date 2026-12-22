@@ -71,7 +71,11 @@ func _ready() -> void:
 	add_child(slady)
 	podloze = Node2D.new()
 	add_child(podloze)
+	var cienie := Fx.Cienie.new()          # cienie kontaktowe: nad drogą i krwią, pod postaciami
+	cienie.name = "cienie"
+	add_child(cienie)
 	world = Node2D.new()
+	cienie.swiat = world
 	world.y_sort_enabled = true
 	add_child(world)
 	liczby = Fx.Liczby.new()
@@ -178,6 +182,7 @@ func _start(idx: int) -> void:
 	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)))
 	var b: Dictionary = sim.board
 	Audio.play_track("boss" if bool(b.get("boss", false)) else str(adv.get("muzyka", "walka")))
+	Audio.play_ambient(str(adv.get("poziom_grafiki", "")))
 	_odswiez_tor()
 	var podp := str(b.get("podpowiedz", ""))
 	if podp == "":
@@ -268,6 +273,7 @@ func _pokaz_obrazenia(lista: Array) -> void:
 		if kryt:
 			kol = Color(1.0, 0.62, 0.1) if wrog else Color(1.0, 0.16, 0.1)
 			txt += "!"
+			Audio.play("trafienie_ciezkie", 1.0, -3.0)       # krytyk: cięższe, głębsze uderzenie pod zwykłym trafieniem
 		_liczba(akt, txt, kol, 30 if kryt else (19 if wrog else 21), kryt)
 
 func _process(delta: float) -> void:
@@ -437,7 +443,7 @@ func _koniec_prologu() -> void:
 	_za(1.9, func():
 		_samouczek("PROLOGUE_COMPLETED")
 		TutorialManager.po_kolejce(func():
-			main.opowiesc(self, "Upadek Hufduhofu", adv.get("po_przegranej", ["..."]), func(): main.go("koszary"), "Do Koszar")))
+			main.opowiesc(self, "", adv.get("po_przegranej", ["..."]), func(): main.go("koszary"), "Do Koszar")))
 
 # ---------------------------------------------------------------- widok
 func _aktor_wroga(e: CUnit) -> Actor:
@@ -512,8 +518,12 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 	var id_od := int(ev["od"])
 	var od := _aktor(id_od)
 	var dzwiek := str(ev["dzwiek"])
+	# dźwięk wykonania (zamach, cięciwa, rzucenie czaru) i dźwięk trafienia - osobno, każdy w swojej chwili
+	var atakujacy := _jednostka(id_od)
+	var dz := Audio.dzwieki_ataku(str(ev["rodzaj"]), dzwiek, str(ev["pocisk"]), atakujacy.atak.get("dzwieki", {}) if atakujacy != null else {})
+	var cel_uid := int(ev.get("do", 0))
 	if od == null:
-		Audio.play(dzwiek)
+		Audio.play(dz[0])
 		return 0.0
 	var k := 1.0 / maxf(tempo, 0.1)
 	var wrecz := str(ev["rodzaj"]) == "wrecz"
@@ -530,8 +540,9 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		od.play("attack", false, cios)
 		trafi = cios * od.moment_trafienia() * k + (Actor.SKOK_S * k if od.w_skoku else 0.0)
 	if a != null and wrecz:
+		_za(maxf(0.0, trafi - 0.15 * k), func(): Audio.play(dz[0]))          # świst ostrza tuż przed klatką trafienia
 		_za(trafi, func():
-			Audio.play(dzwiek)
+			_dzwiek_trafienia(str(dz[1]), cel_uid)
 			if id_od < 1000 and is_instance_valid(a):
 				Fx.ciecie(self, a.position + Vector2(-6, -a.wys * 0.5)))
 	elif a != null:
@@ -543,10 +554,11 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		var kol := Color(0.5, 1.0, 0.4) if str(ev["rodzaj"]) == "magia" else Color(0.9, 0.9, 0.8)
 		var tex := str(ev["pocisk"])
 		_za(trafi, func():
-			Audio.play(dzwiek)
+			Audio.play(dz[0])                    # cięciwa / rzut / czar w chwili wypuszczenia
 			if is_instance_valid(od) and is_instance_valid(a):
 				Fx.pocisk(self, od.position + Vector2(0, -od.wys * 0.6), a.position + Vector2(0, -a.wys * 0.5), tex, kol, lot, luk))
 		trafi += lot
+		_za(trafi, func(): _dzwiek_trafienia(str(dz[1]), cel_uid))       # wbicie, wybuch, wyładowanie po dolocie
 	if str(ev["specjalny"]) != "":
 		Fx.tekst(self, od.position + Vector2(0, -od.wys - 30), str(ev["specjalny"]) + "!", UiKit.GOLD, 20)
 		var promien := float(ev["promien"])
@@ -555,6 +567,15 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 				if is_instance_valid(a):
 					Fx.ring(self, a.position + Vector2(0, -20), promien, Color(1.0, 0.6, 0.2)))
 	return trafi
+
+## Dźwięk trafienia; „auto” wybiera tarczę, pancerz metalowy albo ciało według celu.
+func _dzwiek_trafienia(nazwa: String, cel_uid: int) -> void:
+	if nazwa == "":
+		return
+	if nazwa == "auto":
+		var c := _jednostka(cel_uid)
+		nazwa = Audio.trafienie_wg_celu(c.pancerz if c != null else 0.0, c != null and c.status("tarcza") > 0.0)
+	Audio.play(nazwa)
 
 ## Trafienie widoczne na ekranie: błysk i odrzut postaci, krew albo okrzyk bólu.
 func _pokaz_trafienie(uid: int, dot: bool, kryt: bool) -> void:
@@ -581,7 +602,8 @@ func _pokaz_smierc(uid: int, a: Actor, team: int) -> void:
 		# Odetta odzywa się, gdy ciało już leży
 		_za(1.2, func(): _samouczek("HERO_DIED", {"uid": uid}))
 		return
-	Audio.play("skaven_die")
+	var j := _jednostka(uid)
+	Audio.play(Audio.dzwiek_smierci(j.id if j != null else "", a.boss))
 	slady.dodaj(a.position + Vector2(8, 4), 26.0 if a.boss else randf_range(11.0, 16.0))
 	a.umrzyj()
 
@@ -609,7 +631,11 @@ func _zdarzenia() -> void:
 			"leczenie":
 				if a != null and float(ev["ile"]) >= 1.0:
 					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 21, false, true)
+					Audio.play("leczenie")
 			"status":
+				var dzs := str(Audio.cfg.get("statusy", {}).get(str(ev.get("status", "")), ""))
+				if dzs != "":
+					_za(opoznienie, func(): Audio.play(dzs))
 				if uid < 1000 and str(ev.get("status", "")) == "trucizna":
 					_za(opoznienie, func(): _samouczek("HERO_POISONED", {"uid": uid}))
 			"smierc":
@@ -634,12 +660,12 @@ func _zdarzenia() -> void:
 			"strzal":
 				opoznienie = 0.0
 				Fx.bolt(self, Vector2(float(ev["x"]), float(ev["y"])), float(Data.balance.get("strzal_gracza", {}).get("promien", 64)))
-				Audio.play("lightning", 1.5)
+				Audio.play("piorun")
 			"ultimate":
 				if a != null:
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 40), str(ev["nazwa"]) + "!", UiKit.RED, 30)
 					Fx.ring(self, a.position + Vector2(0, -40), 420.0, Color(1.0, 0.3, 0.2))
-				Audio.play("levelup", 0.7)
+				Audio.play("ultimate")
 			"furia":
 				if a != null:
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 40), "FURIA %d" % int(ev["stopien"]), Color(1.0, 0.2, 0.2), 26)

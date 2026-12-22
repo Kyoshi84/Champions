@@ -315,3 +315,43 @@ class Kaluza extends Node2D:
 		draw_arc(Vector2(-r * 0.18, -r * 0.22), r * 0.42, PI * 1.05, PI * 1.55, 16, Color(1, 0.85, 0.85, 0.45 * u), 3.0)
 		draw_circle(Vector2(r * 0.3, -r * 0.3), r * 0.06, Color(1, 0.9, 0.9, 0.5 * u))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Cienie kontaktowe pod wszystkimi postaciami walki - jeden węzeł, jedno rysowanie na klatkę.
+## Leży nad drogą i krwią, pod postaciami (między „podloze” a „world”). Punkt cienia = punkt stóp aktora
+## (pivot ze sprite.json), a nie środek pliku graficznego; rozmiar z szerokości postaci (placeholder.w),
+## więc szczur, pies, krasnolud i boss mają cień na swoją miarę. Podskok i doskok unoszą tylko sprite
+## (Actor._wznios) - cień zostaje na ziemi i maleje z wysokością. Twarda krawędź jak w pixel arcie.
+class Cienie extends Node2D:
+	var swiat: Node2D
+
+	func _process(_d: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if swiat == null:
+			return
+		for n in swiat.get_children():
+			var a := n as Actor
+			if a == null or not a.visible:
+				continue
+			if a.martwy and not a.wrog:          # poległy bohater leży w kałuży - bez cienia
+				continue
+			var przezr := a.modulate.a
+			if przezr < 0.05:
+				continue
+			var w := float(a.ph.get("w", 40))
+			var rx := clampf(w * 0.62, 14.0, 72.0)
+			var wys := clampf(a._wznios / 160.0, 0.0, 0.6)
+			rx *= 1.0 - wys
+			var ry := rx * 0.27
+			var c := a.position + Vector2(0, 1)
+			_elipsa(c, rx, ry, Color(0.0, 0.0, 0.0, 0.34 * przezr * (1.0 - wys)))
+			_elipsa(c, rx * 0.66, ry * 0.62, Color(0.0, 0.0, 0.0, 0.3 * przezr * (1.0 - wys)))
+
+	func _elipsa(c: Vector2, rx: float, ry: float, kol: Color) -> void:
+		var pts := PackedVector2Array()
+		for i in 18:
+			var k := TAU * i / 18.0
+			pts.append((c + Vector2(cos(k) * rx, sin(k) * ry)).round())
+		draw_colored_polygon(pts, kol)

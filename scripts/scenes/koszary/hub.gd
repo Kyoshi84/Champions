@@ -1,7 +1,7 @@
 class_name KHub
 extends RefCounted
-## 1. Główny ekran Koszar: nocny plac Szkarłatnej Gwardii. Każdy budynek prowadzi do swojego ekranu:
-##    brama i napis „Koszary” -> Formacja, tablica „Misje” -> Misje, brama Areny -> Arena,
+## 1. Główny ekran gry - miasto Carroburg: nocny plac przy twierdzy Szkarłatnej Gwardii. Każdy budynek prowadzi do swojego ekranu:
+##    brama i napis „Koszary” -> Koszary (zakładki Drużyna i Zbrojownia), tablica „Misje” -> Misje, brama Areny -> Arena,
 ##    kram „Sklep” -> Sklep, szyld „Tawerna Tłusty Prosiak” -> Tawerna, beczka w prawym dolnym rogu -> Osiągnięcia.
 ## Prostokąty miejsc są w pikselach obrazka assets/ui/koszary/plac.jpg (1672×941) - przy nowym obrazku popraw je tutaj.
 
@@ -35,7 +35,7 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 	elif Game.w_formacji().size() < mini(Game.miejsca(), Game.state["bohaterowie"].size()):
 		opis += "  ·  wolne miejsce"
 		kol = Gk.ZLOTO_J
-	_miejsce(k, plac, "formacja", "Formacja", opis, kol)
+	_miejsce(k, plac, "formacja", "Koszary", opis, kol)
 
 	# Misje
 	var ukonczone := 0

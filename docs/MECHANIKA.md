@@ -93,12 +93,16 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 | nowy typ przedmiotu w kramie | wpis w `data/items.json` → `generator.typy` + ikony w `assets/items/gen/` |
 | przedmiot legendarny | wpis w `data/items.json` → `legendarne.przedmioty` + ikona w `assets/items/legendarne/` |
 | inna muzyka | podmiana pliku w `assets/audio/music/` albo ścieżki w `data/music.json` |
+| inny efekt dźwiękowy | podmiana pliku `assets/audio/sfx/<nazwa>_<n>.ogg` (OGG, 44,1 kHz, mono); głośność, warianty, limit i priorytet w `data/audio.json`; spis w `docs/ZASOBY_DO_DOSTARCZENIA.md` |
+| pełna sylwetka bohatera | `assets/characters/<id>/sylwetka.png` + pole `sylwetka` w `data/heroes.json` (specyfikacja w `docs/ZASOBY_DO_DOSTARCZENIA.md`) |
+| nowa wersja gry | numer w pliku `VERSION` (semver) albo tag `vX.Y.Z`; hash buildu i data wpisują się same w CI (`tools/wersja.sh`) |
 | podpowiedź samouczka / nowy narrator | `data/tutorial.json` (`wpisy`, `narratorzy`) + w kodzie sceny jedno `TutorialManager.zdarzenie(...)`, jeśli zdarzenie jest nowe |
 
 ## 8. Czego jeszcze nie ma
 
 Sklep za klejnoty i skrzynie (ekran jest, zamknięty), osobny ekran rankingu, role „Healer" jako osobny bohater, animacje gości w karczmie,
-sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Ursy, Ciernia i Zygfryda.
+sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Ursy, Ciernia i Zygfryda,
+pełne sylwetki Borubara, Pii, Ignacego, Thomasa i Slavka.
 
 
 ## 9. Koszary — struktura ekranów (`scripts/scenes/barracks.gd`, `scripts/scenes/koszary/`)
@@ -107,13 +111,22 @@ Koszary to stos ekranów. Każdy ekran ma jedną funkcję; „Wróć” cofa o k
 przycisk „wstecz” w Androidzie działa jak „Wróć”. Układ rozciąga się na szersze i węższe proporcje ekranu.
 
 ```
-Hub (nocny plac) ─┬─ Formacja (przewijana lista bohaterów + szyk 2×5) ── Bohater ─┬─ Rozwój i drzewko umiejętności
+Hub „Carroburg” ─┬─ Koszary: zakładki Drużyna (lista + stół taktyczny 2×5) i Zbrojownia ── Bohater ─┬─ Rozwój i drzewko umiejętności
      │                                                               └─ Ekwipunek
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
      ├─ Tawerna „Tłusty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
      ├─ Sklep (zamknięty)
      └─ Osiągnięcia
 ```
+
+Miasto (Hub) jest głównym ekranem całej gry - w nagłówku ma logo gry, a Koszary są jedną z jego lokacji.
+Koszary: **Drużyna** - duże karty bohaterów (portret, poziom, rola, HP, stan, miejsce w szyku, gotowy trening; klik = Karta Postaci)
+i stół taktyczny (2 kolumny × 5 torów, wrogowie z prawej, przeciąganie i zamiana, kłódki na zamkniętych polach; najechanie
+na bohatera pokazuje pola i kierunek jego aury). **Zbrojownia** (`zbrojownia.gd`, dane w `scripts/core/zbrojownia.gd`) -
+kategorie, siatka przedmiotów z ramką rzadkości, licznikiem i znakiem założenia, panel szczegółów, wybór bohatera,
+porównanie (zielone = więcej, czerwone = mniej), załóż / zdejmij / przenieś. Jedno źródło prawdy: `Game.state["magazyn"]`
+i `ekwipunek` bohaterów - egzemplarz jest albo w magazynie, albo u jednego bohatera (`Game.przenies`).
+Instrukcja: Odetta przy pierwszej wizycie (`KOSZARY_OPENED`, `ZBROJOWNIA_OPENED`) i ikona „?” (`KOSZARY_HELP`, rodzaj `pomoc`, bez limitu).
 
 Hub to obraz nocnego placu (`assets/ui/koszary/plac.jpg`) z klikalnymi budynkami: Koszary → Formacja, tablica Misji,
 brama Areny, kram Sklepu, szyld Tawerny, beczka → Osiągnięcia (też z menu głównego). Prostokąty miejsc: `KHub.MIEJSCA`.
@@ -184,7 +197,7 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
   `HERO_POISONED`, `STAGE_COMPLETED`, `BOSS_SPAWNED`, `HERO_DIED`, `PROLOGUE_COMPLETED` (z kontekstem: przygoda, plansza, uid, wróg…).
   Co i kiedy powiedzieć, decyduje `TutorialManager` na podstawie `data/tutorial.json`.
 - Podpowiedź: `id`, `narrator`, `zdarzenie`, `tekst`, `cel` strzałki, `priorytet`, `warunek` (pola kontekstu), `pauza`,
-  `jednorazowa`, `rodzaj` (`mechanika` / `fabula`), opcjonalnie `portret`.
+  `jednorazowa`, `rodzaj` (`mechanika` / `fabula` / `pomoc` - fabuła i pomoc pokazują się także po pominięciu samouczka), opcjonalnie `portret`.
 - Jedna podpowiedź naraz, reszta w kolejce według priorytetu. Na czas podpowiedzi scena stoi (`process_mode = DISABLED`):
   symulacja, czas walki, ruch wrogów, statusy - rekordy i balans się nie zmieniają. Klik w „OK” nie jest strzałem.
 - Panel na dole ekranu; jeśli zasłaniałby wskazywany element albo postacie, przenosi się w górę.
@@ -193,3 +206,28 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
   podpowiedzi mechaniczne, fabularne zostają. W menu: „Samouczek: włączony / pominięty” i „Samouczek od nowa”.
 - Nowe miejsce samouczka (np. pierwsza wizyta w Koszarach, Tawernie, Kramie): scena wywołuje `TutorialManager.podlacz(self, dostawca)`
   i `TutorialManager.zdarzenie("NAZWA", {...})`, a teksty dopisuje się w `data/tutorial.json`.
+
+
+## Dźwięk (`scripts/autoload/audio.gd`, `data/audio.json`)
+
+- Magistrale: Master → Music, Ambient, Combat, UI; pięć suwaków w menu „Dźwięk i muzyka”, zapis w ustawieniach.
+- Każdy efekt ma warianty (bez powtórzenia tego samego z rzędu), losowy rozrzut wysokości i głośności, minimalny odstęp,
+  limit jednoczesnych odtworzeń i priorytet. Pula głosów na magistralę: nowy ważniejszy dźwięk wycisza najstarszy mniej ważny.
+- Wykonanie ataku i trafienie to dwa dźwięki: świst miecza tuż przed klatką trafienia, uderzenie w chwili trafienia
+  (ciało / pancerz metalowy / tarcza), cięciwa w chwili wypuszczenia, grot po doleceniu. Krytyk dokłada cięższe uderzenie.
+  Własne dźwięki jednostki: `atak.dzwieki = {"start": …, "trafienie": …}` w danych bohatera lub wroga.
+- Otoczenie per poziom graficzny (`otoczenie` w `data/audio.json`), pętla 10 s, wyłączane poza walką i karczmą.
+- Pliki ładowane w tle po jednym na klatkę. Stare nazwy (`hit`, `swing`, `coin`…) prowadzą przez `aliasy`.
+- Biblioteka powstała proceduralnie (`tools/dzwieki.py`); każdy plik można podmienić bez zmian w kodzie.
+
+## Cienie kontaktowe (`Fx.Cienie` w `scripts/view/fx.gd`)
+
+Jeden węzeł między kręgami pod bohaterami a postaciami rysuje spłaszczone elipsy w punkcie stóp każdego aktora
+(pivot ze `sprite.json`). Rozmiar zależy od szerokości postaci, krawędź jest twarda jak w pixel arcie. Przy podskoku
+unosi się tylko sprite, a cień zostaje na ziemi i maleje. Poległy bohater nie ma cienia.
+
+## Wersja gry
+
+Prawy dolny róg menu: `v0.5.0 | build a7f3c21 | data`. Numer pochodzi z najnowszego tagu `vX.Y.Z` albo z pliku `VERSION`.
+Hash commita i datę dopisuje `tools/wersja.sh` w CI tuż przed eksportem (`wersja.json`, poza repozytorium). Lokalnie bez
+`wersja.json` widać `build dev`. Ten sam numer trafia do `version/name` w eksporcie APK.

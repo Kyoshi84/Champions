@@ -2,9 +2,11 @@ extends GutTest
 ## Samouczek (TutorialManager + TutorialPanel): dane, kolejka, pauza, pominięcie, zapis i cały prolog z Odettą.
 
 const ZDARZENIA := ["STAGE_STARTED", "TAVERN_STAGE", "ENEMY_SPAWNED", "HERO_DAMAGED", "POISON_ENEMY_SPAWNED", "HERO_POISONED",
-	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED"]
+	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED",
+	"KOSZARY_OPENED", "ZBROJOWNIA_OPENED", "KOSZARY_HELP"]
 const CELE := ["", "licznik", "cien_kufla", "gosc", "borubar", "przeciwnik", "boss", "bohater", "pasek_hp", "ikona_zatrucia",
-	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji"]
+	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji",
+	"lista_bohaterow", "stol", "zbrojownia", "pomoc", "magazyn"]
 
 var main: Node
 var _stara_sciezka: String
@@ -49,7 +51,7 @@ func test_dane_samouczka_sa_kompletne():
 		ids[id] = true
 		assert_true(str(w.get("zdarzenie", "")) in ZDARZENIA, "%s: znane zdarzenie" % id)
 		assert_true(str(w.get("cel", "")) in CELE, "%s: znany cel strzałki" % id)
-		assert_true(str(w.get("rodzaj", "")) in ["mechanika", "fabula"], "%s: rodzaj" % id)
+		assert_true(str(w.get("rodzaj", "")) in ["mechanika", "fabula", "pomoc"], "%s: rodzaj" % id)
 		assert_ne(str(w.get("tekst", "")), "", "%s: ma treść" % id)
 		var n := TutorialManager.narrator(str(w.get("narrator", "")))
 		assert_false(n.is_empty(), "%s: narrator istnieje" % id)

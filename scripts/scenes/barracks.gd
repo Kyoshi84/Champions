@@ -13,8 +13,8 @@ extends Control
 ##      └─ Arena ── Drużyna areny (osobny szyk 10 bohaterów) ── potyczka
 
 const EKRANY := {
-	"hub": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
-	"ekwipunek": "Ekwipunek", "formacja": "Formacja drużyny", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
+	"hub": "Carroburg", "koszary": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
+	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
 	"tawerna": "Tawerna „Tłusty Prosiak”", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
 
@@ -49,6 +49,9 @@ func idz(nazwa: String, p: Dictionary = {}) -> void:
 		return
 	komunikat = ""
 	stos.append([nazwa, p])
+	var dzwiek := str({"formacja": "ui_drzwi", "misje": "ui_pergamin", "misja": "ui_pergamin", "tawerna": "ui_drzwi"}.get(nazwa, ""))
+	if dzwiek != "":
+		Audio.play(dzwiek)
 	_buduj()
 
 func wroc() -> void:
@@ -190,13 +193,17 @@ func _naglowek(nazwa: String) -> Control:
 	tv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var t := tytul_ekranu(stos.size() - 1)
-	tv.add_child(Gk.tytul(t, 40 if na_hubie else 32, Gk.SZKARLAT_J if na_hubie else Gk.ZLOTO_J))
 	if na_hubie:
-		tv.add_child(Gk.tekst("Carroburg  ·  Twierdza Gwardii", 15, Gk.PRZYG, false))
+		# miasto jest głównym hubem gry: zamiast napisu - pomniejszone logo z menu głównego (ten sam LogoCC)
+		var logo := LogoCC.nowe(66.0)
+		logo.name = "logo_miasta"
+		logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		tv.add_child(logo)
 	else:
+		tv.add_child(Gk.tytul(t, 32, Gk.ZLOTO_J))
 		var sciezka: Array = []
 		for i in stos.size() - 1:
-			sciezka.append(tytul_ekranu(i) if i > 0 else "Koszary")
+			sciezka.append(tytul_ekranu(i))
 		tv.add_child(Gk.tekst("  ›  ".join(sciezka), 15, Gk.PRZYG, false))
 	h.add_child(tv)
 	if nazwa == "sklep":        # zwój z nazwą kramu na środku nagłówka (tekst z data/items.json)

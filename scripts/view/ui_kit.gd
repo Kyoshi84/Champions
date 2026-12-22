@@ -94,7 +94,8 @@ static func overlay(title: String, subtitle: String, buttons: Array) -> Control:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 12)
 	center.add_child(vb)
-	vb.add_child(label(title, 52, RED))
+	if title != "":          # bez tytułu nie zostaje puste miejsce nad tekstem
+		vb.add_child(label(title, 52, RED))
 	if subtitle != "":
 		var s := label(subtitle, 24)
 		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

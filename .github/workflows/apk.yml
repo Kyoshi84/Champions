@@ -21,6 +21,8 @@ jobs:
         run: |
           ls -la /root/.local/share/godot/export_templates/ || true
           ls /root/.config/godot/ || true
+      - name: Numer wersji (tag albo VERSION, hash commita, data)
+        run: sh tools/wersja.sh
       - name: Import zasobów
         run: godot --headless --path . --import || true
       - name: Testy GUT

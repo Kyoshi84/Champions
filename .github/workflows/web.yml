@@ -25,6 +25,8 @@ jobs:
       HOME: /root
     steps:
       - uses: actions/checkout@v4
+      - name: Numer wersji (tag albo VERSION, hash commita, data)
+        run: sh tools/wersja.sh
       - name: Import zasobow
         run: godot --headless --path . --import || true
       - name: Eksport Web

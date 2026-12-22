@@ -38,7 +38,9 @@ func _ready() -> void:
 	pv.add_child(_btn("Pomiń prolog (od razu Koszary)", _potwierdz.bind(_pomin), false, "dalej"))
 	if Save.has_save():
 		pv.add_child(_btn("Osiągnięcia", _osiagniecia, false, "puchar"))
-	pv.add_child(_btn(_muzyka_txt(), _muzyka, false, "menu"))
+	var bd := _btn("Dźwięk i muzyka", _ustawienia_dzwieku, false, "menu")
+	bd.name = "btn_dzwiek"
+	pv.add_child(bd)
 	var bl := _btn(_liczby_txt(), _liczby, false, "gwiazda")
 	bl.name = "btn_liczby"
 	pv.add_child(bl)
@@ -63,14 +65,25 @@ func _ready() -> void:
 	herb.offset_bottom = -18.0
 	herb.offset_right = 72.0
 	add_child(herb)
-	var wersja := Gk.tekst("Szkarłatna Gwardia z Carroburga  ·  wersja %s" % str(ProjectSettings.get_setting("application/config/version", "0.1")), 14, Gk.PRZYG, false)
-	wersja.anchor_left = 0.0
-	wersja.anchor_top = 1.0
-	wersja.anchor_bottom = 1.0
-	wersja.offset_left = 84.0
-	wersja.offset_top = -52.0
-	wersja.offset_bottom = -30.0
-	wersja.offset_right = 600.0
+	var podpis := Gk.tekst("Szkarłatna Gwardia z Carroburga", 14, Gk.PRZYG, false)
+	podpis.anchor_left = 0.0
+	podpis.anchor_top = 1.0
+	podpis.anchor_bottom = 1.0
+	podpis.offset_left = 84.0
+	podpis.offset_top = -52.0
+	podpis.offset_bottom = -30.0
+	podpis.offset_right = 600.0
+	add_child(podpis)
+	# numer uruchomionego buildu (wersja.json z CI) - mały i przygaszony, w prawym dolnym rogu
+	var wersja := Gk.tekst(Wersja.tekst(), 13, Color(Gk.PRZYG, 0.7), false)
+	wersja.name = "wersja"
+	wersja.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	wersja.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	wersja.offset_left = -420.0
+	wersja.offset_right = -16.0
+	wersja.offset_top = -30.0
+	wersja.offset_bottom = -10.0
+	wersja.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(wersja)
 
 
@@ -79,6 +92,59 @@ func _btn(t: String, cb: Callable, glowny: bool = false, ikona: String = "") -> 
 	b.name = "btn_" + t.get_slice(" ", 0).to_lower()
 	b.add_theme_font_size_override("font_size", 20)
 	return b
+
+## Panel głośności: główna, muzyka, otoczenie, efekty walki, interfejs - zapis w ustawieniach (Save).
+func _ustawienia_dzwieku() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 45
+	layer.name = "ustawienia_dzwieku"
+	add_child(layer)
+	var tlo := ColorRect.new()
+	tlo.color = Color(0, 0, 0, 0.6)
+	tlo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(tlo)
+	var cc := CenterContainer.new()
+	cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cc.theme = Gk.theme()
+	layer.add_child(cc)
+	var r := Gk.rama(18.0, 0.97)
+	r.custom_minimum_size = Vector2(560, 0)
+	cc.add_child(r)
+	var v := Gk.vb(12)
+	r.add_child(v)
+	v.add_child(Gk.naglowek("Dźwięk i muzyka", 24))
+	var suwaki := [["Głośność główna", "master_volume", ""], ["Muzyka", "music_volume", ""], ["Otoczenie", "ambient_volume", ""],
+		["Efekty walki", "combat_volume", "miecz_swist"], ["Interfejs", "ui_volume", "ui_klik"]]
+	for w in suwaki:
+		var h := Gk.hb(12)
+		var l := Gk.gruby(str(w[0]), 18, Gk.ZLOTO_J)
+		l.custom_minimum_size = Vector2(180, 0)
+		h.add_child(l)
+		var sl := HSlider.new()
+		sl.name = "suwak_" + str(w[1])
+		sl.min_value = 0.0
+		sl.max_value = 1.0
+		sl.step = 0.05
+		sl.value = float(Save.get(str(w[1])))
+		sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var proc := Gk.tekst("%d%%" % roundi(sl.value * 100.0), 16, Gk.TEKST, false)
+		proc.custom_minimum_size = Vector2(54, 0)
+		sl.value_changed.connect(func(x: float):
+			Save.set(str(w[1]), x)
+			Audio.apply_volumes()
+			proc.text = "%d%%" % roundi(x * 100.0)
+			if str(w[2]) != "":
+				Audio.play(str(w[2])))
+		h.add_child(sl)
+		h.add_child(proc)
+		v.add_child(h)
+	var z := Gk.przycisk("Zamknij", func():
+		Save.save_settings()
+		layer.queue_free(), true, 200.0, 48.0)
+	z.name = "btn_zamknij_dzwiek"
+	z.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(z)
 
 func _muzyka_txt() -> String:
 	return "Muzyka: %s" % ("włączona" if Save.music_volume > 0.01 else "wyłączona")
