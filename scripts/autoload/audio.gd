@@ -4,14 +4,16 @@ extends Node
 ## Konfiguracja w data/audio.json: dla każdego efektu liczba wariantów, magistrala, głośność, losowy rozrzut
 ## wysokości i głośności, limit jednoczesnych odtworzeń, priorytet i najkrótszy odstęp. Pliki
 ## assets/audio/sfx/<nazwa>_<n>.ogg (generator tools/dzwieki.py; można je podmienić własnymi nagraniami).
-## Magistrale: Master ← Music, Ambient, Combat, UI - każda z osobną głośnością zapisywaną w ustawieniach (Save).
+## Magistrale: Master ← Music, Ambient, Combat, UI, Glos (narrator) - każda z osobną głośnością zapisywaną w ustawieniach (Save).
 ## Głosy: osobna pula na magistralę; gdy brak wolnego, ważniejszy dźwięk zabiera głos najmniej ważnemu i najstarszemu,
 ## a ten sam efekt nie gra więcej niż „limit” razy naraz - dziesięciu bohaterów nie robi kakofonii.
 ## Stare nazwy z kodu i danych (swing, hit, coin...) tłumaczy sekcja „aliasy”.
 ## Pliki ładowane w tle po jednym na klatkę po starcie (bez wydłużania uruchomienia); brakujący plik = cisza.
 
-const MAGISTRALE := ["Music", "Ambient", "Combat", "UI"]
+const MAGISTRALE := ["Music", "Ambient", "Combat", "UI", "Glos"]
 const KATALOG := "res://assets/audio/sfx/"
+const KATALOG_GLOSU := "res://assets/audio/glos/"
+const PRZYCISZENIE := 0.4             # muzyka i otoczenie, gdy mówi narrator
 
 var cfg: Dictionary = {}
 var _warianty: Dictionary = {}        # nazwa -> [AudioStream] (wczytane)
@@ -22,6 +24,11 @@ var _ostatni: Dictionary = {}         # nazwa -> czas ostatniego odtworzenia (ms
 var _ostatni_wariant: Dictionary = {} # nazwa -> nr wariantu (bez powtórzeń z rzędu)
 var _music: AudioStreamPlayer
 var _otoczenie: AudioStreamPlayer
+var _narrator: AudioStreamPlayer
+var mowi: String = ""                  # id wypowiedzi, która teraz gra
+var _tlo: float = 1.0                  # mnożnik muzyki i otoczenia (1 = bez przyciszenia)
+var _tween_gl: Tween
+var _tween_tla: Tween
 var current_track: String = ""
 var current_ambient: String = ""
 var _tween: Tween
@@ -54,6 +61,10 @@ func _ready() -> void:
 	_otoczenie = AudioStreamPlayer.new()
 	_otoczenie.bus = "Ambient"
 	add_child(_otoczenie)
+	_narrator = AudioStreamPlayer.new()
+	_narrator.bus = "Glos"
+	_narrator.finished.connect(_koniec_mowy)
+	add_child(_narrator)
 	for n in cfg.get("dzwieki", {}):
 		for i in int(cfg["dzwieki"][n].get("warianty", 1)):
 			_do_wczytania.append([str(n), i + 1])
@@ -97,10 +108,11 @@ func ma(n: String) -> bool:
 
 func apply_volumes() -> void:
 	_set_bus("Master", Save.master_volume)
-	_set_bus("Music", Save.music_volume)
-	_set_bus("Ambient", Save.ambient_volume)
+	_set_bus("Music", Save.music_volume * _tlo)
+	_set_bus("Ambient", Save.ambient_volume * _tlo)
 	_set_bus("Combat", Save.combat_volume)
 	_set_bus("UI", Save.ui_volume)
+	_set_bus("Glos", Save.voice_volume)
 
 func _set_bus(bus: String, v: float) -> void:
 	var idx := AudioServer.get_bus_index(bus)
@@ -256,3 +268,47 @@ func stop_ambient(fade: float = 0.8) -> void:
 	_tween_ot = create_tween()
 	_tween_ot.tween_property(_otoczenie, "volume_db", -40.0, fade)
 	_tween_ot.tween_callback(_otoczenie.stop)
+
+# ---------------------------------------------------------------- głos narratora
+## Nagranie wypowiedzi: assets/audio/glos/<narrator>/<id podpowiedzi>.ogg. Brak pliku = sam tekst, bez głosu.
+## Nowa wypowiedź przerywa poprzednią. Muzyka i otoczenie cichną na czas mówienia.
+func mow(narrator: String, id: String) -> bool:
+	var sciezka := "%s%s/%s.ogg" % [KATALOG_GLOSU, narrator, id]
+	if narrator == "" or id == "" or not ResourceLoader.exists(sciezka):
+		zamilcz()
+		return false
+	if _tween_gl:
+		_tween_gl.kill()
+	_narrator.stop()
+	_narrator.stream = load(sciezka)
+	_narrator.volume_db = 0.0
+	_narrator.play()
+	mowi = id
+	_przycisz_tlo(PRZYCISZENIE if Save.voice_volume > 0.001 else 1.0)
+	return true
+
+## Koniec wypowiedzi na życzenie (OK, pominięcie, wyjście ze sceny): krótkie wyciszenie zamiast ucięcia.
+func zamilcz(czas: float = 0.15) -> void:
+	if mowi == "":
+		return
+	mowi = ""
+	_przycisz_tlo(1.0)
+	if _tween_gl:
+		_tween_gl.kill()
+	_tween_gl = create_tween()
+	_tween_gl.tween_property(_narrator, "volume_db", -40.0, czas)
+	_tween_gl.tween_callback(_narrator.stop)
+
+func _koniec_mowy() -> void:
+	mowi = ""
+	_przycisz_tlo(1.0)
+
+func _przycisz_tlo(do: float) -> void:
+	if _tween_tla:
+		_tween_tla.kill()
+	if is_equal_approx(_tlo, do):
+		return
+	_tween_tla = create_tween()
+	_tween_tla.tween_method(func(x: float):
+		_tlo = x
+		apply_volumes(), _tlo, do, 0.3)

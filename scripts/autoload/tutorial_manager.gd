@@ -85,6 +85,7 @@ func odlacz() -> void:
 		panel.queue_free()
 	panel = null
 	otwarty = {}
+	Audio.zamilcz()
 	_wznow()
 	scena = null
 	dostawca = Callable()
@@ -153,6 +154,7 @@ func zamknij() -> void:
 	if is_instance_valid(panel):
 		panel.schowaj()
 	panel = null
+	Audio.zamilcz()
 	_zamkniety_ms = Time.get_ticks_msec()
 	zamknieto.emit(id)
 	_dalej()
@@ -224,6 +226,7 @@ func _dalej() -> void:
 	panel = TutorialPanel.new()
 	panel.setup(w, n, zamknij, pomin, not _fabula(w) and not pominiety())
 	scena.add_child(panel)
+	Audio.mow(str(w.get("narrator", "")), str(w.get("id", "")))
 	pokazano.emit(str(w.get("id", "")))
 
 func _wstrzymaj() -> void:

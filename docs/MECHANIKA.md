@@ -221,13 +221,16 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 
 ## Dźwięk (`scripts/autoload/audio.gd`, `data/audio.json`)
 
-- Magistrale: Master → Music, Ambient, Combat, UI; pięć suwaków w menu „Dźwięk i muzyka”, zapis w ustawieniach.
+- Magistrale: Master → Music, Ambient, Combat, UI, Glos; sześć suwaków w menu „Dźwięk i muzyka”, zapis w ustawieniach.
 - Każdy efekt ma warianty (bez powtórzenia tego samego z rzędu), losowy rozrzut wysokości i głośności, minimalny odstęp,
   limit jednoczesnych odtworzeń i priorytet. Pula głosów na magistralę: nowy ważniejszy dźwięk wycisza najstarszy mniej ważny.
 - Wykonanie ataku i trafienie to dwa dźwięki: świst miecza tuż przed klatką trafienia, uderzenie w chwili trafienia
   (ciało / pancerz metalowy / tarcza), cięciwa w chwili wypuszczenia, grot po doleceniu. Krytyk dokłada cięższe uderzenie.
   Własne dźwięki jednostki: `atak.dzwieki = {"start": …, "trafienie": …}` w danych bohatera lub wroga.
 - Otoczenie per poziom graficzny (`otoczenie` w `data/audio.json`), pętla 10 s, wyłączane poza walką i karczmą.
+- Głos narratora: `assets/audio/glos/<narrator>/<id podpowiedzi>.ogg` (OGG, 44,1 kHz, mono, ok. −18 LUFS). `TutorialManager`
+  gra go razem z panelem (`Audio.mow`), a zamknięcie panelu go wycisza (`Audio.zamilcz`); muzyka i otoczenie na ten czas cichną.
+  Brak pliku = sam tekst. Nagrania Odetty pochodzą z ElevenLabs; po zmianie `tekst` w `data/tutorial.json` trzeba nagrać ją ponownie.
 - Pliki ładowane w tle po jednym na klatkę. Stare nazwy (`hit`, `swing`, `coin`…) prowadzą przez `aliasy`.
 - Biblioteka powstała proceduralnie (`tools/dzwieki.py`); każdy plik można podmienić bez zmian w kodzie.
 

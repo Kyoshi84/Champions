@@ -164,7 +164,7 @@ func _okno_kodow() -> void:
 	v.add_child(h)
 	pole.grab_focus()
 
-## Panel głośności: główna, muzyka, otoczenie, efekty walki, interfejs - zapis w ustawieniach (Save).
+## Panel głośności: główna, muzyka, otoczenie, efekty walki, interfejs, głos narratora - zapis w ustawieniach (Save).
 func _ustawienia_dzwieku() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 45
@@ -185,7 +185,8 @@ func _ustawienia_dzwieku() -> void:
 	r.add_child(v)
 	v.add_child(Gk.naglowek("Dźwięk i efekty", 24))
 	var suwaki := [["Głośność główna", "master_volume", ""], ["Muzyka", "music_volume", ""], ["Otoczenie", "ambient_volume", ""],
-		["Efekty walki", "combat_volume", "miecz_swist"], ["Interfejs", "ui_volume", "ui_klik"]]
+		["Efekty walki", "combat_volume", "miecz_swist"], ["Interfejs", "ui_volume", "ui_klik"],
+		["Głos narratora", "voice_volume", ""]]
 	for w in suwaki:
 		var h := Gk.hb(12)
 		var l := Gk.gruby(str(w[0]), 18, Gk.ZLOTO_J)

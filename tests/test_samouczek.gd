@@ -281,3 +281,43 @@ func zamknij_fabule(sc: Node, ile: int = 12) -> void:
 		await wait_frames(2)
 		if not jest:
 			return
+
+# ---------------------------------------------------------------- głos Odetty
+func test_kazda_wypowiedz_odetty_ma_nagranie():
+	var id_wpisow: Array = []
+	for w in TutorialManager.wpisy():
+		if str(w["narrator"]) != "odetta":
+			continue
+		id_wpisow.append(str(w["id"]))
+		var st = load("res://assets/audio/glos/odetta/%s.ogg" % w["id"])
+		assert_true(st is AudioStreamOggVorbis, "nagranie %s" % w["id"])
+		if st is AudioStreamOggVorbis:
+			assert_false(st.loop, "bez pętli: %s" % w["id"])
+			assert_between(str(w["tekst"]).length() / st.get_length(), 8.0, 20.0, "długość pasuje do tekstu: %s" % w["id"])
+	assert_gt(id_wpisow.size(), 0)
+
+func test_glos_startuje_z_panelem_i_milknie_po_ok():
+	podlacz_atrape()
+	TutorialManager.zdarzenie("BOSS_SPAWNED", {"przygoda": "prolog_wies", "ma_ult": false})
+	assert_eq(Audio.mowi, "T09_champion")
+	assert_true(Audio._narrator.playing, "głos gra, choć scena stoi")
+	await wait_seconds(0.5)
+	assert_almost_eq(Audio._tlo, Audio.PRZYCISZENIE, 0.01, "muzyka ściszona")
+	ok()
+	assert_eq(Audio.mowi, "T09_pancerz", "OK przechodzi do następnej wypowiedzi")
+	await wait_seconds(0.3)
+	assert_true(Audio._narrator.playing, "wyciszanie poprzedniej nie ucina nowej")
+	assert_eq(Audio._narrator.volume_db, 0.0)
+	ok()
+	assert_eq(Audio.mowi, "")
+	await wait_seconds(0.5)
+	assert_false(Audio._narrator.playing, "po zamknięciu panelu cisza")
+	assert_almost_eq(Audio._tlo, 1.0, 0.01, "muzyka wraca")
+
+func test_wyjscie_ze_sceny_ucisza_a_brak_nagrania_nie_psuje_panelu():
+	podlacz_atrape()
+	TutorialManager.zdarzenie("HERO_DAMAGED", {"przygoda": "prolog_wies", "uid": 1})
+	assert_eq(Audio.mowi, "T04_zywotnosc")
+	TutorialManager.odlacz()
+	assert_eq(Audio.mowi, "")
+	assert_false(Audio.mow("odetta", "nie_ma_takiej"))

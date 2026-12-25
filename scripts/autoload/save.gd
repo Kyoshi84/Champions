@@ -13,6 +13,7 @@ var master_volume: float = 1.0
 var ambient_volume: float = 0.7
 var combat_volume: float = 0.9
 var ui_volume: float = 0.8
+var voice_volume: float = 1.0        # głos narratora (Odetta)
 var save_path: String = "user://champions_zapis.json"   # testy podmieniają ścieżkę
 
 func _ready() -> void:
@@ -94,11 +95,12 @@ func load_settings() -> void:
 		ambient_volume = float(d.get("otoczenie", ambient_volume))
 		combat_volume = float(d.get("walka", sfx_volume))
 		ui_volume = float(d.get("interfejs", minf(ui_volume, sfx_volume)))
+		voice_volume = float(d.get("glos", voice_volume))
 
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby, "efekty": efekty,
 			"drgania": drgania, "blyski": blyski, "glowna": master_volume,
-			"otoczenie": ambient_volume, "walka": combat_volume, "interfejs": ui_volume}))
+			"otoczenie": ambient_volume, "walka": combat_volume, "interfejs": ui_volume, "glos": voice_volume}))
 		f.close()
