@@ -38,7 +38,7 @@ func _ready() -> void:
 	pv.add_child(_btn("Pomiń prolog (od razu Koszary)", _potwierdz.bind(_pomin), false, "dalej"))
 	if Save.has_save():
 		pv.add_child(_btn("Osiągnięcia", _osiagniecia, false, "puchar"))
-	var bd := _btn("Dźwięk i muzyka", _ustawienia_dzwieku, false, "menu")
+	var bd := _btn("Dźwięk i efekty", _ustawienia_dzwieku, false, "menu")
 	bd.name = "btn_dzwiek"
 	pv.add_child(bd)
 	var bl := _btn(_liczby_txt(), _liczby, false, "gwiazda")
@@ -112,7 +112,7 @@ func _ustawienia_dzwieku() -> void:
 	cc.add_child(r)
 	var v := Gk.vb(12)
 	r.add_child(v)
-	v.add_child(Gk.naglowek("Dźwięk i muzyka", 24))
+	v.add_child(Gk.naglowek("Dźwięk i efekty", 24))
 	var suwaki := [["Głośność główna", "master_volume", ""], ["Muzyka", "music_volume", ""], ["Otoczenie", "ambient_volume", ""],
 		["Efekty walki", "combat_volume", "miecz_swist"], ["Interfejs", "ui_volume", "ui_klik"]]
 	for w in suwaki:
@@ -139,12 +139,51 @@ func _ustawienia_dzwieku() -> void:
 		h.add_child(sl)
 		h.add_child(proc)
 		v.add_child(h)
+	v.add_child(_efekty_walki())
 	var z := Gk.przycisk("Zamknij", func():
 		Save.save_settings()
 		layer.queue_free(), true, 200.0, 48.0)
 	z.name = "btn_zamknij_dzwiek"
 	z.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(z)
+
+const EFEKTY := ["pelne", "ograniczone", "minimalne"]
+const EFEKTY_OPIS := {"pelne": "pełne", "ograniczone": "ograniczone", "minimalne": "minimalne"}
+
+## Efekty walki: ilość drobin, drgania i rozbłyski ekranu, wejście do podglądu.
+func _efekty_walki() -> Control:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	var be := Gk.przycisk("", Callable(), false, 258.0, 44.0)
+	be.name = "btn_efekty"
+	var bd := Gk.przycisk("", Callable(), false, 258.0, 44.0)
+	bd.name = "btn_drgania"
+	var bb := Gk.przycisk("", Callable(), false, 258.0, 44.0)
+	bb.name = "btn_blyski"
+	var napisy := func():
+		be.text = "Grafika efektów: %s" % EFEKTY_OPIS[Save.efekty]
+		bd.text = "Drgania ekranu: %s" % ("tak" if Save.drgania else "nie")
+		bb.text = "Rozbłyski: %s" % ("pełne" if Save.blyski else "łagodne")
+	be.pressed.connect(func():
+		Save.efekty = EFEKTY[(EFEKTY.find(Save.efekty) + 1) % EFEKTY.size()]
+		napisy.call())
+	bd.pressed.connect(func():
+		Save.drgania = not Save.drgania
+		napisy.call())
+	bb.pressed.connect(func():
+		Save.blyski = not Save.blyski
+		napisy.call())
+	napisy.call()
+	var bl := Gk.przycisk("Podgląd efektów", func():
+		Save.save_settings()
+		main.go("vfx_lab"), false, 258.0, 44.0)
+	bl.name = "btn_vfx_lab"
+	for b in [be, bd, bb, bl]:
+		b.add_theme_font_size_override("font_size", 16)
+		g.add_child(b)
+	return g
 
 func _muzyka_txt() -> String:
 	return "Muzyka: %s" % ("włączona" if Save.music_volume > 0.01 else "wyłączona")

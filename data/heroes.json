@@ -292,6 +292,7 @@
         },
         {
           "id": "beczka_w_leb",
+          "fx": {"efekt": "cios_bossa"},
           "prog": 5,
           "typ": "co_n_atak",
           "nazwa": "Beczką w łeb",
@@ -467,6 +468,7 @@
         },
         {
           "id": "grad_strzal",
+          "fx": {"efekt": "deszcz_strzal"},
           "prog": 5,
           "typ": "co_n_atak",
           "nazwa": "Grad strzał",
@@ -631,6 +633,7 @@
         },
         {
           "id": "kula_ognia",
+          "fx": {"efekt": "wybuch"},
           "prog": 5,
           "typ": "co_n_atak",
           "nazwa": "Kula ognia",
@@ -1360,6 +1363,7 @@
         },
         {
           "id": "strzala_przeszywajaca",
+          "fx": {"efekt": "trafienie_strzala", "kolor": "tempo", "skala": 1.7, "intensywnosc": 2.5},
           "prog": 5,
           "typ": "co_n_atak",
           "nazwa": "Strzała przeszywająca",
@@ -1496,6 +1500,7 @@
       },
       "atak": {
         "nazwa": "Mroźny dech Ulryka",
+        "fx": {"kolor": "lod"},
         "typ": "magia",
         "bron": 3.5,
         "czas": 5.0,
@@ -1534,6 +1539,7 @@
         },
         {
           "id": "niezlomna_wiara",
+          "fx": {"kolor": "boski"},
           "prog": 5,
           "typ": "aura",
           "nazwa": "Niezłomna wiara",

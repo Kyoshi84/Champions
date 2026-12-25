@@ -33,6 +33,8 @@ func go(ekran: String, params: Dictionary = {}) -> void:
 			var k := BarracksScene.new()
 			k.start = params
 			n = k
+		"vfx_lab":
+			n = VfxLab.new()
 		_:
 			n = MenuScene.new()
 	n.set("main", self)

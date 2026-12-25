@@ -1,38 +1,7 @@
 class_name Fx
 extends RefCounted
-## Krótkie efekty wizualne: liczby obrażeń, pocisk z nieba gracza, pociski bohaterów, błyski.
-
-class Bolt extends Node2D:
-	var cel := Vector2.ZERO
-	var promien := 64.0
-	var t := 0.0
-	var kolor := Color(1.0, 0.85, 0.35)
-	func _process(delta: float) -> void:
-		t += delta
-		if t > 0.35:
-			queue_free()
-		queue_redraw()
-	func _draw() -> void:
-		var a := clampf(1.0 - t / 0.35, 0.0, 1.0)
-		var top := Vector2(cel.x + 90.0, cel.y - 520.0)
-		var pts := PackedVector2Array([top, top.lerp(cel, 0.35) + Vector2(-18, 0), top.lerp(cel, 0.7) + Vector2(14, 0), cel])
-		draw_polyline(pts, Color(kolor.r, kolor.g, kolor.b, a), 5.0)
-		draw_polyline(pts, Color(1, 1, 1, a), 2.0)
-		draw_arc(cel, promien * (0.4 + t * 1.8), 0, TAU, 28, Color(kolor.r, kolor.g, kolor.b, a * 0.8), 3.0)
-		draw_circle(cel, 12.0 * a, Color(1, 1, 0.8, a))
-
-class Ring extends Node2D:
-	var promien := 80.0
-	var t := 0.0
-	var kolor := Color(1, 0.6, 0.2)
-	func _process(delta: float) -> void:
-		t += delta
-		if t > 0.4:
-			queue_free()
-		queue_redraw()
-	func _draw() -> void:
-		var a := clampf(1.0 - t / 0.4, 0.0, 1.0)
-		draw_arc(Vector2.ZERO, promien * (0.3 + t * 1.75), 0, TAU, 32, Color(kolor.r, kolor.g, kolor.b, a), 4.0)
+## Drobne efekty wspólne: napisy, smuga doskoku, krew, monety, krąg bohatera, liczby, kałuża, cienie.
+## Czary, statusy, pociski i Ultimate rysuje VfxManager (scripts/vfx).
 
 static func tekst(parent: Node, pos: Vector2, txt: String, kol: Color, size: int = 20) -> void:
 	var l := Label.new()
@@ -50,73 +19,7 @@ static func tekst(parent: Node, pos: Vector2, txt: String, kol: Color, size: int
 	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.25)
 	tw.chain().tween_callback(l.queue_free)
 
-static func bolt(parent: Node, cel: Vector2, promien: float) -> void:
-	var b := Bolt.new()
-	b.cel = cel
-	b.promien = promien
-	b.z_index = 150
-	parent.add_child(b)
-
-static func ring(parent: Node, pos: Vector2, promien: float, kol: Color) -> void:
-	var r := Ring.new()
-	r.position = pos
-	r.promien = promien
-	r.kolor = kol
-	r.z_index = 140
-	parent.add_child(r)
-
-## czas = lot w sekundach; luk > 0 = rzut po łuku (bomba), z obrotem w powietrzu.
-static func pocisk(parent: Node, od: Vector2, do_: Vector2, tex_path: String, kol: Color, czas: float = 0.22, luk: float = 0.0) -> void:
-	var t := Art.tex(tex_path)
-	var n: Node2D
-	if t != null:
-		var s := Sprite2D.new()
-		s.texture = t
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.rotation = (do_ - od).angle()
-		n = s
-	else:
-		var p := Polygon2D.new()
-		p.polygon = PackedVector2Array([Vector2(-6, -3), Vector2(6, 0), Vector2(-6, 3)])
-		p.color = kol
-		p.rotation = (do_ - od).angle()
-		n = p
-	n.position = od
-	n.z_index = 130
-	parent.add_child(n)
-	var tw := n.create_tween()
-	if luk > 0.0:
-		var obrot := n.rotation
-		tw.tween_method(func(u: float):
-			n.position = od.lerp(do_, u) - Vector2(0, sin(u * PI) * luk)
-			n.rotation = obrot - u * TAU, 0.0, 1.0, czas)
-	else:
-		tw.tween_property(n, "position", do_, czas)
-	tw.tween_callback(n.queue_free)
-
-# ---------------------------------------------------------------- cięcie, smuga doskoku
-class Ciecie extends Node2D:
-	var t := 0.0
-	var w_lewo := false
-	func _process(delta: float) -> void:
-		t += delta
-		if t > 0.22:
-			queue_free()
-		queue_redraw()
-	func _draw() -> void:
-		var a := clampf(1.0 - t / 0.22, 0.0, 1.0)
-		var k := -1.0 if w_lewo else 1.0
-		var pts := PackedVector2Array()
-		var n := 14
-		for i in n + 1:          # sierp: łuk zewnętrzny i wewnętrzny
-			var kat := lerpf(-1.25, 1.25, float(i) / n)
-			pts.append(Vector2(cos(kat) * 46.0 * k, sin(kat) * 58.0))
-		for i in n + 1:
-			var kat := lerpf(1.25, -1.25, float(i) / n)
-			pts.append(Vector2((cos(kat) * 46.0 - 16.0 * cos(kat * 1.2)) * k, sin(kat) * 58.0))
-		draw_colored_polygon(pts, Color(0.92, 0.12, 0.08, a))
-		draw_polyline(pts.slice(0, n + 1), Color(1.0, 0.75, 0.6, a), 2.0)
-
+# ---------------------------------------------------------------- smuga doskoku
 class Smuga extends Node2D:
 	var od := Vector2.ZERO
 	var do_ := Vector2.ZERO
@@ -130,13 +33,6 @@ class Smuga extends Node2D:
 		var a := clampf(1.0 - t / 0.25, 0.0, 1.0) * 0.35
 		var n := (do_ - od).orthogonal().normalized() * 14.0
 		draw_colored_polygon(PackedVector2Array([od, do_ + n, do_ - n]), Color(1.0, 0.9, 0.7, a))
-
-static func ciecie(parent: Node, pos: Vector2, w_lewo: bool = false) -> void:
-	var c := Ciecie.new()
-	c.position = pos
-	c.w_lewo = w_lewo
-	c.z_index = 135
-	parent.add_child(c)
 
 static func smuga(parent: Node, od: Vector2, do_: Vector2) -> void:
 	var s := Smuga.new()

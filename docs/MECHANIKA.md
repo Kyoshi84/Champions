@@ -93,6 +93,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 | nowy typ przedmiotu w kramie | wpis w `data/items.json` → `generator.typy` + ikony w `assets/items/gen/` |
 | przedmiot legendarny | wpis w `data/items.json` → `legendarne.przedmioty` + ikona w `assets/items/legendarne/` |
 | inna muzyka | podmiana pliku w `assets/audio/music/` albo ścieżki w `data/music.json` |
+| efekt wizualny umiejętności | pole `"fx": {"efekt": "wybuch", "kolor": "klatwa", "skala": 1.2}` przy umiejętności w `heroes.json` / `enemies.json`; gotowy wpis kopiuje „Podgląd efektów” z menu |
 | inny efekt dźwiękowy | podmiana pliku `assets/audio/sfx/<nazwa>_<n>.ogg` (OGG, 44,1 kHz, mono); głośność, warianty, limit i priorytet w `data/audio.json`; spis w `docs/ZASOBY_DO_DOSTARCZENIA.md` |
 | pełna sylwetka bohatera | `assets/characters/<id>/sylwetka.png` + pole `sylwetka` w `data/heroes.json` (specyfikacja w `docs/ZASOBY_DO_DOSTARCZENIA.md`) |
 | nowa wersja gry | numer w pliku `VERSION` (semver) albo tag `vX.Y.Z`; hash buildu i data wpisują się same w CI (`tools/wersja.sh`) |
@@ -235,6 +236,23 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 Jeden węzeł między kręgami pod bohaterami a postaciami rysuje spłaszczone elipsy w punkcie stóp każdego aktora
 (pivot ze `sprite.json`). Rozmiar zależy od szerokości postaci, krawędź jest twarda jak w pixel arcie. Przy podskoku
 unosi się tylko sprite, a cień zostaje na ziemi i maleje. Poległy bohater nie ma cienia.
+
+## Efekty wizualne (`scripts/vfx/`, `data/vfx.json`, `assets/vfx/`)
+
+Animacja należy do rodzaju efektu, nie do postaci. Efekty tylko czytają zdarzenia walki - wynik jest taki sam z nimi i bez nich (test).
+
+- `VfxManager` - warstwy sceny, `odtworz(nazwa, postać albo punkt, fx)`, pociski ze śladem, puls aur, Ultimate, drgania, błysk, przyciemnienie.
+- `VfxPostac` - magia trzymająca się postaci. Pokazuje dokładnie te statusy, które ma `Actor.statusy`: nakładka na sylwetce
+  (`postac.gdshader`), płomienie i opary za postacią i przed nią, krąg runiczny, gwiazdki, bańka (`banka.gdshader`).
+- `VfxEfekt` - efekt jednorazowy z puli; stoi w świecie i sortuje się po Y razem z postaciami.
+- `VfxCzastki` - wszystkie drobiny w jednym węźle. `VfxBaner` - wejście Ultimate. `VfxLib` - dane, kolory, rysowanie klatek, walidacja.
+- Kolejność nadpisywania: definicja w `efekty` → pole `fx` umiejętności (albo `atak.fx` broni) → parametry z wywołania.
+  Podanie `kolor` barwi klatki w shaderze (jasność → rampa barwy), więc nowy kolor nie wymaga nowej grafiki.
+- Umiejętność bez `fx` dostaje efekt według rodzaju: wręcz z promieniem = szerokie cięcie, magia = wybuch magii, status = obraz statusu.
+- Ultimate: skutek (liczby, pasek HP, statusy) czeka na obraz - fala ognia dochodzi do wroga dokładnie wtedy, gdy spada mu życie.
+- Ustawienia gracza: menu -> Dźwięk i efekty (grafika efektów pełna / ograniczona / minimalna, drgania, rozbłyski).
+- Grafika: projekt PixelWright „Carroburg – VFX (próba)”; `tools/vfx_import.py` tnie taśmy klatek i liczy kręgi, poświatę i szum.
+  Część animacji pochodzi z biblioteki PixelWright (Sprite Fusion i Codixel, licencja MIT).
 
 ## Wersja gry
 

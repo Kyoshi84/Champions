@@ -456,7 +456,8 @@ func _atak(att: CUnit, cel: CUnit) -> void:
 			if o != cel and o.alive and Vector2(o.x - cel.x, o.y - cel.y).length() <= promien:
 				cele.append(o)
 	events.append({"typ": "atak", "od": att.uid, "do": cel.uid, "rodzaj": typ, "specjalny": str(specjalny.get("nazwa", "")),
-		"pocisk": str(att.atak.get("pocisk", "")), "dzwiek": str(att.atak.get("dzwiek", "hit")), "promien": promien, "seria": _seria + 1})
+		"pocisk": str(att.atak.get("pocisk", "")), "dzwiek": str(att.atak.get("dzwiek", "hit")), "promien": promien, "seria": _seria + 1,
+		"umiejetnosc": str(specjalny.get("id", ""))})
 	# A ciosów w cyklu, każdy zawsze trafia i ma własny rzut na krytyk (WW / US / Op)
 	_seria += 1
 	_akt_seria = _seria
@@ -565,7 +566,7 @@ func uzyj_ult(h: CUnit) -> bool:
 		return false
 	var u := h.ult
 	h.ult_cd = float(u.get("odnowienie", 60.0))
-	events.append({"typ": "ultimate", "uid": h.uid, "nazwa": str(u.get("nazwa", "")), "efekt": str(u.get("efekt", ""))})
+	events.append({"typ": "ultimate", "uid": h.uid, "nazwa": str(u.get("nazwa", "")), "efekt": str(u.get("efekt", "")), "umiejetnosc": str(u.get("id", ""))})
 	match str(u.get("efekt", "")):
 		"ogluszenie_wszystkich":
 			for e in enemies:

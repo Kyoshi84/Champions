@@ -21,7 +21,10 @@ var _t: float = 0.0
 var _petla: bool = true
 var _czas_jednorazowy: float = 0.4
 var hp: float = 1.0
-var pokaz_hp: bool = true
+var pokaz_hp: bool = true:
+	set(v):
+		pokaz_hp = v
+		_odswiez()
 var statusy: Array = []
 var wys: float = 100.0
 var _blysk: float = 0.0
@@ -46,28 +49,13 @@ var _progi: Dictionary = {}          # anim -> narastające czasy klatek [ms]
 var _hurt_cd: float = 0.0
 var _tw: Tween = null                # jedyny tween ruchu/śmierci - nowy zawsze zastępuje stary
 var _mat: ShaderMaterial = null
+var nakladka: Node2D = null          # pasek życia, ikony statusów, nazwa
+var vfx: VfxPostac = null            # magia na postaci - tworzona przez VfxManager przy pierwszym efekcie
+var zrodlo_vfx: VfxManager = null    # efekty sceny; null (np. karczma) = statusy tylko jako ikony
+var _blysk_kol: Color = Color.WHITE  # druga barwa migania po trafieniu (żywioł ciosu)
 
-## Błysk trafienia (sila/barwa) i „tonięcie” poległego: piksele poniżej linii ziemi (współrzędne świata) znikają,
-## a tuż nad nią ciało ciemnieje i czerwienieje od krwi.
-const SHADER_BLYSK := """shader_type canvas_item;
-uniform float sila = 0.0;
-uniform vec3 barwa = vec3(1.0);
-uniform float ziemia = 100000.0;
-varying float wy;
-void vertex() {
-	wy = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).y;
-}
-void fragment() {
-	if (wy > ziemia) {
-		discard;
-	}
-	vec4 c = texture(TEXTURE, UV);
-	vec3 k = mix(c.rgb, barwa, sila);
-	float mokro = clamp(1.0 - (ziemia - wy) / 7.0, 0.0, 1.0);
-	k = mix(k, vec3(0.32, 0.02, 0.03), mokro * 0.75);
-	COLOR = vec4(k, c.a) * COLOR;
-}
-"""
+## Shader sylwetki: błysk trafienia, „tonięcie” poległego i magia nałożona na postać (assets/vfx/postac.gdshader).
+const SHADER := "res://assets/vfx/postac.gdshader"
 static var _shader: Shader = null
 
 func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String, wrog_: bool, boss_: bool = false) -> void:
@@ -105,14 +93,18 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 		spr.offset = -_piv
 		_ustaw_odbicie()
 		if _shader == null:
-			_shader = Shader.new()
-			_shader.code = SHADER_BLYSK
+			_shader = load(SHADER)
 		_mat = ShaderMaterial.new()
 		_mat.shader = _shader
+		_mat.set_shader_parameter("szum", VfxLib.tex("szum"))
 		# trafiony wróg błyska na biało, trafiony bohater na czerwono
 		_mat.set_shader_parameter("barwa", Vector3(1, 1, 1) if wrog else Vector3(1.0, 0.25, 0.2))
 		spr.material = _mat
 		add_child(spr)
+	nakladka = Node2D.new()          # pasek życia nad efektami: płomienie nie mogą go zasłonić
+	nakladka.name = "nakladka"
+	nakladka.draw.connect(_rysuj_nakladke)
+	add_child(nakladka)
 	pokaz_etykiete = wrog
 	play("idle")
 
@@ -217,6 +209,9 @@ func _process(delta: float) -> void:
 		_blysk = maxf(0.0, _blysk - delta * 7.0)
 		if _mat != null:
 			_mat.set_shader_parameter("sila", minf(1.0, _blysk * 1.6))
+			# miganie: biel, barwa ciosu, biel, barwa
+			var k := Color.WHITE if int(_blysk * 6.0) % 2 == 1 else _blysk_kol
+			_mat.set_shader_parameter("barwa", Vector3(k.r, k.g, k.b))
 	if _wstrzas > 0.0:
 		_wstrzas = maxf(0.0, _wstrzas - delta * 6.0 * tempo)
 	if spr == null:
@@ -275,8 +270,8 @@ func _poza() -> Array:
 
 ## Bezpośrednie trafienie: błysk, odrzut tułowia i - jeśli postać nie jest w trakcie ciosu - klatki bólu.
 ## Boss reaguje tylko na mocne ciosy, a między reakcjami jest przerwa, żeby przy ×3 nikt nie drgał bez końca.
-func oberwij(mocno: bool = false) -> void:
-	blysk()
+func oberwij(mocno: bool = false, kol: Color = Color.TRANSPARENT) -> void:
+	blysk(kol)
 	if martwy or (boss and not mocno):
 		return
 	if _hurt_cd > 0.0 and not mocno:
@@ -286,16 +281,20 @@ func oberwij(mocno: bool = false) -> void:
 	if anims.has("hurt") and anim in ["idle", "walk"] and not w_doskoku:
 		play("hurt", false, 0.24)
 
-func blysk() -> void:
+## kol = barwa żywiołu; bez niej wróg miga na biało, a bohater na czerwono.
+func blysk(kol: Color = Color.TRANSPARENT) -> void:
 	_blysk = 1.0
+	_blysk_kol = kol if kol.a > 0.0 else (Color.WHITE if wrog else Color(1.0, 0.25, 0.2))
 
 func ustaw(hp_: float, statusy_: Array, akt: float = 0.0, maks: float = 0.0) -> void:
 	if absf(hp_ - hp) > 0.001 or statusy_ != statusy or absf(akt - hp_akt) > 0.4:
 		hp = hp_
+		if statusy_ != statusy and zrodlo_vfx != null and not martwy:
+			zrodlo_vfx.postac(self).ustaw_statusy(statusy_)
 		statusy = statusy_
 		hp_akt = akt
 		hp_max = maks
-		queue_redraw()
+		_odswiez()
 
 func _nowy_tween() -> Tween:
 	if _tw != null and _tw.is_valid():
@@ -353,7 +352,9 @@ func polegnij(po_upadku: Callable, tonie_s: float = 5.0) -> void:
 	martwy = true
 	pokaz_hp = false
 	_wyzeruj_ruch()
-	queue_redraw()
+	if vfx != null:
+		vfx.wyczysc()
+	_odswiez()
 	var ma_smierc := anims.has("death")
 	var grubosc := float(ph.get("w", 46))
 	var tw := _nowy_tween()          # przerywa też trwający doskok - ciało zostaje tam, gdzie padło
@@ -382,7 +383,9 @@ func umrzyj() -> void:
 	martwy = true
 	pokaz_hp = false
 	_wyzeruj_ruch()
-	queue_redraw()
+	if vfx != null:
+		vfx.wyczysc()
+	_odswiez()
 	var k := 1.0 / maxf(tempo, 0.1)
 	var tw := _nowy_tween()
 	if anims.has("death"):
@@ -417,7 +420,12 @@ func wstan(pole: Vector2) -> void:
 		_mat.set_shader_parameter("ziemia", 100000.0)
 	anim = ""
 	play("idle")
+	_odswiez()
+
+func _odswiez() -> void:
 	queue_redraw()
+	if nakladka != null:
+		nakladka.queue_redraw()
 
 func _draw() -> void:
 	var w := float(ph.get("w", 40))
@@ -446,11 +454,13 @@ func _draw() -> void:
 		if anim == "attack":
 			draw_line(Vector2(kier * w * 0.5, -wys * 0.6), Vector2(kier * (w * 0.5 + 46), -wys * 0.75), Color(0.9, 0.9, 0.85), 4)
 		draw_set_transform(Vector2.ZERO)
+
+func _rysuj_nakladke() -> void:
 	if pokaz_hp:
 		var bw := 86.0 if boss else 46.0
 		var by := -wys - (22.0 if spr == null else 14.0)
-		draw_rect(Rect2(-bw * 0.5 - 1, by - 1, bw + 2, 8), Color(0.03, 0.02, 0.02))
-		draw_rect(Rect2(-bw * 0.5, by, bw * clampf(hp, 0.0, 1.0), 6), Color(0.75, 0.16, 0.13) if wrog else Color(0.35, 0.72, 0.28))
+		nakladka.draw_rect(Rect2(-bw * 0.5 - 1, by - 1, bw + 2, 8), Color(0.03, 0.02, 0.02))
+		nakladka.draw_rect(Rect2(-bw * 0.5, by, bw * clampf(hp, 0.0, 1.0), 6), Color(0.75, 0.16, 0.13) if wrog else Color(0.35, 0.72, 0.28))
 		var sx := -bw * 0.5
 		for s in statusy:
 			var kol := Color(1, 0.9, 0.2)
@@ -463,25 +473,25 @@ func _draw() -> void:
 				"trucizna": kol = Color(0.45, 0.95, 0.25)
 			if str(s) == "trucizna":          # zielona kropla jadu, większa od zwykłych znaczników
 				var c := Vector2(sx + 5, by - 7)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(4.5, -1), c + Vector2(-4.5, -1)]), Color(0.05, 0.12, 0.03))
-				draw_circle(c + Vector2(0, 1), 5.5, Color(0.05, 0.12, 0.03))
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6.5), c + Vector2(3.6, -0.5), c + Vector2(-3.6, -0.5)]), kol)
-				draw_circle(c + Vector2(0, 1), 4.2, kol)
-				draw_circle(c + Vector2(-1.4, 0), 1.2, Color(0.85, 1.0, 0.7))
+				nakladka.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(4.5, -1), c + Vector2(-4.5, -1)]), Color(0.05, 0.12, 0.03))
+				nakladka.draw_circle(c + Vector2(0, 1), 5.5, Color(0.05, 0.12, 0.03))
+				nakladka.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6.5), c + Vector2(3.6, -0.5), c + Vector2(-3.6, -0.5)]), kol)
+				nakladka.draw_circle(c + Vector2(0, 1), 4.2, kol)
+				nakladka.draw_circle(c + Vector2(-1.4, 0), 1.2, Color(0.85, 1.0, 0.7))
 				sx += 12.0
 				continue
-			draw_rect(Rect2(sx, by - 10, 8, 8), kol)
+			nakladka.draw_rect(Rect2(sx, by - 10, 8, 8), kol)
 			sx += 10.0
 	if pokaz_etykiete and pokaz_hp and hp_max > 0.0:
 		var f := Gk.f_gruby()
 		var n := etykieta
 		var nw := f.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string_outline(f, Vector2(-nw * 0.5, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.02, 0.01, 0.01, 0.9))
-		draw_string(f, Vector2(-nw * 0.5, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.95, 0.88, 0.75))
+		nakladka.draw_string_outline(f, Vector2(-nw * 0.5, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.02, 0.01, 0.01, 0.9))
+		nakladka.draw_string(f, Vector2(-nw * 0.5, 15), n, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.95, 0.88, 0.75))
 		var t := "%d / %d" % [ceili(hp_akt), roundi(hp_max)]
 		var tw2 := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string_outline(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.02, 0.01, 0.01, 0.9))
-		draw_string(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.45, 0.4))
+		nakladka.draw_string_outline(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color(0.02, 0.01, 0.01, 0.9))
+		nakladka.draw_string(f, Vector2(-tw2 * 0.5, 29), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.95, 0.45, 0.4))
 
 ## Prostokąt (w układzie rodzica) paska życia - cel złotej strzałki samouczka.
 func rect_paska_hp() -> Rect2:

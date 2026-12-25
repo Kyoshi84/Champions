@@ -43,6 +43,7 @@ var start_plansza: int = -1       # od której planszy zacząć (prolog: 1 - kar
 var _widziani: Dictionary = {}    # uid wrogów, którzy już weszli na ekran (zdarzenia samouczka)
 var _ranny_zgloszony: bool = false
 const LICZNIK := Vector2(34, 30)  # dokąd lecą monety
+var vfx: VfxManager               # czary, statusy na postaciach, aury, wstrząsy - sama warstwa obrazu
 var liczby: Fx.Liczby             # jedna warstwa wszystkich liczb obrażeń i leczenia
 var _dot: Dictionary = {}         # "uid:rodzaj" -> suma obrażeń od ognia / trucizny / krwawienia, zrzucana co 0,5 s
 var _dot_t: float = 0.0
@@ -80,12 +81,14 @@ func _ready() -> void:
 	add_child(world)
 	liczby = Fx.Liczby.new()
 	add_child(liczby)
+	vfx = VfxManager.dodaj(self, world)
 	heroes = Game.arena_druzyna() if arena_id != "" else Game.druzyna(adv)
 	for h in heroes:
 		h.uid = 100 + h.slot
 		var a := Actor.new()
 		world.add_child(a)
 		a.setup(str(h.def.get("grafika", "")), "east", h.def.get("placeholder", {}), h.nazwa, false)
+		a.zrodlo_vfx = vfx
 		a.position = Vector2(h.x, h.y)
 		aktorzy[h.uid] = a
 		dom[h.uid] = a.position
@@ -164,6 +167,8 @@ func _start(idx: int) -> void:
 		if uid >= 1000:          # niedobitki z poprzedniej planszy rozpierzchają się
 			var stary: Actor = aktorzy[uid]
 			stary.pokaz_hp = false
+			if stary.vfx != null:
+				stary.vfx.wyczysc()
 			var tw := stary.create_tween()
 			tw.set_parallel(true)
 			tw.tween_property(stary, "position:x", stary.position.x + 260.0, 0.6)
@@ -204,6 +209,7 @@ func _start(idx: int) -> void:
 func _przesun_ziemie(dx: float) -> void:
 	bg.przesun(dx)
 	slady.przesun(dx)
+	vfx.przesun(dx)
 	for p in polegli:
 		var akt: Actor = p[0]
 		var kal: Fx.Kaluza = p[1]
@@ -278,6 +284,7 @@ func _pokaz_obrazenia(lista: Array) -> void:
 
 func _process(delta: float) -> void:
 	_zegar += delta
+	vfx.tempo = tempo
 	_wykonaj_plan(delta)
 	_dot_t += delta
 	if _dot_t >= 0.5:
@@ -405,6 +412,7 @@ func _polegl(uid: int, a: Actor) -> void:
 ## „Spróbuj ponownie”: polegli wstają, ciała i kałuże znikają.
 func _wskrzes_widok() -> void:
 	_wykonaj_plan(INF)        # nic spóźnionego nie może dosięgnąć postaci, które właśnie wstały
+	vfx.wyczysc()
 	for p in polegli:
 		if is_instance_valid(p[1]):
 			p[1].queue_free()
@@ -450,6 +458,7 @@ func _aktor_wroga(e: CUnit) -> Actor:
 	var a := Actor.new()
 	world.add_child(a)
 	a.setup(str(e.def.get("grafika", "")), "west", e.def.get("placeholder", {}), e.nazwa, true, e.boss)
+	a.zrodlo_vfx = vfx
 	a.position = Vector2(e.x, e.y)
 	if e.def.has("odcien") and a.spr != null:      # wariant wroga na tej samej grafice (np. Szczur Truciciel)
 		a.spr.modulate = Art.col(str(e.def["odcien"]))
@@ -527,9 +536,15 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		return 0.0
 	var k := 1.0 / maxf(tempo, 0.1)
 	var wrecz := str(ev["rodzaj"]) == "wrecz"
+	var od_boss := od.boss
 	var trafi := 0.0
 	od.tempo = tempo
 	od.strzela = not wrecz
+	var w_lewo := id_od >= 1000
+	var bron_fx: Dictionary = atakujacy.atak.get("fx", {}) if atakujacy != null else {}
+	var um := _umiejetnosc(atakujacy, str(ev.get("umiejetnosc", "")))
+	if atakujacy != null and not w_lewo:
+		vfx.puls_aury(atakujacy, heroes, dom)
 	if wrecz and id_od < 1000 and a != null and not od.w_doskoku:
 		# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
 		var przy := a.position + Vector2(-52, 2)
@@ -543,8 +558,8 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		_za(maxf(0.0, trafi - 0.15 * k), func(): Audio.play(dz[0]))          # świst ostrza tuż przed klatką trafienia
 		_za(trafi, func():
 			_dzwiek_trafienia(str(dz[1]), cel_uid)
-			if id_od < 1000 and is_instance_valid(a):
-				Fx.ciecie(self, a.position + Vector2(-6, -a.wys * 0.5)))
+			if is_instance_valid(a) and um.is_empty():
+				vfx.odtworz("ciecie" if not w_lewo else "cios", a, bron_fx if not w_lewo else {"skala": 1.3 if od_boss else 0.8}, w_lewo))
 	elif a != null:
 		# pocisk wylatuje w chwili wypuszczenia, skutek dopiero po dolocie
 		var lot := 0.22 * k
@@ -553,20 +568,46 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 			lot = 0.34 * k
 		var kol := Color(0.5, 1.0, 0.4) if str(ev["rodzaj"]) == "magia" else Color(0.9, 0.9, 0.8)
 		var tex := str(ev["pocisk"])
+		var magia := str(ev["rodzaj"]) == "magia"
+		var poc: Dictionary = Data.vfx.get("pociski", {}).get(tex.get_file(), {})
+		var kol_poc: Variant = bron_fx.get("kolor", poc.get("kolor", "stal"))
 		_za(trafi, func():
 			Audio.play(dz[0])                    # cięciwa / rzut / czar w chwili wypuszczenia
 			if is_instance_valid(od) and is_instance_valid(a):
-				Fx.pocisk(self, od.position + Vector2(0, -od.wys * 0.6), a.position + Vector2(0, -a.wys * 0.5), tex, kol, lot, luk))
+				if magia:
+					vfx.odtworz("rzucenie", od, {"kolor": kol_poc})
+				vfx.pocisk(od.position + Vector2(0, -od.wys * 0.6), a.position + Vector2(0, -a.wys * 0.5), tex, lot, luk, kol, bron_fx.get("kolor", null)))
 		trafi += lot
+		if um.is_empty() or float(ev["promien"]) <= 0.0:
+			_za(trafi, func():
+				if is_instance_valid(a):
+					vfx.odtworz(str(bron_fx.get("efekt", poc.get("trafienie", "cios"))), a, {"kolor": kol_poc} if bron_fx.has("kolor") else {}, w_lewo))
 		_za(trafi, func(): _dzwiek_trafienia(str(dz[1]), cel_uid))       # wbicie, wybuch, wyładowanie po dolocie
 	if str(ev["specjalny"]) != "":
 		Fx.tekst(self, od.position + Vector2(0, -od.wys - 30), str(ev["specjalny"]) + "!", UiKit.GOLD, 20)
-		var promien := float(ev["promien"])
-		if promien > 0.0 and a != null:
-			_za(trafi, func():
-				if is_instance_valid(a):
-					Fx.ring(self, a.position + Vector2(0, -20), promien, Color(1.0, 0.6, 0.2)))
+		if a != null:
+			# umiejętność: efekt z pola "fx" albo domyślny dla rodzaju ataku; obszar rośnie razem z promieniem z mechaniki
+			var promien := float(ev["promien"])
+			var domyslny := "wybuch_magii"
+			if wrecz:
+				domyslny = "ciecie_szerokie" if not w_lewo else "cios_bossa"
+			elif str(ev["rodzaj"]) == "dystans":
+				domyslny = "wybuch_bomby"
+			for f in VfxLib.lista_fx(um, domyslny):
+				if promien > 0.0:
+					f["promien_x"] = promien / 118.0
+				_za(trafi, func():
+					if is_instance_valid(a):
+						vfx.odtworz(str(f["efekt"]), a, f, w_lewo))
 	return trafi
+
+func _umiejetnosc(u: CUnit, id: String) -> Dictionary:
+	if u == null or id == "":
+		return {}
+	for s in u.skills:
+		if str(s.get("id", "")) == id:
+			return s
+	return {}
 
 ## Dźwięk trafienia; „auto” wybiera tarczę, pancerz metalowy albo ciało według celu.
 func _dzwiek_trafienia(nazwa: String, cel_uid: int) -> void:
@@ -577,15 +618,22 @@ func _dzwiek_trafienia(nazwa: String, cel_uid: int) -> void:
 		nazwa = Audio.trafienie_wg_celu(c.pancerz if c != null else 0.0, c != null and c.status("tarcza") > 0.0)
 	Audio.play(nazwa)
 
-## Trafienie widoczne na ekranie: błysk i odrzut postaci, krew albo okrzyk bólu.
-func _pokaz_trafienie(uid: int, dot: bool, kryt: bool) -> void:
+## Trafienie widoczne na ekranie: miganie barwą żywiołu, odrzut postaci, krew albo okrzyk bólu, krytyk z rozbłyskiem.
+func _pokaz_trafienie(uid: int, rodzaj: String, kryt: bool) -> void:
 	var a := _aktor(uid)
 	if a == null:
 		return
-	if dot:
-		a.blysk()          # ogień i trucizna tylko błyskają - postać nie zatacza się co sekundę
+	var kol: Color = KOLOR_RODZAJU[rodzaj] if rodzaj in DOT or rodzaj in ["magia", "strzal"] else Color.TRANSPARENT
+	if rodzaj in DOT:
+		a.blysk(kol)       # ogień i trucizna tylko błyskają - postać nie zatacza się co sekundę
 	else:
-		a.oberwij(kryt)
+		a.oberwij(kryt, kol)
+		if a.statusy.has("tarcza") and a.vfx != null:
+			a.vfx.traf_tarcze(uid < 1000)
+		elif rodzaj in ["wrecz", "dystans"] and (kryt or randf() < 0.6):
+			vfx.odtworz("krew", a, {"skala": 1.5 if kryt else 1.0}, uid < 1000)
+		if kryt:
+			vfx.odtworz("krytyk", a, {}, uid < 1000)
 	if uid < 1000:
 		Audio.play("hurt")
 		if not _ranny_zgloszony:
@@ -605,6 +653,15 @@ func _pokaz_smierc(uid: int, a: Actor, team: int) -> void:
 	var j := _jednostka(uid)
 	Audio.play(Audio.dzwiek_smierci(j.id if j != null else "", a.boss))
 	slady.dodaj(a.position + Vector2(8, 4), 26.0 if a.boss else randf_range(11.0, 16.0))
+	# ostatni status wybucha razem z wrogiem: płonący eksploduje, zatruty rozpływa się w chmurze
+	if a.boss:
+		vfx.odtworz("wybuch_magii", a, {"kolor": "krew", "skala": 1.3, "intensywnosc": 1.6})
+	elif a.statusy.has("podpalenie"):
+		vfx.odtworz("wybuch_maly", a)
+	elif a.statusy.has("trucizna"):
+		vfx.odtworz("wybuch_trucizny", a)
+	else:
+		vfx.czastki.rozsyp("lza", a.position + Vector2(0, -a.wys * 0.4), vfx.ile(9), 170.0, VfxLib.kolor("krew"), Vector2(20, 20))
 	a.umrzyj()
 
 func _zdarzenia() -> void:
@@ -612,27 +669,41 @@ func _zdarzenia() -> void:
 		return
 	var kiedy: Dictionary = {}       # numer serii ciosów -> za ile sekund trafi
 	var grupy: Dictionary = {}       # za ile sekund -> obrażenia do pokazania razem
+	var ult := {}                    # trwające w tej paczce Ultimate: {efekt, start, cele, skad}
+	var ulty: Array = []
+	var k := 1.0 / clampf(tempo, 1.0, 2.0)
 	var opoznienie := 0.0            # skutki trafienia (śmierć, złoto, status) idą zaraz po jego obrażeniach
 	for ev in sim.events:
 		var uid := int(ev.get("uid", ev.get("do", 0)))
 		var a := _aktor(uid)
 		match str(ev["typ"]):
 			"atak":
+				ult = {}
 				opoznienie = _pokaz_atak(ev, a)
 				kiedy[int(ev.get("seria", 0))] = opoznienie
 			"obrazenia":
 				opoznienie = float(kiedy.get(int(ev.get("seria", 0)), 0.0))
+				if not ult.is_empty() and int(ev.get("seria", 0)) == 0 and not str(ev.get("rodzaj", "")) in DOT:
+					opoznienie = _cel_ult(ult, uid, a, k)
 				if not grupy.has(opoznienie):
 					grupy[opoznienie] = []
 				grupy[opoznienie].append(ev)
 				if opoznienie > 0.0 and _zegar >= float(_czeka.get(uid, 0.0)):
 					_czeka[uid] = _zegar + opoznienie
-				_za(opoznienie, _pokaz_trafienie.bind(uid, str(ev.get("rodzaj", "")) in DOT, bool(ev.get("krytyk", false))))
+				_za(opoznienie, _pokaz_trafienie.bind(uid, str(ev.get("rodzaj", "")), bool(ev.get("krytyk", false))))
 			"leczenie":
 				if a != null and float(ev["ile"]) >= 1.0:
-					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 21, false, true)
-					Audio.play("leczenie")
+					var od_ult := not ult.is_empty()
+					opoznienie = _cel_ult(ult, uid, a, k) if od_ult else 0.0
+					var ile_hp := "+%d" % roundi(float(ev["ile"]))
+					_za(opoznienie, func():
+						if is_instance_valid(a):
+							_liczba(a, ile_hp, Color(0.42, 1.0, 0.5), 21, false, true)
+							vfx.odtworz("leczenie", a, {"kolor": "zloto"} if od_ult else {})
+						Audio.play("leczenie"))
 			"status":
+				if not ult.is_empty():
+					opoznienie = _cel_ult(ult, uid, a, k)
 				var dzs := str(Audio.cfg.get("statusy", {}).get(str(ev.get("status", "")), ""))
 				if dzs != "":
 					_za(opoznienie, func(): Audio.play(dzs))
@@ -659,15 +730,22 @@ func _zdarzenia() -> void:
 						Audio.play("coin", 1.0 + randf() * 0.3), tempo))
 			"strzal":
 				opoznienie = 0.0
-				Fx.bolt(self, Vector2(float(ev["x"]), float(ev["y"])), float(Data.balance.get("strzal_gracza", {}).get("promien", 64)))
+				ult = {}
+				vfx.odtworz("piorun", Vector2(float(ev["x"]), float(ev["y"])))
 				Audio.play("piorun")
 			"ultimate":
-				if a != null:
-					Fx.tekst(self, a.position + Vector2(0, -a.wys - 40), str(ev["nazwa"]) + "!", UiKit.RED, 30)
-					Fx.ring(self, a.position + Vector2(0, -40), 420.0, Color(1.0, 0.3, 0.2))
+				var kto := _jednostka(uid)
+				var ef := str(ev["efekt"])
+				ult = {"efekt": ef, "start": 0.0, "cele": [], "skad": a.position if a != null else Vector2(400, 480), "fx": {}}
+				if kto != null:
+					ult["start"] = vfx.ultimate(kto, a, str(ev["nazwa"]), ef)
+					var fxl := VfxLib.lista_fx(kto.ult, "")
+					ult["fx"] = fxl[0] if not fxl.is_empty() else {}
+				ulty.append(ult)
 				Audio.play("ultimate")
 			"furia":
 				if a != null:
+					vfx.odtworz("moc", a, {"skala": 1.4, "intensywnosc": 1.5})
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 40), "FURIA %d" % int(ev["stopien"]), Color(1.0, 0.2, 0.2), 26)
 			"skok":
 				if a != null:
@@ -677,7 +755,19 @@ func _zdarzenia() -> void:
 					Fx.tekst(self, a.position + Vector2(0, -a.wys - 10), "Skok!", Color(1.0, 0.5, 0.4), 20)
 	for o in grupy:
 		_za(o, _pokaz_obrazenia.bind(grupy[o]))
+	for u in ulty:
+		_za(float(u["start"]) * k, func():
+			vfx.skutek_ultimate(u["efekt"], u["skad"], u["cele"], u["fx"]))
 	sim.events.clear()
+
+## Skutek Ultimate dla jednego celu: za ile sekund go dosięgnie. Do tego czasu pasek HP i statusy czekają.
+func _cel_ult(u: Dictionary, uid: int, a: Actor, k: float) -> float:
+	var x := a.position.x if a != null else 640.0
+	var t := (float(u["start"]) + VfxManager.opoznienie_celu(u["efekt"], x)) * k
+	if a != null and not (u["cele"] as Array).has(a):
+		u["cele"].append(a)
+	_czeka[uid] = maxf(float(_czeka.get(uid, 0.0)), _zegar + t)
+	return t
 
 # ---------------------------------------------------------------- HUD
 func _buduj_hud() -> void:

@@ -53,6 +53,7 @@
       },
       "atak": {
         "nazwa": "Kula trującego wiatru",
+        "fx": {"efekt": "wybuch_trucizny", "kolor": "trucizna"},
         "typ": "dystans",
         "bron": 2.0,
         "czas": 5.0,
@@ -348,6 +349,7 @@
       "umiejetnosci": [
         {
           "id": "piesc_chaosu",
+          "fx": {"efekt": "wybuch_magii", "kolor": "krew"},
           "prog": 1,
           "typ": "co_n_atak",
           "nazwa": "Pięść Chaosu",

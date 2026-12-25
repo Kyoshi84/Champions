@@ -5,6 +5,9 @@ const SETTINGS_PATH := "user://champions_ustawienia.json"
 
 var music_volume: float = 0.8
 var liczby: String = "wszystkie"     # liczby obrażeń: wszystkie | krytyki (krytyki i leczenie) | brak
+var efekty: String = "pelne"         # efekty walki: pelne | ograniczone (mniej drobin) | minimalne (same statusy i trafienia)
+var drgania: bool = true             # drgnięcie ekranu przy mocnych ciosach
+var blyski: bool = true              # pełne rozbłyski; wyłączone = łagodne
 var sfx_volume: float = 0.9          # starszy zbiorczy suwak efektów - przy odczycie przenoszony na walkę i interfejs
 var master_volume: float = 1.0
 var ambient_volume: float = 0.7
@@ -81,6 +84,11 @@ func load_settings() -> void:
 	if d is Dictionary:
 		music_volume = float(d.get("music", music_volume))
 		liczby = str(d.get("liczby", liczby))
+		efekty = str(d.get("efekty", efekty))
+		if not efekty in ["pelne", "ograniczone", "minimalne"]:
+			efekty = "pelne"
+		drgania = bool(d.get("drgania", drgania))
+		blyski = bool(d.get("blyski", blyski))
 		sfx_volume = float(d.get("sfx", sfx_volume))
 		master_volume = float(d.get("glowna", master_volume))
 		ambient_volume = float(d.get("otoczenie", ambient_volume))
@@ -90,6 +98,7 @@ func load_settings() -> void:
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby, "glowna": master_volume,
+		f.store_string(JSON.stringify({"music": music_volume, "sfx": sfx_volume, "liczby": liczby, "efekty": efekty,
+			"drgania": drgania, "blyski": blyski, "glowna": master_volume,
 			"otoczenie": ambient_volume, "walka": combat_volume, "interfejs": ui_volume}))
 		f.close()

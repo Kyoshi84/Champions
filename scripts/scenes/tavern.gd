@@ -19,6 +19,7 @@ var kufel: Sprite2D
 var lbl_licznik: Label
 var panel_przygody: PanelPrzygody
 var aktywna: bool = false
+var vfx: VfxManager
 var _etap: int = -1
 const PRZYGODA := "prolog_wies"   # karczma to plansza 0 tej przygody
 var py: float = 600.0
@@ -35,6 +36,7 @@ func _ready() -> void:
 	world = Node2D.new()
 	world.y_sort_enabled = true
 	add_child(world)
+	vfx = VfxManager.dodaj(self, world)
 	var folder := "res://assets/levels/karczma/props"
 	# karczmarz za ladą (lada zasłania go od pasa w dół)
 	barman = Actor.new()
@@ -139,7 +141,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var pos: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
 		if sim.strzal(pos.x):
 			Audio.play("lightning", 1.4)
-			Fx.bolt(self, Vector2(pos.x, py - 46.0), float(cfg.get("strzal", {}).get("promien", 115)))
+			vfx.odtworz("piorun", Vector2(pos.x, py))
 
 func _process(delta: float) -> void:
 	if aktywna:

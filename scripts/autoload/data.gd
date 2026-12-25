@@ -7,6 +7,7 @@ var enemies: Dictionary = {}
 var adventures: Dictionary = {}
 var tutorial: Dictionary = {}     # data/tutorial.json - narratorzy i podpowiedzi samouczka
 var audio: Dictionary = {}        # data/audio.json - efekty dźwiękowe, aliasy, dźwięki ataków, otoczenie
+var vfx: Dictionary = {}          # data/vfx.json - efekty wizualne walki
 var items: Dictionary = {}
 var music: Dictionary = {}
 var art: Dictionary = {}
@@ -29,6 +30,7 @@ func load_all() -> void:
 	arena = _load("arena")
 	tutorial = _load("tutorial")
 	audio = _load("audio")
+	vfx = _load("vfx")
 
 func _load(n: String) -> Dictionary:
 	var path := "res://data/%s.json" % n

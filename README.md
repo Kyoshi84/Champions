@@ -33,6 +33,7 @@ Zygfryd (Najwyższy Kapłan Ulryka — aury wzmacniające i chroniące przed cza
 | `data/` | **wszystkie liczby i treści**: bohaterowie, wrogowie, przygody, przedmioty, balans, muzyka, grafika poziomów |
 | `scripts/core/` | mechanika bez grafiki: zasady WFRP, walka, formacja, progresja, minigra karczmy |
 | `scripts/scenes/` | ekrany: menu, karczma, bitwa, Koszary |
+| `scripts/vfx/` | czary, statusy, aury, pociski, Ultimate (dane w `data/vfx.json`) |
 | `scripts/view/` | rysowanie: tła warstwowe, postacie, efekty, wygląd interfejsu |
 | `assets/` | grafika i muzyka (muzyka i postacie przeniesione z projektu Hufduhof) |
 | `tests/` | testy automatyczne (GUT) |

@@ -1,0 +1,213 @@
+{
+  "_opis": "Efekty wizualne walki. Animacja należy do rodzaju efektu, nie do postaci. 'arkusze' = klatki w assets/vfx (generator: tools/vfx_import.py; pivot liczony od przyciętej klatki). 'efekty' = gotowe kompozycje: czesci (klatki), fala (pierścień uderzeniowy), swiatlo (poświata), czastki, drganie (px), blysk (cały ekran), nakladka (magia na sylwetce celu). Umiejętność nadpisuje efekt polem \"fx\": {\"efekt\": \"wybuch\", \"kolor\": \"klatwa\", \"skala\": 1.2, \"intensywnosc\": 1, \"opoznienie\": 0, \"przesuniecie\": [0, 0]}; lista = kilka efektów naraz, false = bez efektu. Kolory: hex albo nazwa z 'paleta'. Podgląd: menu -> Dźwięk i efekty -> Podgląd efektów.",
+  "ustawienia": { "limit_czastek": 320, "limit_efektow": 64, "puls_aury_co_s": 1.4, "krok_ult_s": 0.42 },
+  "paleta": {
+    "ogien": "#ff7a1c", "trucizna": "#74e03a", "lod": "#62b4ff", "klatwa": "#9a3cf0", "boski": "#ffd257",
+    "krew": "#d0161e", "ochrona": "#4c94ff", "odpornosc": "#cfe4ff", "furia": "#ff3a26", "tempo": "#ffa22c",
+    "leczenie": "#52e878", "spaczen": "#58f07a", "stal": "#dfe8f4", "piorun": "#8fc4ff", "kurz": "#b09a7c", "zloto": "#ffc83c"
+  },
+  "arkusze": {
+    "plomien":        { "w": 27, "h": 62, "kolumny": 8, "klatki": 8, "pivot": [13, 60], "fps": 13, "petla": true },
+    "plomien_maly":   { "w": 13, "h": 29, "kolumny": 8, "klatki": 8, "pivot": [6, 28], "fps": 13, "petla": true },
+    "slup_ognia":     { "w": 59, "h": 138, "kolumny": 10, "klatki": 10, "pivot": [29, 134], "fps": 15, "petla": true },
+    "eksplozja":      { "w": 240, "h": 208, "kolumny": 8, "klatki": 15, "pivot": [120, 188], "fps": 19 },
+    "eksplozja_mala": { "w": 112, "h": 104, "kolumny": 12, "klatki": 12, "pivot": [56, 72], "fps": 22 },
+    "nova":           { "w": 177, "h": 160, "kolumny": 11, "klatki": 14, "pivot": [88, 152], "fps": 18 },
+    "leczenie":       { "w": 54, "h": 73, "kolumny": 14, "klatki": 14, "pivot": [25, 70], "fps": 14 },
+    "mroz":           { "w": 176, "h": 112, "kolumny": 10, "klatki": 10, "pivot": [88, 106], "fps": 14 },
+    "piorun":         { "w": 200, "h": 432, "kolumny": 8, "klatki": 8, "pivot": [100, 424], "fps": 22 },
+    "wyladowanie":    { "w": 128, "h": 128, "kolumny": 9, "klatki": 9, "pivot": [64, 64], "fps": 24 },
+    "trafienie":      { "w": 122, "h": 85, "kolumny": 7, "klatki": 7, "pivot": [50, 32], "fps": 26 },
+    "ciecie":         { "w": 158, "h": 152, "kolumny": 8, "klatki": 8, "pivot": [92, 72], "fps": 30 },
+    "swiatlo":        { "w": 144, "h": 320, "kolumny": 9, "klatki": 9, "pivot": [72, 306], "fps": 13 },
+    "krew":           { "w": 94, "h": 83, "kolumny": 9, "klatki": 9, "pivot": [6, 19], "fps": 22 },
+    "opary":          { "w": 13, "h": 56, "kolumny": 8, "klatki": 8, "pivot": [8, 54], "fps": 9, "petla": true },
+    "krag":           { "w": 126, "h": 48, "kolumny": 12, "klatki": 12, "pivot": [63, 24], "fps": 12, "petla": true },
+    "lod":            { "w": 64, "h": 38, "kolumny": 1, "klatki": 1, "pivot": [32, 34], "fps": 1, "petla": true }
+  },
+  "efekty": {
+    "wybuch": {
+      "kotwica": "stopy", "kolor": "ogien",
+      "czesci": [ { "ark": "eksplozja" } ],
+      "fala": 1.0, "swiatlo": { "skala": 4.0, "czas": 0.5 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 26, "sila": 330 }, { "rodzaj": "zar", "ile": 12, "sila": 120 } ],
+      "drganie": 5, "blysk": 0.16, "nakladka": 0.35
+    },
+    "wybuch_maly": {
+      "kotwica": "srodek", "kolor": "ogien",
+      "czesci": [ { "ark": "eksplozja_mala" } ],
+      "swiatlo": { "skala": 2.0, "czas": 0.35 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 12, "sila": 240 }, { "rodzaj": "zar", "ile": 5, "sila": 80 } ],
+      "drganie": 1, "nakladka": 0.3
+    },
+    "wybuch_magii": {
+      "kotwica": "stopy", "kolor": "klatwa",
+      "czesci": [ { "ark": "nova", "barwi": true, "swieci": true }, { "ark": "wyladowanie", "barwi": true, "swieci": true, "kotwica": "srodek" } ],
+      "fala": 0.8, "swiatlo": { "skala": 3.0, "czas": 0.5 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 18, "sila": 260 }, { "rodzaj": "wznoszace", "ile": 10, "sila": 90 } ],
+      "drganie": 3, "nakladka": 0.35
+    },
+    "trafienie_magia": {
+      "kotwica": "srodek", "kolor": "spaczen",
+      "czesci": [ { "ark": "wyladowanie", "barwi": true, "swieci": true } ],
+      "swiatlo": { "skala": 1.6, "czas": 0.3 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 10, "sila": 210 } ],
+      "drganie": 1, "nakladka": 0.3
+    },
+    "trafienie_strzala": {
+      "kotwica": "srodek", "kolor": "stal",
+      "czesci": [ { "ark": "trafienie" } ],
+      "czastki": [ { "rodzaj": "iskry", "ile": 5, "sila": 190 } ]
+    },
+    "wybuch_bomby": {
+      "kotwica": "srodek", "kolor": "tempo",
+      "czesci": [ { "ark": "eksplozja_mala", "skala": 0.8 } ],
+      "swiatlo": { "skala": 1.4, "czas": 0.25 },
+      "czastki": [ { "rodzaj": "odlamki", "ile": 7, "sila": 200, "kolor": "kurz" } ],
+      "drganie": 1
+    },
+    "wybuch_trucizny": {
+      "kotwica": "stopy", "kolor": "trucizna",
+      "czesci": [ { "ark": "nova", "barwi": true, "skala": 0.8 } ],
+      "swiatlo": { "skala": 1.8, "czas": 0.4 },
+      "czastki": [ { "rodzaj": "bable", "ile": 9, "sila": 70 } ],
+      "nakladka": 0.4
+    },
+    "ciecie": {
+      "kotwica": "srodek", "kolor": "krew",
+      "czesci": [ { "ark": "ciecie", "barwi": true, "swieci": true } ],
+      "czastki": [ { "rodzaj": "iskry", "ile": 6, "sila": 220, "kolor": "tempo" } ]
+    },
+    "ciecie_szerokie": {
+      "kotwica": "srodek", "kolor": "krew",
+      "czesci": [ { "ark": "ciecie", "barwi": true, "swieci": true, "skala": 1.5 }, { "ark": "ciecie", "barwi": true, "swieci": true, "skala": 1.5, "odbij": true, "opoznienie": 0.09 } ],
+      "fala": 1.0, "swiatlo": { "skala": 2.4, "czas": 0.35 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 20, "sila": 340, "kolor": "tempo" }, { "rodzaj": "odlamki", "ile": 8, "sila": 230, "kolor": "kurz" } ],
+      "drganie": 4
+    },
+    "cios": {
+      "kotwica": "srodek", "kolor": "stal",
+      "czesci": [ { "ark": "trafienie" } ],
+      "czastki": [ { "rodzaj": "iskry", "ile": 4, "sila": 170, "kolor": "tempo" } ]
+    },
+    "cios_bossa": {
+      "kotwica": "stopy", "kolor": "kurz",
+      "czesci": [ { "ark": "trafienie", "kotwica": "srodek", "skala": 1.4 } ],
+      "fala": 0.7,
+      "czastki": [ { "rodzaj": "odlamki", "ile": 12, "sila": 230 }, { "rodzaj": "iskry", "ile": 8, "sila": 260, "kolor": "furia" } ],
+      "drganie": 4
+    },
+    "krew": { "kotwica": "srodek", "kolor": "krew", "czesci": [ { "ark": "krew" } ] },
+    "krytyk": {
+      "kotwica": "srodek", "kolor": "tempo",
+      "czesci": [ { "ark": "trafienie", "skala": 1.7 } ],
+      "gwiazda": 1.0, "swiatlo": { "skala": 2.2, "czas": 0.22 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 16, "sila": 380 } ],
+      "drganie": 3
+    },
+    "leczenie": {
+      "kotwica": "stopy", "kolor": "leczenie",
+      "czesci": [ { "ark": "leczenie", "skala": 1.5 }, { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.9 } ],
+      "slup": 0.7, "swiatlo": { "skala": 2.0, "czas": 0.8 },
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 14, "sila": 110 } ],
+      "wedrujaca": 0.75
+    },
+    "moc": {
+      "kotwica": "stopy", "kolor": "furia",
+      "czesci": [ { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.8 } ],
+      "slup": 0.4, "swiatlo": { "skala": 1.2, "czas": 0.4 },
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 16, "sila": 190 } ],
+      "wedrujaca": 0.45
+    },
+    "mroz": {
+      "kotwica": "stopy", "kolor": "lod",
+      "czesci": [ { "ark": "mroz" } ],
+      "swiatlo": { "skala": 2.0, "czas": 0.6 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 8, "sila": 170 } ],
+      "drganie": 2, "nakladka": 0.35
+    },
+    "porazenie": {
+      "kotwica": "srodek", "kolor": "piorun",
+      "czesci": [ { "ark": "wyladowanie", "barwi": true, "swieci": true, "skala": 0.8 } ],
+      "czastki": [ { "rodzaj": "iskry", "ile": 6, "sila": 200 } ], "nakladka": 0.25
+    },
+    "klatwa": {
+      "kotwica": "stopy", "kolor": "klatwa",
+      "czesci": [ { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.7 } ],
+      "swiatlo": { "skala": 1.6, "czas": 0.5 },
+      "czastki": [ { "rodzaj": "wciagane", "ile": 14, "sila": 90 } ],
+      "nakladka": 0.45
+    },
+    "piorun": {
+      "kotwica": "punkt", "kolor": "piorun",
+      "czesci": [ { "ark": "piorun" } ],
+      "fala": 0.65, "swiatlo": { "skala": 3.4, "czas": 0.32 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 14, "sila": 300 }, { "rodzaj": "odlamki", "ile": 5, "sila": 200, "kolor": "kurz" } ],
+      "drganie": 3, "blysk": 0.10
+    },
+    "swiatlo": {
+      "kotwica": "stopy", "kolor": "lod",
+      "czesci": [ { "ark": "swiatlo", "barwi": true, "swieci": true, "krycie": 0.34 }, { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.9 } ],
+      "swiatlo": { "skala": 1.7, "czas": 0.45 },
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 9, "sila": 160 } ],
+      "wedrujaca": 0.5
+    },
+    "plomien_ziemi": {
+      "kotwica": "stopy", "kolor": "ogien",
+      "czesci": [ { "ark": "plomien", "czas": 0.95, "rosnie": 0.10 } ],
+      "czastki": [ { "rodzaj": "zar", "ile": 2, "sila": 120 } ]
+    },
+    "slup_ognia": {
+      "kotwica": "stopy", "kolor": "ogien",
+      "czesci": [ { "ark": "slup_ognia", "czas": 0.75, "rosnie": 0.12 } ],
+      "swiatlo": { "skala": 3.0, "czas": 0.8 },
+      "czastki": [ { "rodzaj": "zar", "ile": 7, "sila": 190 } ]
+    },
+    "puls_aury": {
+      "kotwica": "stopy", "kolor": "boski",
+      "czesci": [ { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.7, "krycie": 0.9 } ],
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 4, "sila": 80 } ]
+    },
+    "rzucenie": {
+      "kotwica": "piers", "kolor": "spaczen",
+      "swiatlo": { "skala": 1.6, "czas": 0.28 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 6, "sila": 130 } ]
+    },
+    "deszcz_strzal": {
+      "kotwica": "stopy", "kolor": "stal", "deszcz": 14, "trafienie": "trafienie_strzala",
+      "fala": 1.0, "drganie": 2
+    },
+    "ryk": {
+      "kotwica": "srodek", "kolor": "furia",
+      "fala": 3.2, "fale": 3, "swiatlo": { "skala": 5.0, "czas": 0.6 },
+      "czastki": [ { "rodzaj": "iskry", "ile": 24, "sila": 460 } ],
+      "drganie": 6, "blysk": 0.14
+    }
+  },
+  "statusy": {
+    "podpalenie":   { "kolor": "ogien",    "typ": 1, "wejscie": "" },
+    "trucizna":     { "kolor": "trucizna", "typ": 2, "wejscie": "" },
+    "spowolnienie": { "kolor": "lod",      "typ": 3, "wejscie": "mroz" },
+    "wzmocnienie":  { "kolor": "furia",    "typ": 4, "wejscie": "moc" },
+    "oslabienie":   { "kolor": "klatwa",   "typ": 5, "wejscie": "klatwa" },
+    "ogluszenie":   { "kolor": "piorun",   "typ": 6, "wejscie": "porazenie" },
+    "tarcza":       { "kolor": "odpornosc","typ": 7, "wejscie": "" }
+  },
+  "aury": {
+    "obrazenia": "furia", "szybkosc": "tempo", "redukcja": "ochrona", "redukcja_magii": "odpornosc", "regeneracja": "leczenie"
+  },
+  "pociski": {
+    "fireball.png":   { "slad": "ogien",   "kolor": "ogien",   "trafienie": "wybuch_maly" },
+    "magic_bolt.png": { "slad": "magia",   "kolor": "spaczen", "trafienie": "trafienie_magia" },
+    "arrow.png":      { "slad": "smuga",   "kolor": "stal",    "trafienie": "trafienie_strzala" },
+    "bomb.png":       { "slad": "dym",     "kolor": "tempo",   "trafienie": "wybuch_bomby" }
+  },
+  "ultimate": {
+    "obrazenia_wszystkich":  { "kolor": "ogien",    "przebieg": "sciana", "efekt": "slup_ognia" },
+    "ogluszenie_wszystkich": { "kolor": "furia",    "przebieg": "ryk",    "efekt": "ryk" },
+    "leczenie_druzyny":      { "kolor": "zloto",    "przebieg": "druzyna","efekt": "" },
+    "status_wszystkich":     { "kolor": "lod",      "przebieg": "wrogowie", "efekt": "" },
+    "salwa_wszystkich":      { "kolor": "stal",     "przebieg": "strzaly","efekt": "trafienie_strzala" },
+    "tarcza_druzyny":        { "kolor": "lod",      "przebieg": "druzyna","efekt": "swiatlo" }
+  }
+}
