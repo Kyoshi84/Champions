@@ -28,7 +28,7 @@ Trzy rodzaje grafik są rozdzielone:
 | Slavko | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
 | Cierń | jest (358×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
 | Zygfryd | jest (353×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
-| Artur | jest (393×600, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
+| Strata | jest (393×600, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
 | Kapłanka Shaily | jest (372×600, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
 
 Bohaterowie bez animacji walk, attack, hurt lub death walczą na klatce idle z doskokiem, odrzutem i obrotem przy śmierci.

@@ -1617,7 +1617,7 @@
       }
     },
     "artur": {
-      "imie": "Artur",
+      "imie": "Strata",
       "profesja": "Wojownik Smoczego Cechu",
       "role": [
         "Tank",
@@ -1640,7 +1640,7 @@
         "znaki": "Niski jak na człowieka - nikt nie żartuje z tego dwa razy; tarcza z herbem Smoczego Cechu"
       },
       "tytul": "Wojownik Smoczego Cechu",
-      "fabula": "Tarczownik Smoczego Cechu, z tego samego oddziału co Modraszka i Cierń. Kiedy łucznicy szyją zza jego pleców, ktoś musi stać z przodu - i od lat jest to Artur. Krępy, uparty jak wół, śmieje się, że strzały Chaosu przelatują mu nad głową. Za korony wynajmuje miecz, tarczę i swoją niewzruszoną cierpliwość.",
+      "fabula": "Tarczownik Smoczego Cechu, z tego samego oddziału co Modraszka i Cierń. Kiedy łucznicy szyją zza jego pleców, ktoś musi stać z przodu - i od lat jest to Strata. Krępy, uparty jak wół, śmieje się, że strzały Chaosu przelatują mu nad głową. Za korony wynajmuje miecz, tarczę i swoją niewzruszoną cierpliwość.",
       "portret_kadr": [
         0.36,
         0.0,
@@ -1703,7 +1703,7 @@
           "efekty": {
             "redukcja": 0.15
           },
-          "opis": "Artur przyjmuje ciosy na tarczę: otrzymuje o 15% mniej obrażeń."
+          "opis": "Strata przyjmuje ciosy na tarczę: otrzymuje o 15% mniej obrażeń."
         },
         {
           "id": "cios_tarcza",
@@ -1728,7 +1728,7 @@
           "czas": 6.0,
           "wzmocnienie": 0.15,
           "wzmocnienie_czas": 6.0,
-          "opis": "Artur zwiera szyk: cała drużyna otrzymuje mniej obrażeń i bije mocniej przez kilka sekund."
+          "opis": "Strata zwiera szyk: cała drużyna otrzymuje mniej obrażeń i bije mocniej przez kilka sekund."
         },
         {
           "id": "barwy_cechu",
@@ -1739,7 +1739,7 @@
           "efekty": {
             "obrazenia": 0.08
           },
-          "opis": "Bohaterowie obok Artura zadają o 8% więcej obrażeń."
+          "opis": "Bohaterowie obok Straty zadają o 8% więcej obrażeń."
         }
       ],
       "specjalizacja": {

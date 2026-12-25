@@ -261,9 +261,9 @@ Hash commita i datę dopisuje `tools/wersja.sh` w CI tuż przed eksportem (`wers
 `wersja.json` widać `build dev`. Ten sam numer trafia do `version/name` w eksporcie APK.
 
 
-## Artur i Kapłanka Shaily (najemnicy z tawerny)
+## Strata i Kapłanka Shaily (najemnicy z tawerny)
 
-- **Artur** - wojownik Smoczego Cechu (oddział Modraszki i Ciernia), miecz i tarcza, 200 koron. Za tarczą (aura „ja”, -15% obrażeń),
+- **Strata** (w danych id `artur`) - wojownik Smoczego Cechu (oddział Modraszki i Ciernia), miecz i tarcza, 200 koron. Za tarczą (aura „ja”, -15% obrażeń),
   Cios tarczą (co 4. atak: odrzut i ogłuszenie), Mur tarcz (ultimate: tarcza i wzmocnienie drużyny), Barwy Cechu (+8% obrażeń sąsiadów).
 - **Kapłanka Shaily** - medyczka, 290 koron, prawie bez obrażeń i bardzo krucha. Dłonie Shaily (leczenie od poziomu 1),
   Kadzidło oczyszczenia (sąsiedzi -50% obrażeń od trucizny), Spokój świątyni (regeneracja sąsiadów), Łaska Shaily (ultimate: leczenie drużyny),

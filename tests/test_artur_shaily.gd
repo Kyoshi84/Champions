@@ -1,5 +1,5 @@
 extends GutTest
-## Artur (wojownik Smoczego Cechu) i Kapłanka Shaily (medyczka) - najemnicy z tawerny.
+## Strata (id: artur, wojownik Smoczego Cechu) i Kapłanka Shaily (medyczka) - najemnicy z tawerny.
 
 const DT := 0.1
 var _stara_sciezka: String
@@ -23,13 +23,14 @@ func _dps(u: CUnit) -> float:
 func test_obaj_w_tawernie_za_korony():
 	var lista := KTawerna.do_wynajecia()
 	assert_has(lista, "artur")
+	assert_eq(str(Data.hero("artur")["imie"]), "Strata")
 	assert_has(lista, "shaily")
 	assert_almost_eq(float(Game.koszt_zakupu("shaily")), float(Game.koszt_zakupu("ursa")), 30.0, "Shaily kosztuje podobnie jak Ursa")
 	Game.state["korony"] = Game.koszt_zakupu("artur") + Game.koszt_zakupu("shaily")
 	assert_true(Game.kup("artur"))
 	assert_true(Game.kup("shaily"))
 	assert_false(KTawerna.do_wynajecia().has("artur"), "zwerbowany znika z tawerny")
-	assert_eq(str(Game.ekwipunek("artur").get("dodatek", "")), "tarcza_smoczego_cechu", "Artur przychodzi z tarczą")
+	assert_eq(str(Game.ekwipunek("artur").get("dodatek", "")), "tarcza_smoczego_cechu", "Strata przychodzi z tarczą")
 
 func test_artur_zbalansowany_wojownik_z_tarcza():
 	var a := Progression.bohater("artur", 1, "", Data.hero("artur")["ekwipunek"], 3)
