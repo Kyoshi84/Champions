@@ -224,6 +224,7 @@
         1.0
       ],
       "portret": "res://assets/characters/borubar/portrait.png",
+      "sylwetka": "res://assets/characters/borubar/idle/east/0.png",
       "placeholder": {
         "kolor": "#8a6a32",
         "w": 60,
@@ -732,6 +733,7 @@
         0.7
       ],
       "portret": "res://assets/characters/pia/portrait.png",
+      "sylwetka": "res://assets/characters/pia/idle/east/0.png",
       "placeholder": {
         "kolor": "#b0282a",
         "w": 46,
@@ -873,6 +875,7 @@
         0.7
       ],
       "portret": "res://assets/characters/ignacy/portrait.png",
+      "sylwetka": "res://assets/characters/ignacy/idle/east/0.png",
       "placeholder": {
         "kolor": "#a8262a",
         "w": 46,
@@ -1014,6 +1017,7 @@
         0.7
       ],
       "portret": "res://assets/characters/thomas/portrait.png",
+      "sylwetka": "res://assets/characters/thomas/idle/east/0.png",
       "placeholder": {
         "kolor": "#c0302c",
         "w": 46,
@@ -1155,6 +1159,7 @@
         0.7
       ],
       "portret": "res://assets/characters/slavko/portrait.png",
+      "sylwetka": "res://assets/characters/slavko/idle/east/0.png",
       "placeholder": {
         "kolor": "#7a2a2a",
         "w": 46,

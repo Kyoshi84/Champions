@@ -4,7 +4,7 @@
 
 Na Karcie Postaci gra pokazuje pole `sylwetka` z `data/heroes.json`. Postać jest wpasowana w ramkę w całości:
 bez przycinania, bez rozciągania i w proporcjach oryginału. Puste marginesy płótna są pomijane, więc liczy się sama postać.
-Dopóki nie ma sylwetki, zostaje dotychczasowa grafika: pionowy portret w całości, a przy portrecie poziomym klatka postaci z gry.
+Borubar, Pia, Ignacy, Thomas i Slavko mają jako sylwetkę klatkę z gry (`idle/east/0.png`), skalowaną o pełne wielokrotności, żeby pixel art pozostał ostry. To cała postać, bez przycinania. Rysowaną sylwetkę w stylu portretów Ivo czy Zygfryda można dodać później, podmieniając ścieżkę w polu `sylwetka`.
 
 Trzy rodzaje grafik są rozdzielone:
 
@@ -19,13 +19,13 @@ Trzy rodzaje grafik są rozdzielone:
 | Bohater | Portret | Pełna sylwetka | Sprite bojowy | Brakujące zasoby |
 |---|---|---|---|---|
 | Ivo Eggert | jest (583×900, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
-| Borubar | kadr poziomy głowy (254×144) | **brak** (tymczasowo klatka z gry) | idle, walk, attack | sylwetka; animacje hurt, death |
+| Borubar | kadr poziomy głowy (254×144) | klatka z gry (94×128, skalowana ×2) | idle, walk, attack | rysowana sylwetka (opcjonalnie); animacje hurt, death |
 | Modraszka | jest (199×300, pełna postać) | jest (ten sam plik, mała rozdzielczość) | idle, walk, attack, hurt, death | sylwetka w większej rozdzielczości (zalecane) |
 | Ursa | jest (168×304, pełna postać) | jest (ten sam plik, mała rozdzielczość) | tylko idle | sylwetka w większej rozdzielczości (zalecane); walk, attack, hurt, death |
-| Pia | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
-| Ignacy | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
-| Thomas | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
-| Slavko | popiersie (216×288) | **brak** (tymczasowo popiersie) | idle, walk, attack, death | sylwetka; hurt |
+| Pia | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
+| Ignacy | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
+| Thomas | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
+| Slavko | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
 | Cierń | jest (358×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
 | Zygfryd | jest (353×600, pełna postać) | jest (ten sam plik) | tylko idle | walk, attack, hurt, death |
 

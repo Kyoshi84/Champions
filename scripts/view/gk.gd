@@ -420,12 +420,12 @@ static func portret(hero_id: String, rozmiar: Vector2, stan: String = "", cala: 
 
 ## Pełna sylwetka do Karty Postaci (od stóp do głów, bez przycinania i rozciągania, w proporcjach oryginału).
 ## Trzy rodzaje grafik bohatera są rozdzielone: „portret” + „portret_kadr” - mały portret na listach,
-## „sylwetka” - pełna postać na Karcie Postaci, „grafika” - klatki do walki. Gdy „sylwetki” jeszcze nie ma,
+## „sylwetka” - pełna postać na Karcie Postaci (rysunek albo klatka z gry), „grafika” - klatki do walki. Gdy „sylwetki” nie ma,
 ## zostaje dotychczasowa grafika (portret, a przy portrecie poziomym - klatka postaci z gry), też w całości.
 static func sylwetka(hero_id: String, rozmiar: Vector2, stan: String = "") -> Control:
 	var def := Data.hero(hero_id)
 	var tex := tekstura(str(def.get("sylwetka", "")))
-	var pixel := false
+	var pixel := tex != null and tex.get_height() <= 200     # klatka z gry (pixel art) - skalowana bez rozmycia
 	if tex == null:
 		tex = tekstura(str(def.get("portret", "")))
 		if tex != null and tex.get_width() > tex.get_height():
@@ -460,9 +460,8 @@ static func sylwetka(hero_id: String, rozmiar: Vector2, stan: String = "") -> Co
 			return
 		var wolne := r.grow(-8.0)
 		var sk := minf(wolne.size.x / obszar.size.x, wolne.size.y / obszar.size.y)
-		if pixel:
-			sk = maxf(1.0, floorf(sk))           # pixel art tylko w całych wielokrotnościach
-			sk = minf(sk, minf(wolne.size.x / obszar.size.x, wolne.size.y / obszar.size.y)) if sk * obszar.size.y > wolne.size.y else sk
+		if pixel and sk >= 1.0:
+			sk = floorf(sk)                      # pixel art tylko w całych wielokrotnościach - ostre piksele
 		var wym := obszar.size * sk
 		var poz := Vector2(wolne.position.x + (wolne.size.x - wym.x) * 0.5, wolne.end.y - wym.y)
 		c.draw_set_transform(Vector2(poz.x + wym.x * 0.5, wolne.end.y), 0.0, Vector2(1.0, 0.28))
