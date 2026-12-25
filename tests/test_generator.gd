@@ -57,7 +57,7 @@ func test_motyw_ikony_daje_patrona_w_nazwie():
 func test_bron_dla_rodzaju_ataku():
 	assert_false(GeneratorPrzedmiotow.tylko("miecz").has("modraszka"), "łuczniczka nie dostaje miecza")
 	assert_true(GeneratorPrzedmiotow.tylko("kusza").has("modraszka"))
-	assert_true(GeneratorPrzedmiotow.typy_slotu("bron", ["ursa"]).is_empty(), "dla Ursy broń ze stałej puli (kostury)")
+	assert_true(GeneratorPrzedmiotow.typy_slotu("bron", ["ursa"]).is_empty(), "dla Gerdy von Zola broń ze stałej puli (kostury)")
 
 func test_dostawa_z_generatora_i_rotacja_ikon():
 	var o1: Array = Game.sklep_oferta().duplicate()

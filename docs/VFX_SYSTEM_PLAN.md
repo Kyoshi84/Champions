@@ -48,7 +48,7 @@ System VFX będzie kolejnym **odbiorcą zdarzeń**, jak dzisiejsze liczby obraż
 
 | Status | W `combat.gd` | Kto nakłada dziś |
 |---|---|---|
-| `podpalenie` | tak, obrażenia co sekundę (omija pancerz) | Ursa (Podpalenie) |
+| `podpalenie` | tak, obrażenia co sekundę (omija pancerz) | Gerda von Zola (Podpalenie) |
 | `trucizna` | tak, obrażenia co sekundę | Szczur truciciel |
 | `spowolnienie` | tak, tempo ataku i ruchu | Modraszka, Ultimate „status_wszystkich” |
 | `ogluszenie` | tak, z odpornością 1,5 s | co_n_atak, Ultimate |
@@ -568,7 +568,7 @@ Lab korzysta z tego samego `VfxManager`, więc to, co widać w Labie, jest dokł
 | **E0. Fundament danych** | `data/vfx.json`, `VfxLib` (wczytywanie, scalanie, walidacja), `"umiejetnosc"` w zdarzeniach `atak` i `ultimate`, testy | nie | brak | S |
 | **E1. Rdzeń i efekty kodem** | `VfxManager`, warstwy, `NakladkaHp`, kotwice, pule, shader barwy, ustawienia w menu; efekty kodem: **krytyk, ogłuszenie, krąg statusu, puls aury, bańka tarczy** | nie | od razu widać aury, krytyki, wzmocnienia i ogłuszenia | M |
 | **E2. VFX Lab** | ekran testowy z rozdziału 8 | nie | narzędzie do dalszych etapów | M |
-| **E3. Grafika, partia 1 (ogień)** | PixelWright: płomienie, iskry, eksplozja, odłamki, dym; `tools/vfx_import.py`; efekty **podpalenie** i **wybuch** | tak | Ursa i wszystkie ciosy obszarowe | M |
+| **E3. Grafika, partia 1 (ogień)** | PixelWright: płomienie, iskry, eksplozja, odłamki, dym; `tools/vfx_import.py`; efekty **podpalenie** i **wybuch** | tak | Gerda von Zola i wszystkie ciosy obszarowe | M |
 | **E4. Grafika, partia 2** | opary, bąble, lód, rozpad tarczy, promień leczenia, uderzenie strzały, energia; efekty **zatrucie, spowolnienie, tarcza (rozpad), leczenie, deszcz strzał** | tak | komplet 12 efektów | L |
 | **E5. Ultimate i dopracowanie** | `VfxBaner`, mapa `ultimate`, przegląd wydajności na Androidzie i w przeglądarce, strojenie limitów | nie | wejście Ultimate | S |
 | **E6. Dane umiejętności** | `fx` dla obecnych bohaterów i wrogów tam, gdzie domyślny dobór nie wystarcza; reguła doboru dla 134 umiejętności WFRP, gdy trafią do gry | nie | spójne efekty wszystkich umiejętności | S |
@@ -614,7 +614,7 @@ E1 i E2 nie czekają na grafikę, więc partie w PixelWright można robić równ
 
 ### 10.3 Scenariusze wizualne (zrzuty przez xvfb, jak przy kałuży krwi)
 
-1. Ursa podpala trzy szczury → płomienie przy stopach, iskry, liczby ognia co 0,5 s.
+1. Gerda von Zola podpala trzy szczury → płomienie przy stopach, iskry, liczby ognia co 0,5 s.
 2. Szczur truciciel zatruwa Ivo, a Czempion go osłabia → zielone opary i fioletowy krąg naraz.
 3. Kula ognia w grupie szczurów → wybuch o promieniu zgodnym z mechaniką.
 4. Zygfryd atakuje → puls: białe okręgi (Płaszcz Ulryka) na sąsiednich polach, niebieski okrąg w kolumnie (Wilcza straż).

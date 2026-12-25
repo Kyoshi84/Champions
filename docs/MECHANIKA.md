@@ -34,7 +34,7 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
 - **Obrażenia fizyczne** = (broń + S) × mnożniki × krytyk × (1 − P/(P+10)), gdzie P = Wt + zbroja.
   Pancerz 10 zatrzymuje połowę ciosu; nigdy nie zatrzymuje wszystkiego.
 - **Czar** = moc × mnożniki × krytyk × (1 + (Int − SW celu)/50), w granicach ×0,3..×2,5. Czar omija pancerz.
-  Champion Chaosu (SW 60) jest odporny na magię — pokonuje się go całą drużyną, nie samą Ursą.
+  Champion Chaosu (SW 60) jest odporny na magię — pokonuje się go całą drużyną, nie samą Gerdą von Zola.
 - Pasywki złota (efekt „zloto” w aurze) i klejnotów (efekt „klejnoty”) rosną z Ogładą właściciela.
 - Wszystkie współczynniki: `data/balance.json` → `walka` (pancerz_stala, krytyk_dzielnik, krytyk_max, krytyk_baza,
   magia_dzielnik, magia_min, magia_max, sz_bazowa, cp_progi, cp_promien_baza, ogd_dzielnik).
@@ -102,7 +102,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 ## 8. Czego jeszcze nie ma
 
 Sklep za klejnoty i skrzynie (ekran jest, zamknięty), osobny ekran rankingu, role „Healer" jako osobny bohater, animacje gości w karczmie,
-sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Ursy, Ciernia i Zygfryda,
+sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Gerdy von Zola (id `ursa`), Ciernia i Zygfryda,
 pełne sylwetki Borubara, Odetty von Lagershoff (id `pia`), Ignacego, Thomasa i Slavka.
 
 

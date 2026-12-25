@@ -21,7 +21,7 @@ Trzy rodzaje grafik są rozdzielone:
 | Ivo Eggert | jest (583×900, pełna postać) | jest (ten sam plik) | idle, walk, attack, hurt, death | – |
 | Borubar | kadr poziomy głowy (254×144) | klatka z gry (94×128, skalowana ×2) | idle, walk, attack | rysowana sylwetka (opcjonalnie); animacje hurt, death |
 | Modraszka | jest (199×300, pełna postać) | jest (ten sam plik, mała rozdzielczość) | idle, walk, attack, hurt, death | sylwetka w większej rozdzielczości (zalecane) |
-| Ursa | jest (168×304, pełna postać) | jest (ten sam plik, mała rozdzielczość) | tylko idle | sylwetka w większej rozdzielczości (zalecane); walk, attack, hurt, death |
+| Gerda von Zola (id `ursa`) | jest (168×304, pełna postać) | jest (ten sam plik, mała rozdzielczość) | tylko idle | sylwetka w większej rozdzielczości (zalecane); walk, attack, hurt, death |
 | Odetta von Lagershoff (id `pia`) | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
 | Ignacy | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |
 | Thomas | popiersie (216×288) | klatka z gry (ok. 50×157, skalowana ×2) | idle, walk, attack, death | rysowana sylwetka (opcjonalnie); hurt |

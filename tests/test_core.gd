@@ -81,7 +81,7 @@ func test_aury_zaleza_od_pozycji():
 	var ursa := Progression.bohater("ursa", 8, "", {}, 7)
 	var ivo := Progression.bohater("ivo", 1, "", {}, 2)
 	Formation.przelicz_aury([ursa, ivo])
-	assert_almost_eq(float(ivo.aury.get("obrazenia", 0.0)), 0.3, 0.001, "Ivo przed Ursą dostaje Płonący oręż")
+	assert_almost_eq(float(ivo.aury.get("obrazenia", 0.0)), 0.3, 0.001, "Ivo przed Gerdą dostaje Płonący oręż")
 	assert_eq(ivo.aury_zrodla.size(), 1)
 	ivo = Progression.bohater("ivo", 1, "", {}, 3)
 	Formation.przelicz_aury([ursa, ivo])
@@ -148,6 +148,7 @@ func test_dane_sa_spojne():
 		assert_true(FileAccess.file_exists(str(Data.music["tracks"][t]["file"])), "plik muzyki " + t)
 
 func test_gwardzisci_maja_animacje() -> void:
+	assert_eq(str(Data.hero("ursa")["imie"]), "Gerda von Zola")   # id zostaje (zapisy graczy)
 	assert_eq(str(Data.hero("pia")["imie"]), "Odetta von Lagershoff")   # id zostaje (zapisy graczy)
 	for id in ["pia", "ignacy", "thomas", "slavko"]:
 		var d := Data.hero(id)

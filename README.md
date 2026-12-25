@@ -18,7 +18,7 @@ Stan: **szkielet mechaniki** — grywalny przepływ od prologu do pierwszych prz
 5. **Zapis gry** po każdej zmianie.
 
 Bohaterowie: Ivo Eggert (DPS wręcz), Borubar (tank, złoto, leczenie), Modraszka (łuczniczka Smoczego Cechu, spowolnienie, szybkość),
-Ursa (magia ognia — omija pancerz), Cierń (łucznik Smoczego Cechu — najmocniejszy strzelec, najemnik z tawerny),
+Gerda von Zola (magia ognia — omija pancerz), Cierń (łucznik Smoczego Cechu — najmocniejszy strzelec, najemnik z tawerny),
 Zygfryd (Najwyższy Kapłan Ulryka — aury wzmacniające i chroniące przed czarami; czeka w Koszarach).
 
 ## Jak uruchomić

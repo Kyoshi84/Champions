@@ -25,7 +25,7 @@ func test_obaj_w_tawernie_za_korony():
 	assert_has(lista, "artur")
 	assert_eq(str(Data.hero("artur")["imie"]), "Strata")
 	assert_has(lista, "shaily")
-	assert_almost_eq(float(Game.koszt_zakupu("shaily")), float(Game.koszt_zakupu("ursa")), 30.0, "Shaily kosztuje podobnie jak Ursa")
+	assert_almost_eq(float(Game.koszt_zakupu("shaily")), float(Game.koszt_zakupu("ursa")), 30.0, "Shaily kosztuje podobnie jak Gerda von Zola")
 	Game.state["korony"] = Game.koszt_zakupu("artur") + Game.koszt_zakupu("shaily")
 	assert_true(Game.kup("artur"))
 	assert_true(Game.kup("shaily"))
@@ -46,7 +46,7 @@ func test_shaily_prawie_bez_obrazen_ale_leczy_od_poziomu_1():
 	var u := Progression.bohater("ursa", 1, "", Data.hero("ursa")["ekwipunek"], 6)
 	assert_lt(_dps(s), 1.0, "praktycznie nie zadaje obrażeń")
 	assert_eq(s.skills_of("leczenie").size(), 1, "leczy od pierwszego poziomu")
-	assert_lte(s.max_hp, u.max_hp, "bardzo delikatna - najwyżej tyle HP co Ursa")
+	assert_lte(s.max_hp, u.max_hp, "bardzo delikatna - najwyżej tyle HP co Gerda von Zola")
 
 func test_shaily_leczy_rannego_w_walce():
 	var adv := Data.adventure("piwnice_carroburga")

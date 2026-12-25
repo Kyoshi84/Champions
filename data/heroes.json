@@ -544,7 +544,7 @@
       }
     },
     "ursa": {
-      "imie": "Ursa",
+      "imie": "Gerda von Zola",
       "profesja": "Czarodziejka Kolegium Płomienia",
       "role": [
         "DPS",
@@ -665,7 +665,7 @@
           "efekty": {
             "obrazenia": 0.3
           },
-          "opis": "Bohater stojący bezpośrednio przed Ursą zadaje o 30% więcej obrażeń."
+          "opis": "Bohater stojący bezpośrednio przed Gerdą zadaje o 30% więcej obrażeń."
         }
       ],
       "specjalizacja": {

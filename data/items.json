@@ -53,7 +53,7 @@
     "medalik_shallyi": { "ikona": "res://assets/items/medalik_shallyi.png", "nazwa": "Medalik Shallyi", "slot": "amulet", "rzadkosc": "common", "poziom": 1, "sklep": true, "cena": 30, "cechy": { "Zyw": 1, "SW": 1 }, "opis": "Cynowy, wytarty od modlitw." }
   },
   "sklep": {
-    "_opis": "Kram w Koszarach. Po każdej misji kampanii (wygranej albo przegranej) nowa dostawa: po jednym przedmiocie z każdego slotu 'stale' + 'dodatkowe' z pozostałych slotów (innych niż w poprzedniej dostawie, jeśli się da). Towar powstaje w generatorze (sekcja 'generator'); przedmioty ze sklep=true z listy 'przedmioty' wchodzą z szansą generator.udzial_stalych albo gdy generator nie ma nic dla bohatera (np. kostury Ursy). Zawsze dla kogoś z drużyny. Kupiony przedmiot trafia do magazynu i znika z kramu do następnej dostawy.",
+    "_opis": "Kram w Koszarach. Po każdej misji kampanii (wygranej albo przegranej) nowa dostawa: po jednym przedmiocie z każdego slotu 'stale' + 'dodatkowe' z pozostałych slotów (innych niż w poprzedniej dostawie, jeśli się da). Towar powstaje w generatorze (sekcja 'generator'); przedmioty ze sklep=true z listy 'przedmioty' wchodzą z szansą generator.udzial_stalych albo gdy generator nie ma nic dla bohatera (np. kostury Gerdy von Zola). Zawsze dla kogoś z drużyny. Kupiony przedmiot trafia do magazynu i znika z kramu do następnej dostawy.",
     "stale": ["bron", "zbroja", "wstega"],
     "dodatkowe": 2,
     "kupiec": {

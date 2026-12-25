@@ -21,7 +21,7 @@ Szablony z naniesionymi strefami (do podłożenia jako warstwa pomocnicza w prog
 | Ekran gry | **1280×720 px**, poziomo. 1 piksel obrazka = 1 piksel gry (bez skalowania) |
 | Format | PNG, 32-bit z kanałem alfa |
 | Przezroczystość | tylko 0 albo 255 — bez półprzezroczystych krawędzi i wygładzania |
-| Styl | pixel-art jak dotychczasowe postacie (Ivo, Ursa, Modraszka, Borubar): ciemny kontur 1 px, 3–4 tony na materiał, bez gradientów i rozmyć |
+| Styl | pixel-art jak dotychczasowe postacie (Ivo, Gerda von Zola, Modraszka, Borubar): ciemny kontur 1 px, 3–4 tony na materiał, bez gradientów i rozmyć |
 | Paleta | ta sama co w Hufduhofie (256 kolorów): brudne brązy, ciemne szarości, wyblakła zieleń, przygaszona czerwień i czerń Carroburga |
 | **Rzut** | **widok z boku** (jak w Idle Champions), a nie izometria z Hufduhofu. Podłoga/droga jest lekko „położona" w stronę widza: im niżej na ekranie, tym bliżej |
 | Kierunek gry | bohaterowie stoją po lewej i patrzą **w prawo**; wrogowie wchodzą z prawej i patrzą **w lewo** |
@@ -152,7 +152,7 @@ Animacje: `idle`, `walk`, `attack`, `hurt`, `death`. Obowiązkowa jest tylko `id
 |---|---|---|---|---|
 | Borubar | `assets/characters/borubar` | ok. 105 px + beczka | 128×160 | 1 poza (z Hufduhofu). Potrzebne: `idle` 2 kl., `walk` 6–8 kl. (bieg z beczką na plecach), `attack` 3 kl. (cios beczką), `hurt`, `death` |
 | Ivo, Modraszka | `assets/characters/ivo`, `.../modraszka` | ok. 120 px | bez zmian | są animacje z Hufduhofu (kierunek east) |
-| Ursa | `assets/characters/ursa` | ok. 120 px | 96×128 | tylko `idle` |
+| Gerda von Zola | `assets/characters/ursa` | ok. 120 px | 96×128 | tylko `idle` |
 | Szczur | `assets/enemies/skaven_spear` | ok. 60 px | 96×112 | jest komplet (west) |
 | Szczur Strzelec | `assets/enemies/skaven_slinger` | ok. 60 px | 96×112 | jest komplet |
 | Szczur Mag | `assets/enemies/skaven_warlock` | ok. 65 px | 96×112 | jest komplet |
