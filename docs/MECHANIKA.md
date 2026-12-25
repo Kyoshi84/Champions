@@ -103,7 +103,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 
 Sklep za klejnoty i skrzynie (ekran jest, zamknięty), osobny ekran rankingu, role „Healer" jako osobny bohater, animacje gości w karczmie,
 sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Ursy, Ciernia i Zygfryda,
-pełne sylwetki Borubara, Pii, Ignacego, Thomasa i Slavka.
+pełne sylwetki Borubara, Odetty von Lagershoff (id `pia`), Ignacego, Thomasa i Slavka.
 
 
 ## 9. Koszary — struktura ekranów (`scripts/scenes/barracks.gd`, `scripts/scenes/koszary/`)

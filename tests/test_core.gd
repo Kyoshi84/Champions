@@ -148,6 +148,7 @@ func test_dane_sa_spojne():
 		assert_true(FileAccess.file_exists(str(Data.music["tracks"][t]["file"])), "plik muzyki " + t)
 
 func test_gwardzisci_maja_animacje() -> void:
+	assert_eq(str(Data.hero("pia")["imie"]), "Odetta von Lagershoff")   # id zostaje (zapisy graczy)
 	for id in ["pia", "ignacy", "thomas", "slavko"]:
 		var d := Data.hero(id)
 		assert_false(d.is_empty(), "%s w heroes.json" % id)

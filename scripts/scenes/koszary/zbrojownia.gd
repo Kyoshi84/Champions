@@ -199,7 +199,9 @@ static func _szczegoly(k: BarracksScene, p: Dictionary, pv: VBoxContainer, poz: 
 		return
 	var obecny_id := str(Game.ekwipunek(dla_id).get(slot, ""))
 	var obecny := Data.item(obecny_id)
-	pv.add_child(Gk.gruby("Porównanie: %s  ·  teraz %s" % [str(Data.hero(dla_id).get("imie", dla_id)), str(obecny.get("nazwa", "pusty slot"))], 15, Gk.ZLOTO))
+	var por := Gk.gruby("Porównanie: %s  ·  teraz %s" % [str(Data.hero(dla_id).get("imie", dla_id)), str(obecny.get("nazwa", "pusty slot"))], 15, Gk.ZLOTO)
+	por.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # długie imiona nie rozpychają panelu
+	pv.add_child(por)
 	var tab := GridContainer.new()
 	tab.name = "porownanie"
 	tab.columns = 4
@@ -227,6 +229,9 @@ static func _szczegoly(k: BarracksScene, p: Dictionary, pv: VBoxContainer, poz: 
 		else:
 			Audio.play("ui_odmowa"), true, 0.0, 46.0, "dalej")
 	akcja.name = "btn_przenies" if wl != "" else "btn_wyposaz"
+	akcja.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if napis.length() > 34:
+		akcja.custom_minimum_size.y = 64.0
 	pv.add_child(akcja)
 
 static func _nazwa(c: String) -> String:
