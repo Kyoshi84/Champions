@@ -16,6 +16,10 @@
     "napiersnik_smoczego_cechu": { "nazwa": "Napierśnik Smoczego Cechu", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5, "Odp": 1 }, "opis": "Na pikowanym kaftanie w czerwień i błękit Cechu." },
     "kostur_ulryka": { "nazwa": "Kostur Ulryka", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["zygfryd"], "cechy": { "bron": 1.0, "SW": 2 }, "opis": "Zwieńczony wilczym łbem. Zimny w dotyku nawet przy ogniu." },
     "wilcza_skora_kaplana": { "nazwa": "Wilcza skóra kapłana", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5, "SW": 1 }, "opis": "Skóra wilka zabitego gołymi rękami." },
+    "miecz_smoczego_cechu": { "nazwa": "Miecz Smoczego Cechu", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["artur"], "cechy": { "bron": 1.0, "WW": 1, "K": 1 }, "opis": "Krótki, ciężki i wyważony do walki zza tarczy." },
+    "tarcza_smoczego_cechu": { "nazwa": "Tarcza Smoczego Cechu", "slot": "dodatek", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 1.0, "Odp": 1 }, "opis": "Dwa smoki, wieża i napis „Drachenzunft” - herb, który wróg widzi jako ostatni." },
+    "kadzielnica_swiatynna": { "nazwa": "Kadzielnica świątynna", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["shaily"], "cechy": { "bron": 0.5, "SW": 2 }, "opis": "Mosiężna, na łańcuszkach. Jej dym gryzie w oczy bardziej niż w rany." },
+    "szata_kaplanki": { "nazwa": "Szata kapłanki", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "SW": 2, "Zyw": 1 }, "opis": "Biała wełna z frędzlami, haftowana w gołębice." },
 
     "tarcza_strazy": { "nazwa": "Tarcza straży miejskiej", "slot": "dodatek", "rzadkosc": "common", "poziom": 2, "loot": true, "cechy": { "pancerz": 1.0 }, "opis": "Herb Carroburga ledwo widać spod wgnieceń." },
     "szyszak": { "nazwa": "Szyszak", "slot": "helm", "rzadkosc": "common", "poziom": 2, "loot": true, "cechy": { "pancerz": 0.5, "odp_ogluszenie": 0.2 }, "opis": "Chroni głowę - ogłuszenia trwają krócej." },

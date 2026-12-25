@@ -71,6 +71,7 @@ static func nazwa_efektu(klucz: String, w: float) -> String:
 		"redukcja_magii": return "-%d%% obrażeń od czarów" % roundi(w * 100.0)
 		"zloto": return "+%d%% koron" % roundi(w * 100.0)
 		"regeneracja": return "+%.1f HP/s" % w
+		"odp_trucizna": return "odporność na truciznę" if w >= 1.0 else "-%d%% obrażeń od trucizny" % roundi(w * 100.0)
 	return "%s %s" % [klucz, str(w)]
 
 ## Przelicza aury pozycyjne. units: Array[CUnit] (bohaterowie). Martwi nie dają i nie dostają aur.
@@ -95,3 +96,4 @@ static func przelicz_aury(units: Array) -> void:
 	for h in units:
 		h.aury["redukcja"] = minf(float(h.aury.get("redukcja", 0.0)), 0.75)
 		h.aury["redukcja_magii"] = minf(float(h.aury.get("redukcja_magii", 0.0)), 0.75)
+		h.aury["odp_trucizna"] = minf(float(h.aury.get("odp_trucizna", 0.0)), 1.0)

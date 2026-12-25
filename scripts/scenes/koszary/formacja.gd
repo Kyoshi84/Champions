@@ -8,7 +8,8 @@ extends RefCounted
 ## Instrukcje mówi Odetta przy pierwszej wizycie (TutorialManager, zdarzenie KOSZARY_OPENED); znak „?” powtarza je na żądanie.
 
 const KOLOR_AURY := {"obrazenia": Color(1.0, 0.34, 0.26), "szybkosc": Color(1.0, 0.63, 0.19), "redukcja": Color(0.36, 0.6, 1.0),
-	"redukcja_magii": Color(0.92, 0.92, 1.0), "regeneracja": Color(0.36, 0.9, 0.48), "zloto": Color(1.0, 0.83, 0.3)}
+	"redukcja_magii": Color(0.92, 0.92, 1.0), "regeneracja": Color(0.36, 0.9, 0.48), "zloto": Color(1.0, 0.83, 0.3),
+	"odp_trucizna": Color(0.62, 0.95, 0.35)}
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	var kl := str(p.get("tryb", "formacja"))

@@ -1,0 +1,52 @@
+{
+ "canvas": [
+  200,
+  144
+ ],
+ "pivot": [
+  117,
+  141
+ ],
+ "fps": {
+  "idle": 2,
+  "walk": 8,
+  "attack": 0,
+  "hurt": 1,
+  "death": 6
+ },
+ "czasy": {
+  "idle": [
+   400,
+   400,
+   400,
+   400
+  ],
+  "walk": [
+   130,
+   130,
+   130,
+   130,
+   130,
+   130
+  ],
+  "attack": [
+   160,
+   120,
+   90,
+   260
+  ],
+  "hurt": [
+   180,
+   220
+  ],
+  "death": [
+   120,
+   160,
+   160,
+   120,
+   100,
+   400
+  ]
+ },
+ "_opis": "Pivot = punkt stóp. Klatki z rigu w projekcie PixelWright \"Kapłanka Shaily\" (root, boot_back, boot_front, body, censer); renderowane z tych samych póz (narzedzia: tools/rig_bohatera.py, tools/rig_bohatera.json). czasy = ms na klatkę; attack: ostatnia klatka = trafienie; death = upadek. Tylko kierunek east; w lewo odbicie."
+}

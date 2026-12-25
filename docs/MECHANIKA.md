@@ -259,3 +259,16 @@ Animacja należy do rodzaju efektu, nie do postaci. Efekty tylko czytają zdarze
 Prawy dolny róg menu: `v0.5.0 | build a7f3c21 | data`. Numer pochodzi z najnowszego tagu `vX.Y.Z` albo z pliku `VERSION`.
 Hash commita i datę dopisuje `tools/wersja.sh` w CI tuż przed eksportem (`wersja.json`, poza repozytorium). Lokalnie bez
 `wersja.json` widać `build dev`. Ten sam numer trafia do `version/name` w eksporcie APK.
+
+
+## Artur i Kapłanka Shaily (najemnicy z tawerny)
+
+- **Artur** - wojownik Smoczego Cechu (oddział Modraszki i Ciernia), miecz i tarcza, 200 koron. Za tarczą (aura „ja”, -15% obrażeń),
+  Cios tarczą (co 4. atak: odrzut i ogłuszenie), Mur tarcz (ultimate: tarcza i wzmocnienie drużyny), Barwy Cechu (+8% obrażeń sąsiadów).
+- **Kapłanka Shaily** - medyczka, 290 koron, prawie bez obrażeń i bardzo krucha. Dłonie Shaily (leczenie od poziomu 1),
+  Kadzidło oczyszczenia (sąsiedzi -50% obrażeń od trucizny), Spokój świątyni (regeneracja sąsiadów), Łaska Shaily (ultimate: leczenie drużyny),
+  Biała gołębica (cała drużyna -30% obrażeń od trucizny).
+- Nowy efekt aur `odp_trucizna`: ułamek obrażeń od trucizny, który bohater pomija (sumuje się, maks. 1.0 = jad w ogóle się nie nakłada).
+- Grafika: rigi w PixelWright („Smoczy Cech – Artur”, „Kapłanka Shaily”: części root, nogi/buty, tułów, ręka z mieczem/kadzielnicą).
+  Klatki w `assets/characters/<id>/<animacja>/east/` renderuje z tych samych póz `tools/rig_bohatera.py` (`tools/rig_bohatera.json`,
+  źródło `rig_zrodlo.png`). Pełne ilustracje (`portrait.png`) służą jako portret i sylwetka na Karcie Postaci.

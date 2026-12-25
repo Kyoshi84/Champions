@@ -231,6 +231,7 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 	if not u.statusy.is_empty():
 		ogien = u.status("podpalenie")
 		jad = u.status("trucizna")        # obrażenia na sekundę, omija pancerz; kolejne trafienia przedłużają, nie kumulują
+		jad *= 1.0 - float(u.aury.get("odp_trucizna", 0.0))   # np. Kadzidło oczyszczenia Kapłanki Shaily
 		for s in u.statusy:
 			s["czas"] = float(s["czas"]) - dt
 		u.statusy = u.statusy.filter(func(s): return float(s["czas"]) > 0.0)
@@ -253,6 +254,8 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 func _status(t: CUnit, typ: String, wartosc: float, czas: float) -> void:
 	if not t.alive or czas <= 0.0:
 		return
+	if typ == "trucizna" and float(t.aury.get("odp_trucizna", 0.0)) >= 1.0:
+		return                            # pełna odporność na jad - status w ogóle się nie nakłada
 	if typ == "ogluszenie":
 		if t.odporny_t > 0.0:
 			return

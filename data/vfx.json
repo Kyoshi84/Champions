@@ -194,7 +194,7 @@
     "tarcza":       { "kolor": "odpornosc","typ": 7, "wejscie": "" }
   },
   "aury": {
-    "obrazenia": "furia", "szybkosc": "tempo", "redukcja": "ochrona", "redukcja_magii": "odpornosc", "regeneracja": "leczenie"
+    "obrazenia": "furia", "szybkosc": "tempo", "redukcja": "ochrona", "redukcja_magii": "odpornosc", "regeneracja": "leczenie", "odp_trucizna": "boski"
   },
   "pociski": {
     "fireball.png":   { "slad": "ogien",   "kolor": "ogien",   "trafienie": "wybuch_maly" },

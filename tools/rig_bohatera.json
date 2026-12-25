@@ -1,0 +1,786 @@
+{
+ "artur": {
+  "canvas": [
+   200,
+   152
+  ],
+  "offset": [
+   70,
+   44
+  ],
+  "pivot": [
+   108,
+   147
+  ],
+  "parts": [
+   {
+    "name": "root",
+    "anchor": [
+     108,
+     147
+    ],
+    "z": -5
+   },
+   {
+    "name": "leg_back",
+    "anchor": [
+     94,
+     118
+    ],
+    "parent": "root",
+    "z": 0,
+    "poly": [
+     [
+      13,
+      74
+     ],
+     [
+      33,
+      74
+     ],
+     [
+      33,
+      104
+     ],
+     [
+      10,
+      104
+     ],
+     [
+      10,
+      90
+     ]
+    ]
+   },
+   {
+    "name": "leg_front",
+    "anchor": [
+     124,
+     128
+    ],
+    "parent": "root",
+    "z": 1,
+    "poly": [
+     [
+      42,
+      87
+     ],
+     [
+      67,
+      87
+     ],
+     [
+      68,
+      104
+     ],
+     [
+      42,
+      104
+     ]
+    ]
+   },
+   {
+    "name": "body",
+    "anchor": [
+     106,
+     118
+    ],
+    "parent": "root",
+    "z": 2,
+    "reszta": true
+   },
+   {
+    "name": "sword",
+    "anchor": [
+     94,
+     74
+    ],
+    "parent": "body",
+    "z": 3,
+    "poly": [
+     [
+      16,
+      27
+     ],
+     [
+      29,
+      27
+     ],
+     [
+      29,
+      44
+     ],
+     [
+      25,
+      50
+     ],
+     [
+      25,
+      63
+     ],
+     [
+      17,
+      65
+     ],
+     [
+      9,
+      95
+     ],
+     [
+      0,
+      95
+     ],
+     [
+      0,
+      78
+     ],
+     [
+      11,
+      54
+     ],
+     [
+      13,
+      45
+     ],
+     [
+      16,
+      38
+     ]
+    ]
+   }
+  ],
+  "anims": {
+   "idle": {
+    "ms": [
+     600,
+     500
+    ],
+    "loop": true,
+    "frames": [
+     {},
+     {
+      "body": {
+       "dy": 1
+      }
+     }
+    ]
+   },
+   "walk": {
+    "ms": [
+     120,
+     120,
+     120,
+     120,
+     120,
+     120
+    ],
+    "loop": true,
+    "frames": [
+     {
+      "leg_back": {
+       "dx": 2
+      },
+      "leg_front": {
+       "dx": -2
+      },
+      "sword": {
+       "rot": -4
+      }
+     },
+     {
+      "leg_back": {
+       "dx": 3,
+       "dy": -1
+      },
+      "leg_front": {
+       "dx": -3
+      },
+      "body": {
+       "dy": -1
+      },
+      "sword": {
+       "rot": -6
+      }
+     },
+     {
+      "leg_back": {
+       "dx": 1
+      },
+      "leg_front": {
+       "dx": -1
+      },
+      "sword": {
+       "rot": -2
+      }
+     },
+     {
+      "leg_back": {
+       "dx": -2
+      },
+      "leg_front": {
+       "dx": 2
+      },
+      "sword": {
+       "rot": 4
+      }
+     },
+     {
+      "leg_back": {
+       "dx": -3
+      },
+      "leg_front": {
+       "dx": 3,
+       "dy": -1
+      },
+      "body": {
+       "dy": -1
+      },
+      "sword": {
+       "rot": 6
+      }
+     },
+     {
+      "leg_back": {
+       "dx": -1
+      },
+      "leg_front": {
+       "dx": 1
+      },
+      "sword": {
+       "rot": 2
+      }
+     }
+    ]
+   },
+   "attack": {
+    "ms": [
+     120,
+     140,
+     60,
+     220
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -1
+      },
+      "sword": {
+       "rot": 70
+      }
+     },
+     {
+      "body": {
+       "dx": -2
+      },
+      "sword": {
+       "rot": 140
+      }
+     },
+     {
+      "body": {
+       "dx": 2
+      },
+      "sword": {
+       "rot": 30
+      }
+     },
+     {
+      "body": {
+       "dx": 4
+      },
+      "leg_front": {
+       "dx": 2
+      },
+      "sword": {
+       "rot": -100
+      }
+     }
+    ]
+   },
+   "hurt": {
+    "ms": [
+     180,
+     220
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -2,
+       "rot": -6
+      },
+      "sword": {
+       "rot": 10
+      }
+     },
+     {
+      "body": {
+       "dx": -1,
+       "rot": -3
+      },
+      "sword": {
+       "rot": 4
+      }
+     }
+    ]
+   },
+   "death": {
+    "ms": [
+     120,
+     160,
+     160,
+     120,
+     100,
+     400
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -2,
+       "rot": -6
+      },
+      "sword": {
+       "rot": 15
+      }
+     },
+     {
+      "root": {
+       "rot": -15,
+       "dy": -6
+      },
+      "sword": {
+       "rot": 0
+      }
+     },
+     {
+      "root": {
+       "rot": -40,
+       "dy": -16
+      },
+      "sword": {
+       "rot": -20
+      }
+     },
+     {
+      "root": {
+       "rot": -70,
+       "dy": -25
+      },
+      "sword": {
+       "rot": -40
+      }
+     },
+     {
+      "root": {
+       "rot": -86,
+       "dy": -27
+      },
+      "sword": {
+       "rot": -50
+      }
+     },
+     {
+      "root": {
+       "rot": -90,
+       "dy": -27
+      },
+      "sword": {
+       "rot": -50
+      }
+     }
+    ]
+   }
+  }
+ },
+ "shaily": {
+  "canvas": [
+   200,
+   144
+  ],
+  "offset": [
+   80,
+   26
+  ],
+  "pivot": [
+   117,
+   141
+  ],
+  "parts": [
+   {
+    "name": "root",
+    "anchor": [
+     117,
+     141
+    ],
+    "z": -5
+   },
+   {
+    "name": "boot_back",
+    "anchor": [
+     99,
+     132
+    ],
+    "parent": "root",
+    "z": 0,
+    "poly": [
+     [
+      10,
+      106
+     ],
+     [
+      29,
+      106
+     ],
+     [
+      29,
+      116
+     ],
+     [
+      10,
+      116
+     ]
+    ]
+   },
+   {
+    "name": "boot_front",
+    "anchor": [
+     134,
+     132
+    ],
+    "parent": "root",
+    "z": 1,
+    "poly": [
+     [
+      44,
+      106
+     ],
+     [
+      64,
+      106
+     ],
+     [
+      64,
+      116
+     ],
+     [
+      44,
+      116
+     ]
+    ]
+   },
+   {
+    "name": "body",
+    "anchor": [
+     116,
+     106
+    ],
+    "parent": "root",
+    "z": 2,
+    "reszta": true
+   },
+   {
+    "name": "censer",
+    "anchor": [
+     103,
+     59
+    ],
+    "parent": "body",
+    "z": 3,
+    "poly": [
+     [
+      9,
+      9
+     ],
+     [
+      21,
+      9
+     ],
+     [
+      24,
+      20
+     ],
+     [
+      25,
+      34
+     ],
+     [
+      21,
+      37
+     ],
+     [
+      21,
+      52
+     ],
+     [
+      3,
+      52
+     ],
+     [
+      0,
+      44
+     ],
+     [
+      0,
+      16
+     ],
+     [
+      8,
+      15
+     ]
+    ]
+   }
+  ],
+  "anims": {
+   "idle": {
+    "ms": [
+     400,
+     400,
+     400,
+     400
+    ],
+    "loop": true,
+    "frames": [
+     {},
+     {
+      "censer": {
+       "rot": 3
+      },
+      "body": {
+       "dy": 1
+      }
+     },
+     {
+      "body": {
+       "dy": 1
+      }
+     },
+     {
+      "censer": {
+       "rot": -3
+      }
+     }
+    ]
+   },
+   "walk": {
+    "ms": [
+     130,
+     130,
+     130,
+     130,
+     130,
+     130
+    ],
+    "loop": true,
+    "frames": [
+     {
+      "boot_back": {
+       "dx": 2
+      },
+      "boot_front": {
+       "dx": -2
+      },
+      "censer": {
+       "rot": 3
+      }
+     },
+     {
+      "boot_back": {
+       "dx": 3,
+       "dy": -1
+      },
+      "boot_front": {
+       "dx": -3
+      },
+      "body": {
+       "dy": -1
+      },
+      "censer": {
+       "rot": 5
+      }
+     },
+     {
+      "boot_back": {
+       "dx": 1
+      },
+      "boot_front": {
+       "dx": -1
+      },
+      "censer": {
+       "rot": 2
+      }
+     },
+     {
+      "boot_back": {
+       "dx": -2
+      },
+      "boot_front": {
+       "dx": 2
+      },
+      "censer": {
+       "rot": -3
+      }
+     },
+     {
+      "boot_back": {
+       "dx": -3
+      },
+      "boot_front": {
+       "dx": 3,
+       "dy": -1
+      },
+      "body": {
+       "dy": -1
+      },
+      "censer": {
+       "rot": -5
+      }
+     },
+     {
+      "boot_back": {
+       "dx": -1
+      },
+      "boot_front": {
+       "dx": 1
+      },
+      "censer": {
+       "rot": -2
+      }
+     }
+    ]
+   },
+   "attack": {
+    "ms": [
+     160,
+     120,
+     90,
+     260
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "censer": {
+       "rot": -22
+      }
+     },
+     {
+      "censer": {
+       "rot": 6
+      }
+     },
+     {
+      "body": {
+       "dx": 1
+      },
+      "censer": {
+       "rot": 22
+      }
+     },
+     {
+      "body": {
+       "dx": 2
+      },
+      "censer": {
+       "rot": 28
+      }
+     }
+    ]
+   },
+   "hurt": {
+    "ms": [
+     180,
+     220
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -2,
+       "rot": -5
+      },
+      "censer": {
+       "rot": -8
+      }
+     },
+     {
+      "body": {
+       "dx": -1,
+       "rot": -2
+      },
+      "censer": {
+       "rot": -4
+      }
+     }
+    ]
+   },
+   "death": {
+    "ms": [
+     120,
+     160,
+     160,
+     120,
+     100,
+     400
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -2,
+       "rot": -5
+      },
+      "censer": {
+       "rot": -10
+      }
+     },
+     {
+      "root": {
+       "rot": -12,
+       "dy": -5
+      },
+      "censer": {
+       "rot": -20
+      }
+     },
+     {
+      "root": {
+       "rot": -35,
+       "dy": -13
+      },
+      "censer": {
+       "rot": -30
+      }
+     },
+     {
+      "root": {
+       "rot": -65,
+       "dy": -22
+      },
+      "censer": {
+       "rot": -40
+      }
+     },
+     {
+      "root": {
+       "rot": -86,
+       "dy": -30
+      },
+      "censer": {
+       "rot": -45
+      }
+     },
+     {
+      "root": {
+       "rot": -90,
+       "dy": -35
+      },
+      "censer": {
+       "rot": -45
+      }
+     }
+    ]
+   }
+  }
+ }
+}
