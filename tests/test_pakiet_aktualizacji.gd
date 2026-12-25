@@ -119,6 +119,15 @@ func test_limit_jednoczesnych_dzwiekow():
 			ok += 1
 	assert_lte(ok, maxi(limit, Audio.cfg["glosy"].get("Combat", 14)), "dziesięciu bohaterów nie robi kakofonii")
 
+func test_magistrale_w_pliku_ukladu():
+	# w przeglądarce działają tylko magistrale z pliku układu (te dodane w kodzie grają w ciszy)
+	var sciezka := str(ProjectSettings.get_setting("audio/buses/default_bus_layout", "res://default_bus_layout.tres"))
+	var uklad: AudioBusLayout = load(sciezka)
+	assert_not_null(uklad, "jest plik układu magistral")
+	var tekst := FileAccess.get_file_as_string(sciezka)
+	for b in Audio.MAGISTRALE:
+		assert_string_contains(tekst, '&"%s"' % b, "magistrala %s w default_bus_layout.tres" % b)
+
 func test_glosnosci_migracja_i_zapis():
 	assert_true(Save.get("master_volume") != null)
 	for b in ["Master", "Music", "Ambient", "Combat", "UI"]:

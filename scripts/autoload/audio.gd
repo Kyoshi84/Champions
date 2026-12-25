@@ -29,8 +29,12 @@ var _tween_ot: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# Magistrale MUSZĄ być w res://default_bus_layout.tres. W przeglądarce (Godot 4.3, odtwarzanie „sample”)
+	# magistrala dodana dopiero w kodzie nie jest podłączona do wyjścia - wszystko na niej gra w ciszy.
+	# Poniższe tworzenie zostaje tylko jako zabezpieczenie na desktopie i Androidzie, gdyby pliku zabrakło.
 	for bus in MAGISTRALE:
 		if AudioServer.get_bus_index(bus) == -1:
+			push_warning("Audio: brak magistrali %s w default_bus_layout.tres - w przeglądarce nie będzie dźwięku" % bus)
 			AudioServer.add_bus()
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, bus)
