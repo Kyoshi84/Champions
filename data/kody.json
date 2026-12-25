@@ -1,0 +1,6 @@
+{
+  "opis": "Kody z ukrytego okna w menu (dotknięcie numeru wersji). Klucz = kod WIELKIMI literami. Każdy kod działa raz na zapis gry. Nagrody: korony, klejnoty; nowy rodzaj nagrody dopisz w scripts/core/kody.gd.",
+  "kody": {
+    "KAPTIVO": {"nazwa": "Kod testera", "korony": 5000}
+  }
+}

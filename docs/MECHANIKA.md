@@ -272,3 +272,10 @@ Hash commita i datę dopisuje `tools/wersja.sh` w CI tuż przed eksportem (`wers
 - Grafika: rigi w PixelWright („Smoczy Cech – Artur”, „Kapłanka Shaily”: części root, nogi/buty, tułów, ręka z mieczem/kadzielnicą).
   Klatki w `assets/characters/<id>/<animacja>/east/` renderuje z tych samych póz `tools/rig_bohatera.py` (`tools/rig_bohatera.json`,
   źródło `rig_zrodlo.png`). Pełne ilustracje (`portrait.png`) służą jako portret i sylwetka na Karcie Postaci.
+
+## Kody w menu
+
+Numer wersji w menu jest ukrytym przyciskiem okna „Wpisz kod” (`MenuScene._okno_kodow`). Kody i nagrody: `data/kody.json`,
+logika: `scripts/core/kody.gd`. Kod działa raz na zapis gry (`Game.state["kody"]`), po „Nowej grze” znowu jest dostępny;
+wielkość liter i spacje nie mają znaczenia. Bez zapisu gry kod nie jest zużywany. Nowy kod z koronami lub klejnotami = sam wpis w JSON.
+Pliki danych trafiają do gry otwartym tekstem, więc kod nie jest zabezpieczeniem.

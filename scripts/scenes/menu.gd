@@ -74,16 +74,27 @@ func _ready() -> void:
 	podpis.offset_bottom = -30.0
 	podpis.offset_right = 600.0
 	add_child(podpis)
-	# numer uruchomionego buildu (wersja.json z CI) - mały i przygaszony, w prawym dolnym rogu
-	var wersja := Gk.tekst(Wersja.tekst(), 13, Color(Gk.PRZYG, 0.7), false)
+	# numer uruchomionego buildu (wersja.json z CI) - mały i przygaszony, w prawym dolnym rogu.
+	# To zarazem ukryty przycisk okna kodów: wygląda jak zwykły napis, bez podświetlenia i zmiany kursora.
+	var wersja := Button.new()
 	wersja.name = "wersja"
-	wersja.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	wersja.text = Wersja.tekst()
+	wersja.focus_mode = Control.FOCUS_NONE
+	wersja.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	wersja.add_theme_font_override("font", Gk.f_tekst())
+	wersja.add_theme_font_size_override("font_size", 13)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		wersja.add_theme_color_override(k, Color(Gk.PRZYG, 0.7))
+	for k in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+		wersja.add_theme_stylebox_override(k, StyleBoxEmpty.new())
+	# pole dotyku wyższe niż napis (44 px), zakotwiczone w rogu i szerokie tylko na tekst
 	wersja.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	wersja.offset_left = -420.0
+	wersja.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	wersja.offset_left = -16.0
 	wersja.offset_right = -16.0
-	wersja.offset_top = -30.0
-	wersja.offset_bottom = -10.0
-	wersja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wersja.offset_top = -42.0
+	wersja.offset_bottom = 2.0
+	wersja.pressed.connect(_okno_kodow)
 	add_child(wersja)
 
 
@@ -92,6 +103,66 @@ func _btn(t: String, cb: Callable, glowny: bool = false, ikona: String = "") -> 
 	b.name = "btn_" + t.get_slice(" ", 0).to_lower()
 	b.add_theme_font_size_override("font_size", 20)
 	return b
+
+## Ukryte okno „Wpisz kod” (dotknięcie numeru wersji). Leży w górnej części ekranu, żeby klawiatura telefonu go nie zasłoniła.
+func _okno_kodow() -> void:
+	if has_node("okno_kodow"):
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 45
+	layer.name = "okno_kodow"
+	add_child(layer)
+	var tlo := ColorRect.new()
+	tlo.color = Color(0, 0, 0, 0.6)
+	tlo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(tlo)
+	var r := Gk.rama(18.0, 0.97)
+	r.theme = Gk.theme()
+	r.custom_minimum_size = Vector2(520, 0)
+	r.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	r.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	r.offset_top = 40.0
+	layer.add_child(r)
+	var v := Gk.vb(12)
+	r.add_child(v)
+	v.add_child(Gk.naglowek("Wpisz kod", 24))
+	var pole := LineEdit.new()
+	pole.name = "pole_kodu"
+	pole.placeholder_text = "Kod"
+	pole.max_length = 32
+	pole.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pole.custom_minimum_size = Vector2(0, 52)
+	pole.add_theme_font_override("font", Gk.f_gruby())
+	pole.add_theme_font_size_override("font_size", 24)
+	pole.add_theme_color_override("font_color", Gk.ZLOTO_J)
+	pole.add_theme_color_override("font_placeholder_color", Color(Gk.PRZYG, 0.6))
+	pole.add_theme_color_override("caret_color", Gk.ZLOTO_J)
+	pole.add_theme_stylebox_override("normal", Gk.sb(Gk.CZERN, Gk.ZLOTO_C, 2, 10.0))
+	pole.add_theme_stylebox_override("focus", Gk.sb(Color(0, 0, 0, 0), Gk.ZLOTO, 2, 10.0))
+	v.add_child(pole)
+	var info := Gk.tekst("", 17, Gk.PRZYG)
+	info.name = "wynik_kodu"
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.custom_minimum_size = Vector2(0, 50)       # miejsce na dwa wiersze, okno nie skacze po wpisaniu
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	v.add_child(info)
+	var zatwierdz := func():
+		var w := Kody.uzyj(pole.text)
+		info.text = str(w["tekst"])
+		info.add_theme_color_override("font_color", Gk.ZIELEN if w["ok"] else Gk.SZKARLAT_J)
+		if w["ok"]:
+			pole.clear()
+	pole.text_submitted.connect(func(_t: String): zatwierdz.call())
+	var h := Gk.hb(12)
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	var bz := Gk.przycisk("Zamknij", layer.queue_free, false, 200.0, 48.0)
+	bz.name = "btn_zamknij_kody"
+	h.add_child(bz)
+	var bk := Gk.przycisk("Zatwierdź", zatwierdz, true, 200.0, 48.0)
+	bk.name = "btn_zatwierdz_kod"
+	h.add_child(bk)
+	v.add_child(h)
+	pole.grab_focus()
 
 ## Panel głośności: główna, muzyka, otoczenie, efekty walki, interfejs - zapis w ustawieniach (Save).
 func _ustawienia_dzwieku() -> void:

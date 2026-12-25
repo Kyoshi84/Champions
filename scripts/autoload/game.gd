@@ -28,6 +28,7 @@ func new_game(zapisz: bool = true) -> void:
 		"arena": {"formacja": [], "pokonani": [], "rekordy": {}},  # osobny szyk 10 bohaterów, pokonani przeciwnicy, najlepsze czasy
 		"sklep": {"oferta": [], "kupione": [], "dostawa": 0, "historia": [], "licznik": 0},  # towar kupca, co kupiono, nr dostawy, pamięć dostaw (rotacja), licznik id
 		"generowane": {},         # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
+		"kody": [],               # użyte kody z menu (Kody)
 		"samouczek": {"pokazane": [], "pominiety": false}   # postęp samouczka (TutorialManager)
 	}
 	Data.generowane = state["generowane"]
