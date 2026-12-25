@@ -69,7 +69,7 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 
 	# Tawerna
 	var do_wynajecia := KTawerna.do_wynajecia().size()
-	_miejsce(k, plac, "tawerna", "Tawerna", "Do zwerbowania: %d" % do_wynajecia if do_wynajecia > 0 else "Wszyscy już w Gwardii",
+	_miejsce(k, plac, "tawerna", "Karczma", "Do zwerbowania: %d" % do_wynajecia if do_wynajecia > 0 else "Wszyscy już w Gwardii",
 		Gk.ZLOTO_J if do_wynajecia > 0 else Gk.PRZYG)
 
 	# Beczka -> Osiągnięcia

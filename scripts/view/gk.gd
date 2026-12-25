@@ -355,7 +355,10 @@ static func herb(rozmiar: float) -> Control:
 ## Portret bohatera w złotej ramie. stan: "" | "ranny" (czerwony krzyżyk) | "polegly" (wyszarzony).
 ## cala = cała sylwetka (ekran szczegółów), inaczej kadr na twarz z danych bohatera.
 static func portret(hero_id: String, rozmiar: Vector2, stan: String = "", cala: bool = false) -> Control:
-	var def := Data.hero(hero_id)
+	return portret_z(Data.hero(hero_id), rozmiar, stan, cala)
+
+## Portret dowolnej postaci z polami portret i portret_kadr (np. Mortimer przy stole do kości).
+static func portret_z(def: Dictionary, rozmiar: Vector2, stan: String = "", cala: bool = false) -> Control:
 	var tex := tekstura(str(def.get("portret", "")))
 	var c := Control.new()
 	c.custom_minimum_size = rozmiar

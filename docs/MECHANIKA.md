@@ -115,7 +115,8 @@ przycisk „wstecz” w Androidzie działa jak „Wróć”. Układ rozciąga si
 Hub „Carroburg” ─┬─ Koszary: zakładki Drużyna (lista + stół taktyczny 2×5) i Zbrojownia ── Bohater ─┬─ Rozwój i drzewko umiejętności
      │                                                               └─ Ekwipunek
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-     ├─ Tawerna „Tłusty Prosiak” ── Najemnik (pełna karta postaci) ── werbunek
+     ├─ Karczma „Tłusty Prosiak” (żywa sala / lista) ─┬─ Najemnik (pełna karta postaci) ── werbunek
+     │                                                └─ Kościany poker (stół hazardzisty)
      ├─ Sklep (zamknięty)
      └─ Osiągnięcia
 ```
@@ -282,3 +283,20 @@ Numer wersji w menu jest ukrytym przyciskiem okna „Wpisz kod” (`MenuScene._o
 logika: `scripts/core/kody.gd`. Kod działa raz na zapis gry (`Game.state["kody"]`), po „Nowej grze” znowu jest dostępny;
 wielkość liter i spacje nie mają znaczenia. Bez zapisu gry kod nie jest zużywany. Nowy kod z koronami lub klejnotami = sam wpis w JSON.
 Pliki danych trafiają do gry otwartym tekstem, więc kod nie jest zabezpieczeniem.
+
+## Karczma „Tłusty Prosiak” i kościany poker
+
+**Sala.** `Karczma` (`scripts/core/karczma.gd`) losuje raz na wizytę, kto gdzie stoi (`rozstaw`), według `data/karczma.json`:
+stałe miejsca, wolne miejsca, bywalcy, liczba gości, próg zdrowia gościa. Polegli i ciężko ranni nie przychodzą.
+`SalaKarczmy` to sam widok, `KTawerna` obsługuje panel, werbunek i listę. Sala i lista czytają to samo `KTawerna.do_wynajecia()`,
+a werbunek zawsze idzie przez `Game.kup()`. Wypowiedzi: `data/heroes.json` → `wypowiedzi` (`najemnik`, `zwerbowany`, `gosc`, `ranny`).
+
+**Kościany poker.** `KosciUklad` ocenia układy, `KosciAI` wybiera kości przeciwnika, `KosciPartia` prowadzi partię, `StolKosci` ją pokazuje.
+
+- Kolejność: wysoka kość, para, dwie pary, trójka, mały strit (1-5), duży strit (2-6), full, kareta, poker.
+- Remis kategorii rozstrzygają wartości układu, potem pozostałe kości malejąco. Pełna równość = zwrot stawek.
+- Stawka od 1 do całego salda. Schodzi z konta przy rozpoczęciu; wygrana wypłaca podwójną stawkę, remis zwraca.
+- Stan leży w `Game.state["kosci"]` i zapisuje się po każdym kroku (`"" → rzut → wybor → koniec`). Druga część tury gracza,
+  cała tura przeciwnika i wypłata to jeden zapis, więc przeładowanie ani podwójne kliknięcie nie zmieni wyniku. Animacje odtwarzają gotowe kości.
+- Przeciwnik zna tylko własny rzut, używa tego samego generatora i najwyżej jednego przerzutu. Liczy dokładną wartość oczekiwaną 32 wyborów.
+- Zepsuty zapis partii oddaje stawkę (`KosciPartia.napraw`).

@@ -17,6 +17,7 @@
   "bohaterowie": {
     "ivo": {
       "imie": "Ivo Eggert",
+      "wypowiedzi": {"gosc": ["Dowódca pije ostatni i wychodzi ostatni. Taka zasada.", "Hufduhof jeszcze stoi nam ością w gardle. Odpocznij, póki możesz."]},
       "profesja": "Szkarłatna Gwardia z Carroburga",
       "role": [
         "DPS"
@@ -196,6 +197,7 @@
     },
     "borubar": {
       "imie": "Borubar",
+      "wypowiedzi": {"gosc": ["Piwo mają tu niezłe. Ale do mojego z Hufduhofu to mu daleko.", "Beczkę uratowałem, karczmę odzyskam. Zdrowie!"]},
       "profesja": "Karczmarz z Hufduhofu",
       "role": [
         "Tank",
@@ -379,6 +381,7 @@
     },
     "modraszka": {
       "imie": "Modraszka",
+      "wypowiedzi": {"najemnik": ["Każda wyprawa to nowa opowieść. Oby tylko było komu ją później opowiedzieć."], "zwerbowany": ["Dobrze. Strzały mam własne, opowieść napiszemy po drodze."], "gosc": ["Cierń znów twierdzi, że trafił pierwszy. Nie wierz mu."]},
       "profesja": "Łuczniczka Smoczego Cechu",
       "role": [
         "DPS",
@@ -545,6 +548,7 @@
     },
     "ursa": {
       "imie": "Gerda von Zola",
+      "wypowiedzi": {"najemnik": ["Nie szukam kłopotów. Ale za odpowiednią liczbę koron mogę zrobić wyjątek."], "zwerbowany": ["Umowa stoi. Tylko nie każ mi gasić tego, co podpalę."], "gosc": ["Lubię to miejsce przy kominku. Ogień tu się mnie słucha."]},
       "profesja": "Czarodziejka Kolegium Płomienia",
       "role": [
         "DPS",
@@ -710,6 +714,7 @@
     },
     "pia": {
       "imie": "Odetta von Lagershoff",
+      "wypowiedzi": {"najemnik": ["Stal mam ostrą, cierpliwość krótką. Potrzebujesz jednego czy drugiego?"], "zwerbowany": ["Rozkaz przyjęty. Szkarłat do boju!"], "gosc": ["Kufel w lewej, miecz pod prawą. Gwardzistka jest zawsze na służbie."]},
       "profesja": "Gwardzista Szkarłatnej Gwardii",
       "role": [
         "DPS"
@@ -852,6 +857,7 @@
     },
     "ignacy": {
       "imie": "Ignacy",
+      "wypowiedzi": {"najemnik": ["Wielki miecz, wielkie pragnienie. Dogadamy się."], "zwerbowany": ["Dopijam i ruszamy. Za Gwardię!"], "gosc": ["Kto stawia następną kolejkę? Bo ja nie."]},
       "profesja": "Gwardzista Szkarłatnej Gwardii",
       "role": [
         "DPS"
@@ -994,6 +1000,7 @@
     },
     "thomas": {
       "imie": "Thomas",
+      "wypowiedzi": {"najemnik": ["Nie gadam dużo. Miecz mówi za mnie."], "zwerbowany": ["Dobrze. Pokaż tylko, gdzie stać."], "gosc": ["Cicho tu dzisiaj. Nie podoba mi się to."]},
       "profesja": "Gwardzista Szkarłatnej Gwardii",
       "role": [
         "DPS"
@@ -1136,6 +1143,7 @@
     },
     "slavko": {
       "imie": "Slavko",
+      "wypowiedzi": {"najemnik": ["Biłem się już za mniej koron i w gorszym towarzystwie."], "zwerbowany": ["No to na pohybel szczurom!"], "gosc": ["Jeszcze jeden kufel i opowiem ci o tym trollu. Prawdziwa historia!"]},
       "profesja": "Gwardzista Szkarłatnej Gwardii",
       "role": [
         "DPS"
@@ -1278,6 +1286,7 @@
     },
     "ciern": {
       "imie": "Cierń",
+      "wypowiedzi": {"najemnik": ["Potrzebujesz kogoś, kto trafia, zanim wróg zdąży dobyć miecza?"], "zwerbowany": ["Rozsądny wybór. Modraszce powiedz, że wziąłeś lepszego."], "gosc": ["Założysz się, że trafię w ten kufel z drugiego końca sali?"]},
       "profesja": "Łucznik Smoczego Cechu",
       "role": [
         "DPS",
@@ -1438,6 +1447,7 @@
     },
     "zygfryd": {
       "imie": "Zygfryd",
+      "wypowiedzi": {"gosc": ["Ulryk nie broni piwa. Broni tchórzostwa.", "Zima idzie, bracie. Grzej się, póki jest przy czym."]},
       "profesja": "Najwyższy Kapłan Ulryka",
       "role": [
         "Support",
@@ -1618,6 +1628,7 @@
     },
     "artur": {
       "imie": "Strata",
+      "wypowiedzi": {"najemnik": ["Stanę z przodu, przyjmę cios, oddam dwa. Uczciwa cena, prawda?"], "zwerbowany": ["Tarcza Smoczego Cechu jest twoja. Trzymaj się za mną!"], "gosc": ["Niskie stołki, niskie stoły. Wreszcie karczma dla porządnych ludzi."]},
       "profesja": "Wojownik Smoczego Cechu",
       "role": [
         "Tank",
@@ -1783,6 +1794,7 @@
     },
     "shaily": {
       "imie": "Kapłanka Shaily",
+      "wypowiedzi": {"najemnik": ["Wojownicy zbyt często zapominają, że życie jest darem. Ktoś musi im o tym przypominać."], "zwerbowany": ["Pójdę z wami. Ktoś musi was potem pozszywać."], "gosc": ["Pokaż tę ranę. Nie, nie jutro. Teraz."]},
       "profesja": "Kapłanka Shaily",
       "role": [
         "Healer",

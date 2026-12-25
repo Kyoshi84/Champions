@@ -9,6 +9,7 @@ var tutorial: Dictionary = {}     # data/tutorial.json - narratorzy i podpowiedz
 var audio: Dictionary = {}        # data/audio.json - efekty dźwiękowe, aliasy, dźwięki ataków, otoczenie
 var vfx: Dictionary = {}          # data/vfx.json - efekty wizualne walki
 var kody: Dictionary = {}         # data/kody.json - kody z ukrytego okna w menu
+var karczma: Dictionary = {}      # data/karczma.json - sala „Tłustego Prosiaka” i stół do kości
 var items: Dictionary = {}
 var music: Dictionary = {}
 var art: Dictionary = {}
@@ -33,6 +34,7 @@ func load_all() -> void:
 	audio = _load("audio")
 	vfx = _load("vfx")
 	kody = _load("kody")
+	karczma = _load("karczma")
 
 func _load(n: String) -> Dictionary:
 	var path := "res://data/%s.json" % n

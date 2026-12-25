@@ -614,6 +614,68 @@ def kufel_rozbity():
     return gotowe(poglos(miks(trzask + plusk, odlamki), 0.15, 0.6))
 
 
+def stuk_kosci(sila=1.0):
+    """Jedna kość uderza o drewniany blat: krótki, suchy klik kości i głuche drewno."""
+    d = 0.12
+    kosc = modal(d, [rng.uniform(1900, 2600), rng.uniform(3300, 4300), rng.uniform(5200, 6400)], [0.008, 0.006, 0.004], [1, 0.6, 0.3])
+    blat = modal(d, [rng.uniform(210, 280), rng.uniform(430, 560)], [0.028, 0.018], [0.7, 0.4])
+    return (kosc + blat + hp(szum(d), 2500) * env_exp(d, 0.003) * 0.5) * sila
+
+
+def kosci_kubek():
+    """Potrząsanie kubkiem: grzechot pięciu kości w drewnie, rytm kilku ruchów ręki."""
+    d = 0.95
+    y = np.zeros(int(d * SR))
+    for ruch in np.arange(0.03, 0.8, rng.uniform(0.115, 0.14)):
+        for _ in range(rng.integers(4, 7)):
+            y = miks(y, przesun(stuk_kosci(rng.uniform(0.25, 0.8)), ruch + rng.uniform(0, 0.055)))
+    pudlo = bp(y, 350, 1500, 2) * 1.3 + y * 0.45
+    return gotowe(poglos(pudlo, 0.1, 0.25))
+
+
+def kosci_rzut():
+    """Pięć kości wypada na stół: seria odbić coraz słabszych i gęstszych, krótkie toczenie."""
+    czesci = []
+    for k in range(5):
+        s, odst, g = rng.uniform(0.0, 0.09), rng.uniform(0.13, 0.19), rng.uniform(0.7, 1.0)
+        while odst > 0.018 and s < 0.85:
+            czesci.append(przesun(stuk_kosci(g), s))
+            s += odst
+            odst *= rng.uniform(0.62, 0.78)
+            g *= 0.72
+    return gotowe(poglos(suma(czesci), 0.12, 0.35))
+
+
+def kosc_stuk():
+    return gotowe(stuk_kosci())
+
+
+def monety_przesun():
+    """Garść koron przesuwana po blacie: szuranie i brzęk na końcu."""
+    d = 0.6
+    szur = bp(szum(d), 1200, 5200) * env_dzwon(d, 0.2, 0.13) * 0.4
+    brzek = suma(przesun(moneta() * rng.uniform(0.25, 0.6), 0.1 + 0.07 * i + rng.uniform(0, 0.04)) for i in range(5))
+    return gotowe(poglos(miks(szur, brzek), 0.12, 0.4))
+
+
+def kufel_przesun():
+    d = 0.5
+    szur = bp(rozowy(d), 180, 900) * env_dzwon(d, 0.2, 0.12) * (0.7 + 0.3 * np.sin(2 * np.pi * 34 * t_(d)))
+    stuk = przesun(modal(0.18, [320, 760], [0.05, 0.03], [0.6, 0.3]), 0.3)
+    return gotowe(poglos(miks(szur, stuk), 0.1, 0.35))
+
+
+def toast():
+    """Dwa kufle zderzają się, piwo chlupie, w tle okrzyk sali."""
+    d = 1.3
+    t = t_(d)
+    brzdek = modal(0.5, [rng.uniform(620, 700), 1180, 1910, 2850], [0.09, 0.07, 0.05, 0.04], [1, 0.7, 0.5, 0.3])
+    chlup = przesun(bp(szum(0.35), 400, 1700) * env_exp(0.35, 0.1, 0.01) * 0.5, 0.05)
+    glosy = suma(formanty(puls(f * (1 + 0.05 * np.sin(2 * np.pi * 1.3 * t)), d, 0.25) + szum(d) * 0.15, 560, 1050, 2500, 6) for f in (112, 131, 158, 176))
+    okrzyk = glosy * env_dzwon(d, 0.55, 0.3) * 0.09
+    return gotowe(poglos(miks(brzdek, chlup, okrzyk), 0.25, 0.9))
+
+
 def drzwi():
     d = 1.0
     t = t_(d)
@@ -679,6 +741,8 @@ DZWIEKI = {
     "ui_pergamin": (ui_pergamin, 1), "ui_samouczek": (ui_samouczek, 1), "ui_drzwi": (ui_drzwi, 1), "ui_zbrojownia": (ui_zbrojownia, 1),
     "zaloz_metal": (zaloz_metal, 2), "zaloz_skora": (zaloz_skora, 2), "zaloz_tkanina": (zaloz_tkanina, 2), "zaloz_szklo": (zaloz_szklo, 1),
     "ui_odmowa": (ui_odmowa, 1), "kufel_lap": (kufel_lap, 2), "kufel_rozbity": (kufel_rozbity, 2), "drzwi": (drzwi, 1),
+    "kosci_kubek": (kosci_kubek, 3), "kosci_rzut": (kosci_rzut, 4), "kosc_stuk": (kosc_stuk, 3), "monety_przesun": (monety_przesun, 2),
+    "kufel_przesun": (kufel_przesun, 2), "toast": (toast, 2),
 }
 OTOCZENIE = ["wies", "las", "piwnice", "karczma"]
 

@@ -112,3 +112,20 @@ Synteza najsłabiej oddaje głosy i złożone tła. Poniżej są gotowe opisy (p
 | `zaloz_metal` / `zaloz_skora` / `zaloz_tkanina` / `zaloz_szklo` | 2/2/2/1 | 0,3–0,7 s | zakładanie przedmiotu wg materiału |
 | `ui_odmowa` | 1 | 0,2 s | niedostępna akcja |
 | `kufel_lap`, `kufel_rozbity`, `drzwi` | 2/2/1 | 0,35–1,1 s | prolog w karczmie |
+
+## Karczma i kościany poker — czego brakuje
+
+Sala działa na obecnych sprite'ach bitewnych. Do pełnego efektu potrzeba (sprite'y w skali postaci z bitwy, przezroczyste PNG):
+
+| Zasób | Klatki | Teraz zamiast tego |
+|---|---|---|
+| Mortimer Shnaider: idle, potrząsanie kubkiem, rzut, radość, złość | 4-6 każda | jedna nieruchoma klatka z oddechem |
+| Siedzące pozy bohaterów (przede wszystkim Strata, Cierń, Modraszka) | 1-4 | postacie stoją za stołem |
+| Picie z kufla, rozmowa z gestem, obrót głowy | 4 każda | oddech i dymki z wypowiedziami |
+| Shaily opatrująca rannego | 4-6 | stoi obok, nad pacjentem unosi się poświata |
+| Siedzący lub leżący ranny | 1-2 | chłop z kijem |
+| Toast bohatera z kuflem | 6 | dwa kufle zderzają się nad postacią |
+| Meble w stylu tła (lada, stoły) i blat stołu do kości | 1 | grafika proceduralna `tools/karczma_grafika.py` |
+
+Dźwięki `kosci_kubek`, `kosci_rzut`, `kosc_stuk`, `monety_przesun`, `kufel_przesun` i `toast` są syntetyczne (`tools/dzwieki.py`).
+Warto je zastąpić nagraniami: kości w drewnianym kubku, kości na drewnie, sakiewka, stuknięcie kufli.

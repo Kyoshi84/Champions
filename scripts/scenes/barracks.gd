@@ -7,7 +7,8 @@ extends Control
 ## Hub (nocny plac, klikalne budynki) ─┬─ Formacja (przewijana lista bohaterów + szyk) ── Bohater ─┬─ Rozwój i drzewko umiejętności
 ##      │                                                          └─ Ekwipunek
 ##      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
-##      ├─ Tawerna „Tłusty Prosiak” ── Najemnik (pełna karta postaci) ── rekrutacja
+##      ├─ Karczma „Tłusty Prosiak” (żywa sala albo lista) ─┬─ Najemnik (pełna karta postaci) ── rekrutacja
+##      │                                                    └─ Kościany poker (stół hazardzisty)
 ##      ├─ Sklep (zamknięty)
 ##      ├─ Osiągnięcia
 ##      └─ Arena ── Drużyna areny (osobny szyk 10 bohaterów) ── potyczka
@@ -15,7 +16,7 @@ extends Control
 const EKRANY := {
 	"hub": "Carroburg", "koszary": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
 	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
-	"tawerna": "Tawerna „Tłusty Prosiak”", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
+	"tawerna": "Karczma „Tłusty Prosiak”", "kosci": "Kościany poker – stół hazardzisty", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
 
 var main: Node
@@ -91,6 +92,8 @@ func _process(delta: float) -> void:
 	if _sek < 1.0:
 		return
 	_sek = 0.0
+	if ekran() in ["tawerna", "kosci"]:     # żywa sala i gra w kości: przebudowa przerwałaby animacje
+		return
 	if _podpis() != _podpis_zdrowia:       # ktoś wrócił z lazaretu albo wyzdrowiał
 		_buduj()
 		return
@@ -116,7 +119,12 @@ func _buduj() -> void:
 	_podpis_zdrowia = _podpis()
 	var nazwa := ekran()
 	set_meta("ekran", nazwa)
-	if nazwa != "hub":        # Hub ma własne tło - plac Gwardii z klikalnymi budynkami (KHub)
+	var sala := nazwa == "tawerna" and KTawerna.w_sali(parametry())
+	if nazwa in ["tawerna", "najemnik", "kosci"]:
+		Audio.play_ambient("karczma")
+	else:
+		Audio.stop_ambient()
+	if nazwa != "hub" and not sala and nazwa != "kosci":        # Hub, sala karczmy i stół do kości mają własne tła
 		add_child(TloKoszar.dla(nazwa))
 	var mc := MarginContainer.new()
 	mc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -137,7 +145,7 @@ func _buduj() -> void:
 	_tresc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tresc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.add_child(_tresc)
-	if nazwa == "hub":        # warstwy interfejsu przepuszczają dotknięcia do budynków na placu
+	if nazwa == "hub" or sala:        # warstwy interfejsu przepuszczają dotknięcia do budynków na placu i postaci w sali
 		for n in [mc, v, _tresc]:
 			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var p := parametry()
@@ -151,6 +159,7 @@ func _buduj() -> void:
 		"misja": KMisja.buduj(self, _tresc, p)
 		"tawerna": KTawerna.buduj(self, _tresc, p)
 		"najemnik": KTawerna.najemnik(self, _tresc, p)
+		"kosci": StolKosci.buduj(self, _tresc, p)
 		"sklep": KSklep.buduj(self, _tresc, p)
 		"osiagniecia": KInne.osiagniecia(self, _tresc, p)
 		_: KHub.buduj(self, _tresc, p)
@@ -233,6 +242,13 @@ func _naglowek(nazwa: String) -> Control:
 		hb2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(hb2)
 	return h
+
+## Aktualizuje korony w nagłówku bez przebudowy ekranu (animacje w karczmie trwają dalej).
+func odswiez_korony() -> void:
+	var w := find_child("korony", true, false)
+	if w != null:
+		for l in w.find_children("*", "Label", true, false):
+			l.text = str(int(Game.state["korony"]))
 
 func tytul_ekranu(i: int) -> String:
 	var nazwa := str(stos[i][0])

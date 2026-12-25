@@ -465,6 +465,66 @@
    "limit": 1,
    "priorytet": 80,
    "odstep_ms": 500
+  },
+  "kosci_kubek": {
+   "warianty": 3,
+   "magistrala": "UI",
+   "db": -7,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 60,
+   "odstep_ms": 60
+  },
+  "kosci_rzut": {
+   "warianty": 4,
+   "magistrala": "UI",
+   "db": -5,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 2,
+   "priorytet": 60,
+   "odstep_ms": 60
+  },
+  "kosc_stuk": {
+   "warianty": 3,
+   "magistrala": "UI",
+   "db": -12,
+   "wysokosc": 0.1,
+   "rozrzut_db": 1,
+   "limit": 3,
+   "priorytet": 35,
+   "odstep_ms": 40
+  },
+  "monety_przesun": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -9,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 60,
+   "odstep_ms": 60
+  },
+  "kufel_przesun": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -13,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 20,
+   "odstep_ms": 60
+  },
+  "toast": {
+   "warianty": 2,
+   "magistrala": "UI",
+   "db": -5,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 1,
+   "priorytet": 80,
+   "odstep_ms": 60
   }
  },
  "aliasy": {

@@ -27,7 +27,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		var pp := Gk.pasek_postepu(float(ile) / float(Game.arena_wymagani()), Gk.ZLOTO, 10.0)
 		rv.add_child(pp)
 		rh.add_child(rv)
-		var bt := Gk.przycisk("Tawerna", func(): k.idz("tawerna"), true, 170.0, 48.0, "kufel")
+		var bt := Gk.przycisk("Karczma", func(): k.idz("tawerna"), true, 170.0, 48.0, "kufel")
 		bt.name = "btn_do_tawerny"
 		bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		rh.add_child(bt)

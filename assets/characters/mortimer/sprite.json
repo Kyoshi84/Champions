@@ -1,0 +1,15 @@
+{
+ "canvas": [
+  120,
+  160
+ ],
+ "pivot": [
+  60,
+  157
+ ],
+ "patrzy": "east",
+ "fps": {
+  "idle": 1
+ },
+ "_opis": "Mortimer Shnaider, porucznik Szkarłatnej Gwardii - przeciwnik w kościanym pokerze (karczma). Jedna klatka zmniejszona z portrait.png; oddech dodaje Actor."
+}

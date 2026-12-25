@@ -1,0 +1,54 @@
+{
+ "_opis": "Karczma „Tłusty Prosiak”. Współrzędne w pikselach tła 1280x720 (punkt stóp postaci): [x, y, patrzy_w_lewo]. 'miejsca' = stałe miejsca bohaterów, 'wolne' = losowe miejsca dla pozostałych, 'bywalcy' = bohaterowie Gwardii, którzy są tu zawsze (gdy zdrowi), 'gosci_naraz' = ilu innych bohaterów Gwardii wpada naraz, 'gosc_min_hp' = ciężej ranni zostają w lazarecie. 'tlum' = postacie tła bez interakcji. 'rekwizyty' = meble z assets/levels/karczma/sala (y = dół mebla; postać z mniejszym y stoi za nim). Wypowiedzi bohaterów: data/heroes.json -> wypowiedzi (najemnik, zwerbowany, gosc, ranny).",
+ "miejsca": {
+  "ciern": [708, 606, false],
+  "modraszka": [790, 600, true],
+  "artur": [872, 606, true],
+  "ursa": [262, 566, true],
+  "shaily": [962, 560, false],
+  "borubar": [612, 564, true]
+ },
+ "wolne": [[336, 618, false], [408, 616, true], [92, 656, false], [540, 646, true], [470, 676, false], [972, 668, true], [622, 672, true]],
+ "bywalcy": ["borubar"],
+ "gosci_naraz": 3,
+ "gosc_min_hp": 0.5,
+ "tlum": [
+  {"postac": "karczmarz", "x": 470, "y": 552, "lewo": false},
+  {"postac": "goscie/chlop_kij", "x": 1034, "y": 562, "lewo": true},
+  {"postac": "goscie/mieszczka", "x": 384, "y": 552, "lewo": true},
+  {"postac": "goscie/chlop_miotla", "x": 1240, "y": 560, "lewo": true}
+ ],
+ "rekwizyty": [
+  {"plik": "lada.png", "x": 470, "y": 586},
+  {"plik": "stol.png", "x": 790, "y": 640},
+  {"plik": "stol_maly.png", "x": 361, "y": 650},
+  {"plik": "stol_kosci.png", "x": 1150, "y": 652}
+ ],
+ "swiece": [[790, 566], [1218, 578]],
+ "wypowiedzi_domyslne": {
+  "najemnik": ["Szukasz kogoś do roboty? Połóż korony na stół, to pogadamy."],
+  "zwerbowany": ["Za Carroburg i pełne kufle! Od dziś walczymy razem!"],
+  "gosc": ["Jeden kufel i wracam do Koszar. No, może dwa."],
+  "ranny": ["To tylko draśnięcie. Piwo leczy szybciej niż medycy."]
+ },
+ "kosci": {
+  "imie": "Mortimer Shnaider",
+  "tytul": "Porucznik Szkarłatnej Gwardii",
+  "grafika": "res://assets/characters/mortimer",
+  "portret": "res://assets/characters/mortimer/portrait.png",
+  "portret_kadr": [0.34, 0.2, 0.42],
+  "miejsce": [1150, 608, true],
+  "stawki": [1, 10, 100],
+  "wypowiedzi": {
+   "sala": ["Pięć kości, jeden kubek i twoje korony. Siadasz?", "W Gwardii uczą nas trzymać szyk. Kości uczą, kiedy go złamać."],
+   "powitanie": ["Siadaj, siadaj. Stół jest równy, kości uczciwe, a ja mam całą noc."],
+   "wznowienie": ["No, jesteś. Twoja stawka leży tam, gdzie ją zostawiłeś."],
+   "bez_koron": ["Pusta sakiewka? Wróć po żołdzie, przyjacielu."],
+   "stawka": ["Przyjmuję. Równo z twoim, co do korony."],
+   "tura": ["Teraz moja kolej. Patrz uważnie na ręce."],
+   "wygrana": ["Niech mnie Ranald! Masz dziś szczęście, przyjacielu."],
+   "przegrana": ["Korony zmieniają właścicieli szybciej niż najemnicy sztandary."],
+   "remis": ["Bogowie nie mogli się zdecydować. Niech więc każdy zabierze swoje."]
+  }
+ }
+}

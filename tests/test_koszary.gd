@@ -153,6 +153,8 @@ func test_formacja_wykup_pol():
 
 func test_tawerna_rekrutacja():
 	await klik("miejsce_tawerna")
+	assert_not_null(k.find_child("sala", true, false), "karczma otwiera się żywą salą")
+	await klik("btn_lista")
 	await klik("najemnik_modraszka")
 	assert_eq(k.ekran(), "najemnik")
 	assert_not_null(k.find_child("grzbiet", true, false), "najemnik ma pełną kartę postaci")

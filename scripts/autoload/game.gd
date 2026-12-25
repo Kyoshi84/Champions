@@ -29,6 +29,7 @@ func new_game(zapisz: bool = true) -> void:
 		"sklep": {"oferta": [], "kupione": [], "dostawa": 0, "historia": [], "licznik": 0},  # towar kupca, co kupiono, nr dostawy, pamięć dostaw (rotacja), licznik id
 		"generowane": {},         # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
 		"kody": [],               # użyte kody z menu (Kody)
+		"kosci": KosciPartia.pusta(),   # kościany poker w karczmie: trwająca partia i licznik wyników
 		"samouczek": {"pokazane": [], "pominiety": false}   # postęp samouczka (TutorialManager)
 	}
 	Data.generowane = state["generowane"]
@@ -106,6 +107,7 @@ func _napraw_zapis() -> void:
 	for k in ["korony", "klejnoty"]:
 		state[k] = maxi(0, int(state[k]))
 	state["favor"] = maxf(0.0, float(state["favor"]))
+	state["kosci"] = KosciPartia.napraw(state["kosci"])
 	for id in state["bohaterowie"].keys():
 		var b = state["bohaterowie"][id]
 		if not b is Dictionary or Data.hero(str(id)).is_empty():
