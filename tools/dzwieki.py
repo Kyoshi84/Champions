@@ -676,6 +676,28 @@ def toast():
     return gotowe(poglos(miks(brzdek, chlup, okrzyk), 0.25, 0.9))
 
 
+def podmuch():
+    """Wsparcie: gwałtowny świst powietrza i krótkie, głębokie uderzenie podmuchu."""
+    d = rng.uniform(0.85, 0.95)
+    t = t_(d)
+    fc = np.where(t < 0.16, 350 + (2100 - 350) * (t / 0.16) ** 1.4, 500 + 1600 * np.exp(-(t - 0.16) / 0.17))
+    swi = svf(rozowy(d), fc, 1.9) * env_dzwon(d, 0.17, 0.11) * 1.5 + svf(szum(d), fc * 1.9, 3.0) * env_dzwon(d, 0.15, 0.07) * 0.35
+    ogon = bp(rozowy(d), 220, 900) * np.clip((t - 0.12) / 0.1, 0, 1) * np.exp(-np.clip(t - 0.2, 0, None) / 0.2) * (0.8 + 0.2 * np.sin(2 * np.pi * 13 * t)) * 0.7
+    huk = przesun(np.sin(2 * np.pi * np.cumsum(52 * np.exp(-t / 0.09) + 40) / SR) * env_exp(d, 0.13, 0.006) * 1.3, 0.11)
+    return gotowe(poglos(nasyc(miks(swi, ogon, huk), 1.3), 0.18, 0.8))
+
+
+def uleczenie():
+    """Wsparcie: krótki harmonijny rezonans z miękkim chórem w tle - jak błogosławieństwo, ale zwięźle."""
+    d = 1.5
+    t = t_(d)
+    baza = rng.choice([392.0, 440.0])
+    dzwon = suma(przesun(akord(d, [baza * k], 0.004, 0.55, (1, 0.3, 0.12, 0.05), 0.002) * g, o) for k, g, o in ((1.0, 0.7, 0), (1.5, 0.55, 0.05), (2.0, 0.45, 0.1), (2.52, 0.25, 0.16)))
+    chor = suma(formanty(puls(baza * k * (1 + 0.004 * np.sin(2 * np.pi * 4.8 * t + k)), d, 0.3), 520, 980, 2500, 7) for k in (0.5, 0.75, 1.0)) * env_dzwon(d, 0.45, 0.28) * 0.07
+    pyl = hp(szum(d), 6000) * np.clip(t / 0.2, 0, 1) * np.exp(-t / 0.45) * 0.1
+    return gotowe(poglos(miks(dzwon, chor, pyl), 0.45, 1.3, 0.2))
+
+
 def drzwi():
     d = 1.0
     t = t_(d)
@@ -742,7 +764,7 @@ DZWIEKI = {
     "zaloz_metal": (zaloz_metal, 2), "zaloz_skora": (zaloz_skora, 2), "zaloz_tkanina": (zaloz_tkanina, 2), "zaloz_szklo": (zaloz_szklo, 1),
     "ui_odmowa": (ui_odmowa, 1), "kufel_lap": (kufel_lap, 2), "kufel_rozbity": (kufel_rozbity, 2), "drzwi": (drzwi, 1),
     "kosci_kubek": (kosci_kubek, 3), "kosci_rzut": (kosci_rzut, 4), "kosc_stuk": (kosc_stuk, 3), "monety_przesun": (monety_przesun, 2),
-    "kufel_przesun": (kufel_przesun, 2), "toast": (toast, 2),
+    "kufel_przesun": (kufel_przesun, 2), "toast": (toast, 2), "podmuch": (podmuch, 3), "uleczenie": (uleczenie, 2),
 }
 OTOCZENIE = ["wies", "las", "piwnice", "karczma"]
 

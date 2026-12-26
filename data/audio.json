@@ -516,6 +516,26 @@
    "priorytet": 20,
    "odstep_ms": 60
   },
+  "podmuch": {
+   "warianty": 3,
+   "magistrala": "Combat",
+   "db": -6,
+   "wysokosc": 0.05,
+   "rozrzut_db": 1,
+   "limit": 2,
+   "priorytet": 60,
+   "odstep_ms": 40
+  },
+  "uleczenie": {
+   "warianty": 2,
+   "magistrala": "Combat",
+   "db": -8,
+   "wysokosc": 0.02,
+   "rozrzut_db": 1,
+   "limit": 2,
+   "priorytet": 60,
+   "odstep_ms": 40
+  },
   "toast": {
    "warianty": 2,
    "magistrala": "UI",

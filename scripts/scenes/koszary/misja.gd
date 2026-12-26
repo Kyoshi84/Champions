@@ -1,6 +1,7 @@
 class_name KMisja
 extends RefCounted
-## 8. Szczegóły misji: opis, plansze i wrogowie po lewej; wybór trudności z nagrodami, rekord Hardcore i start po prawej.
+## 8. Przygotowanie do misji: opis, plansze i wrogowie po lewej; trudność z nagrodami i rekord Hardcore pośrodku;
+## wybór Wsparcia Taktycznego (jedno na całą misję) po prawej; pod spodem start.
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	var id := str(p.get("id", ""))
@@ -18,11 +19,15 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 				break
 		p["trudnosc"] = tr
 	var plansze: Array = adv.get("plansze", [])
-	var h: HBoxContainer = k.pelny(Gk.hb(14), c)
+	var calosc: VBoxContainer = k.pelny(Gk.vb(8), c)
+	var h := Gk.hb(12)
+	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	calosc.add_child(h)
 
 	# ---- opis misji
 	var lewa := Gk.rama(14.0)
 	lewa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lewa.size_flags_stretch_ratio = 0.86
 	var lv := Gk.vb(10)
 	lewa.add_child(Gk.przewijany(lv))
 	var g := Gk.hb(8)
@@ -46,6 +51,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		var wiersz := Gk.hb(8)
 		wiersz.add_child(Gk.gruby("%d." % (i + 1), 17, Gk.SZKARLAT_J if bool(b.get("boss", false)) else Gk.ZLOTO))
 		var nazwa := Gk.tekst(str(b.get("opis", "Plansza %d" % (i + 1))), 17, Gk.TEKST)
+		nazwa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		wiersz.add_child(nazwa)
 		wiersz.add_child(Gk.odznaka(cel, Gk.SZKARLAT_J if bool(b.get("boss", false)) else Gk.PRZYG))
 		lv.add_child(wiersz)
@@ -62,7 +68,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		lv.add_child(Gk.tekst("Boss: %s" % boss, 18, Gk.SZKARLAT_J))
 	h.add_child(lewa)
 
-	# ---- trudność, nagrody, rekord, start
+	# ---- trudność, nagrody, rekord
 	var prawa := Gk.vb(8)
 	prawa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(prawa)
@@ -91,6 +97,9 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	rh.add_child(rt)
 	lista.add_child(rek)
 
+	# ---- wsparcie taktyczne
+	h.add_child(_wsparcie(k, p, adv))
+
 	var dol := Gk.hb(10)
 	var powod := ""
 	if not Game.dostepna(id, tr):
@@ -108,7 +117,8 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	start.add_theme_font_size_override("font_size", 26)
 	start.disabled = powod != ""
 	dol.add_child(start)
-	prawa.add_child(dol)
+	calosc.add_child(dol)
+	_samouczek(k, p, powod == "")
 
 static func _karta_trudnosci(k: BarracksScene, p: Dictionary, id: String, t: String, wybrana: bool) -> Control:
 	var adv := Data.adventure(id)
@@ -155,3 +165,89 @@ static func _karta_trudnosci(k: BarracksScene, p: Dictionary, id: String, t: Str
 		v.add_child(Gk.tekst(wym, 15, Gk.SZKARLAT_J))
 	Gk.do_karty(karta, v)
 	return karta[0]
+
+# ---------------------------------------------------------------- Wsparcie Taktyczne
+static func _wsparcie(k: BarracksScene, p: Dictionary, adv: Dictionary) -> Control:
+	var v := Gk.vb(7)
+	v.name = "wsparcie"
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_stretch_ratio = 1.12
+	v.add_child(Gk.naglowek("Wybierz wsparcie taktyczne"))
+	for id in Data.wsparcie_ids():
+		v.add_child(_karta_wsparcia(k, p, str(id)))
+	var uwaga := _brak_dystansu(adv)
+	var dop := Gk.tekst(uwaga if uwaga != "" else "Wybór obowiązuje do końca misji.", 14, Gk.ZLOTO if uwaga != "" else Gk.PRZYG)
+	dop.name = "uwaga_wsparcia"
+	v.add_child(dop)
+	return v
+
+static func _karta_wsparcia(k: BarracksScene, p: Dictionary, id: String) -> Control:
+	var d := Data.wsparcie_def(id)
+	var wybrane := Game.wsparcie() == id
+	var karta := Gk.karta(func():
+		Game.wybierz_wsparcie(id)
+		p["_wybrano_wsparcie"] = id
+		k.odswiez(), wybrane, 9.0)
+	karta[1].name = "wsparcie_" + id
+	karta[0].size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var h := Gk.hb(11)
+	var iko := TextureRect.new()
+	iko.texture = PanelWsparcia.ikona_tex(id)
+	iko.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	iko.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	iko.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	iko.custom_minimum_size = Vector2(96, 96)
+	iko.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(iko)
+	var v := Gk.vb(2)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var g := Gk.hb(8)
+	var n := Gk.tytul(str(d.get("nazwa", id)), 22, Gk.ZLOTO_J)
+	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	g.add_child(n)
+	g.add_child(Gk.odznaka("Wybrane" if wybrane else str(d.get("typ", "")), Gk.ZLOTO_J if wybrane else Gk.PRZYG))
+	v.add_child(g)
+	v.add_child(Gk.tekst(str(d.get("opis", "")), 14, Gk.TEKST))
+	v.add_child(Gk.tekst("  ·  ".join(PanelWsparcia.parametry(d)), 14, Gk.ZLOTO))
+	if str(d.get("ostrzezenie", "")) != "":
+		var o := Gk.gruby(str(d["ostrzezenie"]), 14, Gk.SZKARLAT_J)
+		o.name = "ostrzezenie"
+		o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(o)
+	v.add_child(Gk.tekst(str(d.get("zastosowanie", "")), 14, Gk.PRZYG))
+	h.add_child(v)
+	Gk.do_karty(karta, h)
+	return karta[0]
+
+## Bez Pioruna i bez nikogo, kto bije z daleka, strzelców nie ma kto dosięgnąć - lepiej powiedzieć to przed wymarszem.
+static func _brak_dystansu(adv: Dictionary) -> String:
+	if float(Data.wsparcie_def(Game.wsparcie()).get("obrazenia", 0)) > 0.0:
+		return ""
+	for id in Game.w_formacji():
+		if not Game.polegly(str(id)) and str(Data.hero(str(id)).get("atak", {}).get("typ", "wrecz")) != "wrecz":
+			return ""
+	for b in adv.get("plansze", []):
+		for f in b.get("fale", []):
+			for e in f.get("wrogowie", {}):
+				if str(Data.enemy(str(e)).get("zachowanie", "")) in ["dystans", "magia"]:
+					return "Nikt w szyku nie bije z daleka, a na tej misji są strzelcy lub magowie. Bez Pioruna nikt ich nie dosięgnie."
+	return ""
+
+# ---------------------------------------------------------------- samouczek
+static func _samouczek(k: BarracksScene, p: Dictionary, gotowa: bool) -> void:
+	TutorialManager.podlacz(k, func(cel: String, _kt: Dictionary):
+		if cel == "_chronione":
+			return []
+		var w: Control = null
+		if cel == "wsparcie":
+			w = k.find_child("wsparcie", true, false)
+		elif cel.begins_with("wsparcie_"):
+			w = k.znajdz(cel)
+		return w.get_global_rect() if w != null else Rect2())
+	if gotowa:
+		TutorialManager.zdarzenie("MISJA_OPENED", {})
+	var id := str(p.get("_wybrano_wsparcie", ""))
+	p.erase("_wybrano_wsparcie")
+	if id != "":
+		TutorialManager.zdarzenie("WSPARCIE_WYBRANE", {"umiejetnosc": id})

@@ -1,0 +1,39 @@
+{
+  "_opis": "Wsparcie Taktyczne: umiejętność gracza wybierana przed misją (jedna na całą misję). Nowe wsparcie = nowy wpis w 'umiejetnosci' i jego id w 'kolejnosc'; silnik (Combat.uzyj_wsparcia) stosuje każde niezerowe pole. celowanie: 'obszar' = wszyscy dozwoleni w promieniu od punktu, 'jednostka' = dokładnie ta, na którą wskazuje gracz (bez wskazanej jednostki nic się nie dzieje i czas odnowienia nie rusza). cele: 'wrogowie', 'bohaterowie' albo oba. obrazenia [HP], leczenie_proc [ułamek maks. HP], odpychanie [px], spowolnienie [ułamek prędkości], czasy i odnowienie [s czasu walki]. 'boss' = mnożniki dla bossów; odpychanie_kolejne = tyle razy słabiej działa każdy następny podmuch w ciągu odpychanie_pamiec sekund, ale nigdy słabiej niż odpychanie_min (boss się zapiera, ale nie jest odporny). Przygoda może narzucić wsparcie ('wsparcie') i nadpisać jego pola ('wsparcie_pola') - tak robi prolog.",
+  "domyslne": "piorun",
+  "kolejnosc": ["piorun", "podmuch", "uleczenie"],
+  "tolerancja_dotyku": 18,
+  "odpychanie_granica_x": 1200,
+  "umiejetnosci": {
+    "piorun": {
+      "nazwa": "Piorun", "typ": "Obrażenia", "ikona": "piorun", "kolor": "piorun",
+      "opis": "Uderza z nieba we wskazane miejsce: rani wrogów i na chwilę ich spowalnia.",
+      "zastosowanie": "Dla drużyny o słabym ciosie: dobija i zatrzymuje szybkich.",
+      "cele": ["wrogowie"], "celowanie": "obszar", "promien": 64,
+      "obrazenia": 1.5, "leczenie_proc": 0, "odpychanie": 0,
+      "spowolnienie": 0.35, "spowolnienie_czas": 2.0, "spowolnienie_wyglad": "porazenie", "ogluszenie": 0,
+      "boss": { "spowolnienie": 0.5 },
+      "odnowienie": 1.0, "vfx": "piorun", "dzwiek": "piorun"
+    },
+    "podmuch": {
+      "nazwa": "Podmuch wiatru", "typ": "Kontrola", "ikona": "podmuch", "kolor": "wiatr",
+      "opis": "Silnie odpycha wskazanego wroga, także bossa. Nie zadaje obrażeń.",
+      "zastosowanie": "Dla łuczników i magów: osłania rannych, oddala bossa.",
+      "cele": ["wrogowie"], "celowanie": "jednostka",
+      "obrazenia": 0, "leczenie_proc": 0, "odpychanie": 260, "odpychanie_czas": 0.45,
+      "spowolnienie": 0, "spowolnienie_czas": 0, "ogluszenie": 0,
+      "boss": { "odpychanie": 0.5, "odpychanie_kolejne": 0.5, "odpychanie_min": 0.25, "odpychanie_pamiec": 10.0 },
+      "odnowienie": 4.0, "vfx": "podmuch", "dzwiek": "podmuch"
+    },
+    "uleczenie": {
+      "nazwa": "Uleczenie", "typ": "Leczenie", "ikona": "uleczenie", "kolor": "laska",
+      "opis": "Przywraca wskazanej jednostce 5% maksymalnego zdrowia. Nie wskrzesza i nie zdejmuje trucizny.",
+      "zastosowanie": "Dla drużyny bez medyka: ratuje rannych w długiej walce.",
+      "ostrzezenie": "Uwaga! Uleczenie działa również na przeciwników.",
+      "cele": ["bohaterowie", "wrogowie"], "celowanie": "jednostka",
+      "obrazenia": 0, "leczenie_proc": 0.05, "odpychanie": 0,
+      "spowolnienie": 0, "spowolnienie_czas": 0, "ogluszenie": 0, "boss": {},
+      "odnowienie": 2.0, "vfx": "uleczenie", "dzwiek": "uleczenie"
+    }
+  }
+}

@@ -46,6 +46,9 @@ var skok_wykonany: bool = false
 var cel: CUnit = null
 var odporny_t: float = 0.0     # po ogłuszeniu chwilowa odporność (żeby nie dało się ogłuszać bez końca)
 var w_kontakcie: bool = false
+var pchniecie: Dictionary = {}   # trwający odrzut: {dystans, czas, t}; pusty = jednostka porusza się sama
+var pchniecia_seria: int = 0     # który z rzędu odrzut bossa (kolejne działają słabiej)
+var pchniecie_kiedy: float = -1000.0
 var _acc: float = 0.0
 var _acc_trucizna: float = 0.0   # trucizna liczy się osobno od ognia (oba omijają pancerz)
 
@@ -62,13 +65,14 @@ func ma_status(typ: String) -> bool:
 			return true
 	return false
 
-func dodaj_status(typ: String, wartosc: float, czas: float) -> void:
+## wyglad = nazwa z data/vfx.json "statusy", gdy status ma wyglądać inaczej niż zwykle (spowolnienie od pioruna to nie lód).
+func dodaj_status(typ: String, wartosc: float, czas: float, wyglad: String = "") -> void:
 	for s in statusy:
 		if s["typ"] == typ:
 			s["wartosc"] = maxf(float(s["wartosc"]), wartosc)
 			s["czas"] = maxf(float(s["czas"]), czas)
 			return
-	statusy.append({"typ": typ, "wartosc": wartosc, "czas": czas})
+	statusy.append({"typ": typ, "wartosc": wartosc, "czas": czas, "wyglad": wyglad if wyglad != "" else typ})
 
 func skills_of(typ: String) -> Array:
 	if not _wg_typu.has(typ):

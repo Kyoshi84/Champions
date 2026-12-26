@@ -15,7 +15,7 @@ func rozegraj(heroes: Array, adv: Dictionary, idx: int, bot: bool, seed_: int = 
 				if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 					best = e
 			if best != null:
-				c.strzal_gracza(best.x, best.y - 30)
+				c.uzyj_wsparcia(best.x, best.y - 30)
 		if ult:
 			for h in c.heroes:
 				c.uzyj_ult(h)
@@ -92,7 +92,7 @@ func test_borubar_twardy_ale_slaby():
 	var cel: Dictionary = Data.enemy("szczur")["profil"]
 	assert_lt(Wfrp.obrazenia("wrecz", float(bor.atak["bron"]), bor.cechy, cel, 0, 1), Wfrp.obrazenia("wrecz", float(ivo.atak["bron"]), ivo.cechy, cel, 0, 1), "i słabiej")
 
-func test_strzal_gracza_rani_i_oglusza():
+func test_piorun_rani_i_spowalnia():
 	var adv := Data.adventure("piwnice_carroburga")
 	var c := Combat.new()
 	c.setup([Progression.bohater("ivo", 1, "", {}, 2)], adv, 0, Data.difficulty("normal"), 3)
@@ -101,10 +101,11 @@ func test_strzal_gracza_rani_i_oglusza():
 	assert_gt(c.enemies.size(), 0)
 	var e: CUnit = c.enemies[0]
 	var hp := e.hp
-	assert_true(c.strzal_gracza(e.x, e.y - 30))
+	assert_true(c.uzyj_wsparcia(e.x, e.y - 30))
 	assert_lt(e.hp, hp)
-	assert_true(e.ma_status("ogluszenie"))
-	assert_false(c.strzal_gracza(e.x, e.y - 30), "strzał ma odnowienie")
+	assert_gt(e.status("spowolnienie"), 0.0, "w misji spowalnia")
+	assert_false(e.ma_status("ogluszenie"))
+	assert_false(c.uzyj_wsparcia(e.x, e.y - 30), "piorun ma odnowienie")
 
 func test_wreczowiec_z_tylu_nie_siega():
 	var adv := Data.adventure("piwnice_carroburga")

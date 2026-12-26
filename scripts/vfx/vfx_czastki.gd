@@ -14,6 +14,7 @@ const RODZAJE := {
 	"dym":       {"zycie": 0.50, "g": -40.0, "opor": 2.0, "r": 5.0, "swieci": false, "slad": 0.0},
 	"slad":      {"zycie": 0.26, "g": 0.0, "opor": 3.0, "r": 4.0, "swieci": true, "slad": 0.0},
 	"platki":    {"zycie": 0.90, "g": 60.0, "opor": 1.2, "r": 3.0, "swieci": true, "slad": 0.0},
+	"kurz":      {"zycie": 0.75, "g": -30.0, "opor": 3.2, "r": 5.0, "swieci": false, "slad": 0.0},
 	"lza":       {"zycie": 0.55, "g": 420.0, "opor": 0.2, "r": 3.0, "swieci": false, "slad": 0.02},
 }
 
@@ -72,6 +73,8 @@ func rozsyp(rodzaj: String, p: Vector2, ile: int, sila: float, kol: Color, rozrz
 				var d := Vector2(cos(k), sin(k)) * randf_range(50.0, 90.0)
 				start = p - Vector2(0, rozrzut.y * 0.5) + d
 				v = -d / 0.5
+			"kurz":              # podmuch: pył leci w prawo, nisko nad drogą
+				v = Vector2(randf_range(0.35, 1.0), randf_range(-0.28, 0.10)) * sila
 			"odlamki":
 				v = Vector2(randf_range(-0.8, 0.8), -randf_range(0.6, 1.4)) * sila
 			_:

@@ -46,8 +46,8 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
 - Zachowania wrogów: `wrecz` (idzie na pierwszą linię), `dystans` (strzela w losowego bohatera — omija pierwszą linię),
   `magia` (celuje w tylny rząd, nakłada klątwę), `skok` (Pies Chaosu przeskakuje pierwszą linię).
 - Bohater walczący wręcz dosięga wroga tylko z pierwszej linii.
-- **Strzał gracza**: dotknięcie pola bitwy — małe obrażenia w promieniu i krótkie ogłuszenie; odnowienie 0,6 s.
-  Po ogłuszeniu wróg jest chwilę odporny, bossów ogłusza znacznie krócej. W prologu strzał jest 3× silniejszy.
+- **Wsparcie Taktyczne** (dotknięcia gracza): Piorun, Podmuch wiatru albo Uleczenie, wybrane przed misją — osobny rozdział niżej.
+  W prologu zawsze Piorun po staremu: 3× silniejszy, ogłusza na 0,5 s, odnowienie 0,6 s.
 - **Boss**: co 10 s rośnie furia (+10% obrażeń, +6% szybkości na stopień) — warto trzymać Ultimate na właściwy moment.
 - Cele plansz: pokonaj wszystkich, zabij bossa, przetrwaj czas, zbierz łup.
 - **Trucizna** (status `trucizna`, np. Szczur Truciciel przez `status_przy_trafieniu`): `wartosc` obrażeń na sekundę przez `czas` s,
@@ -302,3 +302,23 @@ a werbunek zawsze idzie przez `Game.kup()`. Wypowiedzi: `data/heroes.json` → `
 - Zepsuty zapis partii oddaje stawkę (`KosciPartia.napraw`).
 - Stół widać pionowo z góry, światło pada z lewej u góry. Wysokość nad blatem pokazują większy rysunek i dalszy cień. Nowy rekwizyt musi
   trzymać ten rzut: dopisz model w `tools/stol_z_gory_3d.py` (Blender jako moduł `bpy`; 1 piksel rysunku = 3 piksele ekranu, jak kości).
+
+## Wsparcie Taktyczne
+
+Gracz wybiera przed misją jedną z trzech umiejętności; obowiązuje do końca misji. Wszystkie liczby są w `data/wsparcie.json`.
+
+| | Piorun | Podmuch wiatru | Uleczenie |
+|---|---|---|---|
+| Działanie | 1,5 obr. w promieniu 64 px, spowolnienie 35% na 2 s | odrzut 260 px, bez obrażeń | +5% maks. HP |
+| Cel | wrogowie wokół punktu | wskazany wróg | wskazana jednostka: bohater **albo wróg** |
+| Boss | spowolnienie o połowę słabsze | odrzut 130 px; każdy następny w ciągu 10 s o połowę słabszy, min. 25% | jak każdy |
+| Odnowienie | 1 s | 4 s | 2 s |
+
+- **Kod:** `Combat.uzyj_wsparcia()` to jedna funkcja dla wszystkich rodzajów — stosuje każde niezerowe pole konfiguracji. Nowe wsparcie to
+  nowy wpis w JSON (i ikona `assets/ui/wsparcie/<ikona>.png` + `_kursor.png`), bez nowego kodu, dopóki korzysta z istniejących skutków.
+- **Odrzut:** wspólny z Super Ciosem (`_odepchnij`). Podmuch trwa 0,45 s, w tym czasie wróg nie idzie i nie bije; granica to x = 1200.
+- **Wskazywanie:** `BattleScene.jednostka_pod()` sprawdza narysowane piksele, od postaci najbliżej gracza. Dopiero gdy pod palcem nie ma
+  nikogo, szuka do 18 px wokół. Bohater nie ma pierwszeństwa przed wrogiem. Chybienie Podmuchu i Uleczenia nie zużywa odnowienia.
+- **Odnowienie** liczy się w czasie walki (przy ×3 płynie 3× szybciej, jak wszystko), przechodzi na kolejne plansze i jest w zapisie jako
+  godzina gotowości, więc wczytanie gry go nie zeruje. Rozpoczęta misja nie zapisuje się w połowie: po wczytaniu zaczyna się od początku.
+- **Balans:** `godot --headless -s tools/balans/wsparcie.gd` rozgrywa misje różnymi składami z każdym wsparciem i bez niego.

@@ -165,6 +165,9 @@ static func sprawdz() -> Array:
 		_sprawdz_kolor(bledy, u, v["ultimate"][u].get("kolor", "?"))
 	for a in v.get("aury", {}):
 		_sprawdz_kolor(bledy, a, v["aury"][a])
+	for id in Data.wsparcie_ids():
+		_sprawdz_efekt(bledy, "wsparcie/" + str(id), Data.wsparcie_def(str(id)).get("vfx", "?"))
+		_sprawdz_kolor(bledy, "wsparcie/" + str(id), Data.wsparcie_def(str(id)).get("kolor", "?"))
 	for zbior in [Data.heroes.get("bohaterowie", {}), Data.enemies.get("wrogowie", {})]:
 		for id in zbior:
 			if not zbior[id] is Dictionary:

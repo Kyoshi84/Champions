@@ -47,6 +47,8 @@
       "muzyka": "wioska",
       "druzyna_wymuszona": ["borubar"],
       "strzal_mnoznik": 3.0,
+      "wsparcie": "piorun",
+      "wsparcie_pola": { "odnowienie": 0.6, "spowolnienie": 0, "ogluszenie": 0.5, "boss": { "ogluszenie": 0.3 } },
       "ucieczka": true,
       "_plansze": "Plansza 1 to karczma (minigra z kuflami, ekran TavernScene, liczby w 'prolog_karczma'); od planszy 2 droga z Hufduhofu w zwykłej walce. Podpowiedzi prologu są w data/tutorial.json.",
       "plansze": [

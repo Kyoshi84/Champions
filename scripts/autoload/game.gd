@@ -30,6 +30,7 @@ func new_game(zapisz: bool = true) -> void:
 		"generowane": {},         # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
 		"kody": [],               # użyte kody z menu (Kody)
 		"kosci": KosciPartia.pusta(),   # kościany poker w karczmie: trwająca partia i licznik wyników
+		"wsparcie": {"wybrane": str(Data.wsparcie.get("domyslne", "piorun")), "misja": {}, "gotowe_o": 0.0},  # Wsparcie Taktyczne
 		"samouczek": {"pokazane": [], "pominiety": false}   # postęp samouczka (TutorialManager)
 	}
 	Data.generowane = state["generowane"]
@@ -108,6 +109,7 @@ func _napraw_zapis() -> void:
 		state[k] = maxi(0, int(state[k]))
 	state["favor"] = maxf(0.0, float(state["favor"]))
 	state["kosci"] = KosciPartia.napraw(state["kosci"])
+	_napraw_wsparcie()
 	for id in state["bohaterowie"].keys():
 		var b = state["bohaterowie"][id]
 		if not b is Dictionary or Data.hero(str(id)).is_empty():
@@ -814,3 +816,41 @@ func zapisz_ranking(adv_id: String, trudnosc: String, plansza: int, czas: float,
 		var klucz := "%s|%d" % [str(r.get("przygoda", "")), int(r.get("plansza", 0))]
 		ile[klucz] = int(ile.get(klucz, 0)) + 1
 		return ile[klucz] <= RANKING_NA_PLANSZE)
+
+# ---------------------------------------------------------------- Wsparcie Taktyczne
+## Umiejętność gracza wybrana na najbliższą misję (zapamiętana z poprzedniej).
+func wsparcie() -> String:
+	return str(state["wsparcie"]["wybrane"])
+
+func wybierz_wsparcie(id: String) -> bool:
+	if not Data.wsparcie_ids().has(id):
+		return false
+	if wsparcie() != id:
+		state["wsparcie"]["wybrane"] = id
+		save()
+	return true
+
+## Początek misji: wsparcie obowiązuje do jej końca. Zapisujemy je razem z misją.
+func rozpocznij_misje(adv_id: String, trudnosc: String, umiejetnosc: String) -> void:
+	state["wsparcie"]["misja"] = {"przygoda": adv_id, "trudnosc": trudnosc, "umiejetnosc": umiejetnosc}
+	save()
+
+func zakoncz_misje() -> void:
+	state["wsparcie"]["misja"] = {}
+
+## Czas odnowienia trzymamy jako godzinę gotowości, więc wczytanie gry ani wyjście i nowa misja go nie zerują.
+func wsparcie_uzyte(za_ile: float) -> void:
+	state["wsparcie"]["gotowe_o"] = teraz() + za_ile
+
+## Ile odnowienia zostało po poprzedniej misji (najwyżej pełne odnowienie - cofnięty zegar nie blokuje gracza).
+func wsparcie_pozostalo(odnowienie: float) -> float:
+	return clampf(float(state["wsparcie"]["gotowe_o"]) - teraz(), 0.0, odnowienie)
+
+func _napraw_wsparcie() -> void:
+	var w: Dictionary = state["wsparcie"]
+	if not Data.wsparcie_ids().has(str(w.get("wybrane", ""))):
+		w["wybrane"] = str(Data.wsparcie.get("domyslne", "piorun"))
+	if not w.get("misja") is Dictionary:
+		w["misja"] = {}
+	var g = w.get("gotowe_o", 0.0)
+	w["gotowe_o"] = float(g) if (g is float or g is int) else 0.0

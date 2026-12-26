@@ -114,6 +114,8 @@ func odtworz(nazwa: String, cel: Variant, fx: Dictionary = {}, w_lewo: bool = fa
 			na_ziemi.append(_cz("fala", -0.11 * i, 0.42 + 0.1 * float(e["fala"]), dod, kol, krycie, {"promien": 118.0 * float(e["fala"]) * skala * float(fx.get("promien_x", 1.0)), "plasko": 0.42}))
 	if e.has("slup") and moc > 0.0:
 		w_swiecie.append(_cz("slup", 0.0, 0.7, Vector2(0, -wys * 0.6) + dod, kol, 0.7 * krycie, {"skala": float(e["slup"]) * skala * maxf(0.7, wys / 110.0)}))
+	if e.has("wiatr"):          # podmuch gracza: zawsze od drużyny, czyli w prawo
+		w_swiecie.append(_cz("wiatr", 0.0, 0.62, gora, kol, krycie, {"skala": float(e["wiatr"]) * skala * maxf(0.8, wys / 90.0), "kurz": VfxLib.kolor("kurz"), "ziarno": randi() % 1000}))
 	for c in e.get("czesci", []):
 		var ark := str(c["ark"])
 		if Save.efekty == "minimalne" and bool(c.get("ziemia", false)):

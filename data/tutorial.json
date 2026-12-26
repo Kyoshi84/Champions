@@ -1,5 +1,5 @@
 {
-  "_opis": "Samouczek (TutorialManager). Każda podpowiedź: id, narrator, zdarzenie, tekst, cel strzałki (opcjonalny), priorytet (wyższy = wcześniej z kolejki), warunek (pola kontekstu zdarzenia, które muszą się zgadzać; lista = jedna z wartości), pauza (czy staje gra), jednorazowa, rodzaj: mechanika (pomijana razem z samouczkiem) albo fabula (zawsze widoczna). Opcjonalnie 'portret' nadpisuje portret narratora. Zdarzenia: STAGE_STARTED, TAVERN_STAGE, ENEMY_SPAWNED, HERO_DAMAGED, POISON_ENEMY_SPAWNED, HERO_POISONED, STAGE_COMPLETED, BOSS_SPAWNED, HERO_DIED, PROLOGUE_COMPLETED. Cele strzałki: licznik, cien_kufla, gosc, borubar, przeciwnik, boss, bohater, pasek_hp, ikona_zatrucia, umiejetnosc, tor_plansz, nastepna_plansza, cel_misji.",
+  "_opis": "Samouczek (TutorialManager). Każda podpowiedź: id, narrator, zdarzenie, tekst, cel strzałki (opcjonalny), priorytet (wyższy = wcześniej z kolejki), warunek (pola kontekstu zdarzenia, które muszą się zgadzać; lista = jedna z wartości), pauza (czy staje gra), jednorazowa, rodzaj: mechanika (pomijana razem z samouczkiem) albo fabula (zawsze widoczna). Opcjonalnie 'portret' nadpisuje portret narratora. Zdarzenia: STAGE_STARTED, TAVERN_STAGE, ENEMY_SPAWNED, HERO_DAMAGED, POISON_ENEMY_SPAWNED, HERO_POISONED, STAGE_COMPLETED, BOSS_SPAWNED, HERO_DIED, PROLOGUE_COMPLETED, MISJA_OPENED, WSPARCIE_WYBRANE. Cele strzałki: licznik, cien_kufla, gosc, borubar, przeciwnik, boss, bohater, pasek_hp, ikona_zatrucia, umiejetnosc, tor_plansz, nastepna_plansza, cel_misji, wsparcie, wsparcie_<id>. 'bez_nagrania': true = wypowiedź czeka na nagranie głosu. 'uklad': 'lewy' = węższy panel z lewej.",
   "narratorzy": {
     "odetta": {
       "imie": "Odetta von Legershof",
@@ -20,6 +20,15 @@
     { "id": "K04_magazyn", "narrator": "odetta", "zdarzenie": "ZBROJOWNIA_OPENED", "warunek": {},
       "tekst": "Zbrojownia Gwardii. Wybierz przedmiot, potem bohatera - zobaczysz, co zyska, a co straci. Zielone rośnie, czerwone spada. Każda rzecz jest tylko jedna: kto ją założy, ten ją ma, a zdjęta wraca na półkę.",
       "cel": "magazyn", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
+    { "id": "W01_wybor", "narrator": "odetta", "zdarzenie": "MISJA_OPENED", "warunek": {}, "bez_nagrania": true, "uklad": "lewy",
+      "tekst": "Nie każdą bitwę wygrywa się mieczem. Czasem potrzeba błyskawicy, czasem chwili wytchnienia, a czasem odrobiny łaski bogów. Wybierz, jak zamierzasz wspierać naszych ludzi.",
+      "cel": "wsparcie", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
+    { "id": "W02_uleczenie", "narrator": "odetta", "zdarzenie": "WSPARCIE_WYBRANE", "warunek": { "umiejetnosc": "uleczenie" }, "bez_nagrania": true, "uklad": "lewy",
+      "tekst": "Uważaj, rekrucie. Magia uzdrawiająca nie rozpoznaje naszych sztandarów. Jeśli skierujesz ją na wroga, przywrócisz mu siły.",
+      "cel": "wsparcie_uleczenie", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
+    { "id": "W03_podmuch", "narrator": "odetta", "zdarzenie": "WSPARCIE_WYBRANE", "warunek": { "umiejetnosc": "podmuch" }, "bez_nagrania": true, "uklad": "lewy",
+      "tekst": "Nie zawsze musisz zabić przeciwnika, by uratować towarzysza. Odepchnij go i daj naszym ludziom chwilę na złapanie oddechu.",
+      "cel": "wsparcie_podmuch", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
     { "id": "K90_pomoc_druzyna", "narrator": "odetta", "zdarzenie": "KOSZARY_HELP", "warunek": { "zakladka": "druzyna" },
       "tekst": "Przeciągnij bohatera z listy na pole stołu albo wybierz go przyciskiem przy karcie i dotknij pola. Dotknięcie zajętego pola zamienia bohaterów miejscami, a własnego - zdejmuje z szyku. Zamknięte pola wykupisz za korony. Najedź na bohatera: kolorowe pola są w zasięgu jego aury, strzałki pokazują, kogo wzmacnia.",
       "cel": "stol", "priorytet": 50, "pauza": true, "jednorazowa": false, "rodzaj": "pomoc" },

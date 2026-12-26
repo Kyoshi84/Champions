@@ -4,7 +4,7 @@ extends Node2D
 ## gwiazdki nad głową, bańka. Pokazuje dokładnie te statusy, które ma postać - sam niczego nie odlicza.
 ## Ten węzeł rysuje część z przodu, dziecko 'tylna' część za postacią.
 
-const KOLEJNOSC := ["podpalenie", "trucizna", "ogluszenie", "spowolnienie", "oslabienie", "wzmocnienie", "tarcza"]
+const KOLEJNOSC := ["podpalenie", "trucizna", "ogluszenie", "porazenie", "spowolnienie", "oslabienie", "wzmocnienie", "tarcza"]
 const MARGINES := 22.0
 
 var a: Actor
@@ -331,6 +331,24 @@ func _draw() -> void:
 					VfxLib.rysuj(self, "lod", 0, Vector2(x, 5), VfxLib.kod(Color.WHITE, 0.95), i == 1, 1.0, moc)
 			"ogluszenie":
 				_gwiazdki(self, w, h, y, k, moc, true)
+			"porazenie":
+				_wyladowania(w, h, y, k, moc)
+
+## Spowolnienie od Pioruna: drobne wyładowania przeskakują po ciele, nowy układ 12 razy na sekundę.
+func _wyladowania(w: float, h: float, y: float, k: Color, moc: float) -> void:
+	var takt := int(_t * 12.0)
+	for i in 3:
+		if (takt + i) % 3 == 0:
+			continue
+		var los := func(n: int) -> float: return fposmod(sin(float(takt * 13 + i * 71 + n * 37)) * 43758.5, 1.0)
+		var q := Vector2((los.call(0) - 0.5) * w * 1.1, -h * (0.15 + 0.7 * los.call(1)) + y)
+		for s in 5:
+			var r := q + Vector2((los.call(s + 2) - 0.5) * 16.0, 7.0)
+			for m in 3:
+				var pk := (q.lerp(r, m / 3.0) / 2.0).round() * 2.0
+				draw_rect(Rect2(pk - Vector2(1, 1), Vector2(4, 4)), VfxLib.kod(k, 0.5 * moc, true))
+				draw_rect(Rect2(pk, Vector2(2, 2)), VfxLib.kod(Color(0.92, 0.97, 1.0), moc))
+			q = r
 
 ## Płomienie na ciele: duże za postacią, małe przed nią. Każdy ma własną fazę, więc ogień faluje, a nie miga równo.
 func _plomienie(ci: CanvasItem, w: float, h: float, y: float, moc: float, z_tylu: bool) -> void:

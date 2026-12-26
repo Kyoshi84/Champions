@@ -35,14 +35,6 @@
     ],
     "cp_promien_baza": 0.6
   },
-  "strzal_gracza": {
-    "_opis": "Kliknięcie/tapnięcie w pole bitwy: pocisk z nieba. Ma pomagać, nie zastępować drużyny.",
-    "obrazenia": 1.5,
-    "promien": 64,
-    "ogluszenie": 0.5,
-    "odnowienie": 0.6,
-    "ogluszenie_bossa_mnoznik": 0.3
-  },
   "boss": {
     "_opis": "Narastające zagrożenie: co 'furia_co_s' sekund boss dostaje kolejny stopień furii.",
     "furia_co_s": 10.0,

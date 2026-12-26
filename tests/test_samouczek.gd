@@ -2,10 +2,10 @@ extends GutTest
 ## Samouczek (TutorialManager + TutorialPanel): dane, kolejka, pauza, pominięcie, zapis i cały prolog z Odettą.
 
 const ZDARZENIA := ["STAGE_STARTED", "TAVERN_STAGE", "ENEMY_SPAWNED", "HERO_DAMAGED", "POISON_ENEMY_SPAWNED", "HERO_POISONED",
-	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED",
+	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED", "MISJA_OPENED", "WSPARCIE_WYBRANE",
 	"KOSZARY_OPENED", "ZBROJOWNIA_OPENED", "KOSZARY_HELP"]
 const CELE := ["", "licznik", "cien_kufla", "gosc", "borubar", "przeciwnik", "boss", "bohater", "pasek_hp", "ikona_zatrucia",
-	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji",
+	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji", "wsparcie", "wsparcie_uleczenie", "wsparcie_podmuch",
 	"lista_bohaterow", "stol", "zbrojownia", "pomoc", "magazyn"]
 
 var main: Node
@@ -163,7 +163,7 @@ func test_ok_nie_jest_strzalem_w_bitwie():
 	klik.pressed = true
 	klik.position = Vector2(700, 450)
 	b._unhandled_input(klik)
-	assert_eq(b.sim.strzal_cd, 0.0, "kliknięcie „OK” nie zostało strzałem z nieba")
+	assert_eq(b.sim.wsparcie_cd, 0.0, "kliknięcie „OK” nie zostało strzałem z nieba")
 
 ## Cały prolog od wejścia do karczmy po Championa i Koszary - z panelami Odetty, tak jak zobaczy go gracz.
 func test_caly_prolog_z_odetta():
@@ -221,7 +221,7 @@ func test_caly_prolog_z_odetta():
 				if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 					best = e
 			if best != null:
-				b.sim.strzal_gracza(best.x, best.y - 30)
+				b.sim.uzyj_wsparcia(best.x, best.y - 30)
 		elif b.faza == "pauza":
 			break
 	assert_eq(b.plansza, 4, "dochodzimy do Championa")
@@ -283,10 +283,13 @@ func zamknij_fabule(sc: Node, ile: int = 12) -> void:
 			return
 
 # ---------------------------------------------------------------- głos Odetty
-func test_kazda_wypowiedz_odetty_ma_nagranie():
+func test_kazda_wypowiedz_odetty_ma_nagranie_albo_znacznik_braku():
 	var id_wpisow: Array = []
 	for w in TutorialManager.wpisy():
 		if str(w["narrator"]) != "odetta":
+			continue
+		if bool(w.get("bez_nagrania", false)):        # jawnie czeka na nagranie; po dodaniu pliku znacznik trzeba usunąć
+			assert_false(ResourceLoader.exists("res://assets/audio/glos/odetta/%s.ogg" % w["id"]), "nagranie już jest - usuń 'bez_nagrania': %s" % w["id"])
 			continue
 		id_wpisow.append(str(w["id"]))
 		var st = load("res://assets/audio/glos/odetta/%s.ogg" % w["id"])

@@ -131,3 +131,14 @@ Rekwizyty na stole do kości (kufle, kubek, korony, sakiewka, świeca) są gotow
 
 Dźwięki `kosci_kubek`, `kosci_rzut`, `kosc_stuk`, `monety_przesun`, `kufel_przesun` i `toast` są syntetyczne (`tools/dzwieki.py`).
 Warto je zastąpić nagraniami: kości w drewnianym kubku, kości na drewnie, sakiewka, stuknięcie kufli.
+
+## Wsparcie Taktyczne — czego brakuje
+
+| Zasób | Teraz zamiast tego |
+|---|---|
+| Nagrania Odetty: `W01_wybor`, `W02_uleczenie`, `W03_podmuch` (OGG do `assets/audio/glos/odetta/`, potem usuń `bez_nagrania` w `data/tutorial.json`) | sam tekst na panelu |
+| Ikony trzech umiejętności (48×48) i kursory (32×32), `assets/ui/wsparcie/` | pixel art z kodu `tools/wsparcie_ikony.py` |
+| Animacja fali powietrza (arkusz klatek) | fala, smugi i kurz rysowane kodem |
+| Dźwięki `podmuch` (3) i `uleczenie` (2) | syntetyczne, `tools/dzwieki.py` |
+| Klatki odpychania wrogów | klatka bólu, a bez niej pochylenie sylwetki |
+| Sprite'y Zwierzoczłeka i Wodza Zwierzoludzi | kolorowe sylwetki zastępcze (bez zmian) |

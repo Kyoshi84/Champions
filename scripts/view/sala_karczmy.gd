@@ -135,38 +135,14 @@ func _przycisk(r: Rect2, nazwa: String, cb: Callable, a: Actor) -> Button:
 	return b
 
 # ---------------------------------------------------------------- podświetlenie
-class Obwodka extends Sprite2D:
-	var za: Sprite2D
-	func _process(_d: float) -> void:
-		if za == null:
-			return
-		texture = za.texture
-		flip_h = za.flip_h
-		offset = za.offset
-		position = za.position
-		rotation = za.rotation
-		scale = za.scale
-
 func podswietl(a: Actor, tak: bool) -> void:
-	if not is_instance_valid(a) or a.spr == null:
+	if not is_instance_valid(a):
 		return
-	var o: Obwodka = a.get_node_or_null("obwodka")
-	if o == null and tak:
-		o = Obwodka.new()
-		o.name = "obwodka"
-		o.za = a.spr
-		o.centered = false
-		o.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		var m := ShaderMaterial.new()
-		m.shader = load("res://assets/vfx/poswiata_postaci.gdshader")
-		o.material = m
-		a.add_child(o)
-		o._process(0.0)
-	if o != null:
-		o.visible = tak or bool(a.get_meta("wybrany", false))
+	var widac := tak or bool(a.get_meta("wybrany", false))
+	a.obrys(widac)
 	for id in postacie:
 		if postacie[id]["aktor"] == a:
-			postacie[id]["podpis"].visible = o != null and o.visible
+			postacie[id]["podpis"].visible = widac
 
 func zaznacz(id: String) -> void:
 	for k in postacie:

@@ -21,8 +21,9 @@ var lup: int = 0
 var zabici: int = 0
 var favor: float = 0.0
 var mnoznik_zlota: float = 1.0
-var strzal_cd: float = 0.0
-var strzal_mnoznik: float = 1.0
+var wsparcie: Dictionary = {}    # Wsparcie Taktyczne gracza (data/wsparcie.json) wybrane na całą misję; puste = brak (arena)
+var wsparcie_cd: float = 0.0     # ile sekund walki do ponownego użycia; przy zmianie planszy przenosi je BattleScene
+var strzal_mnoznik: float = 1.0  # mnożnik obrażeń wsparcia w tej przygodzie (prolog)
 var _acc: float = 0.0
 var _uid: int = 1000
 var _seria: int = 0            # numer cyklu ataku - ciosy jednego cyklu (cecha A) widok łączy w „18 ×3”
@@ -34,7 +35,7 @@ var _skala_hp: float = 1.0
 var _skala_obr: float = 1.0
 var _boss_pojawil_sie: bool = false
 
-func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty: Dictionary, seed_: int, favor_: float = 0.0) -> void:
+func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty: Dictionary, seed_: int, favor_: float = 0.0, wsparcie_id: String = "piorun") -> void:
 	B = Data.walka()
 	heroes = hero_units
 	adv = adventure
@@ -43,6 +44,7 @@ func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty:
 	favor = favor_
 	rng.seed = seed_
 	strzal_mnoznik = float(adventure.get("strzal_mnoznik", 1.0))
+	wsparcie = {} if bool(adventure.get("arena", false)) else Data.wsparcie_def(str(adventure.get("wsparcie", wsparcie_id)), adventure.get("wsparcie_pola", {}))
 	_skala_hp = float(adventure.get("skala_hp", 1.0)) * float(board.get("skala_hp", 1.0)) * float(diff.get("hp", 1.0))
 	_skala_obr = float(adventure.get("skala_obrazen", 1.0)) * float(board.get("skala_obrazen", 1.0)) * float(diff.get("obrazenia", 1.0))
 	_kolejka = []
@@ -86,7 +88,7 @@ func _tick(dt: float) -> void:
 	if result != "":
 		return
 	time += dt
-	strzal_cd = maxf(0.0, strzal_cd - dt)
+	wsparcie_cd = maxf(0.0, wsparcie_cd - dt)
 	_spawn()
 	for u in heroes:
 		_tick_statusy(u, dt)
@@ -251,7 +253,7 @@ func _tick_statusy(u: CUnit, dt: float) -> void:
 	if reg > 0.0 and u.alive:
 		u.hp = minf(u.max_hp, u.hp + reg * dt)
 
-func _status(t: CUnit, typ: String, wartosc: float, czas: float) -> void:
+func _status(t: CUnit, typ: String, wartosc: float, czas: float, wyglad: String = "") -> void:
 	if not t.alive or czas <= 0.0:
 		return
 	if typ == "trucizna" and float(t.aury.get("odp_trucizna", 0.0)) >= 1.0:
@@ -261,7 +263,7 @@ func _status(t: CUnit, typ: String, wartosc: float, czas: float) -> void:
 			return
 		czas = Wfrp.czas_ogluszenia(czas, t.cechy, t.odp_ogluszenie)
 		t.odporny_t = czas + float(B.get("odpornosc_na_ogluszenie_po", 1.5))
-	t.dodaj_status(typ, wartosc, czas)
+	t.dodaj_status(typ, wartosc, czas, wyglad)
 	events.append({"typ": "status", "uid": t.uid, "status": typ, "czas": czas})
 
 # ---------------------------------------------------------------- bohaterowie
@@ -331,7 +333,7 @@ func _najbardziej_ranny() -> CUnit:
 func _ulecz(t: CUnit, ile: float, src: CUnit) -> void:
 	var przed := t.hp
 	t.hp = minf(t.max_hp, t.hp + ile)
-	events.append({"typ": "leczenie", "uid": t.uid, "ile": t.hp - przed, "od": src.uid})
+	events.append({"typ": "leczenie", "uid": t.uid, "ile": t.hp - przed, "od": src.uid if src != null else 0})      # 0 = wsparcie gracza
 
 # ---------------------------------------------------------------- wrogowie
 func _zywi_bohaterowie() -> Array:
@@ -365,7 +367,30 @@ func _cel_dystans(e: CUnit) -> CUnit:
 			zywi = tyl
 	return zywi[rng.randi_range(0, zywi.size() - 1)]
 
+## Odrzut wroga od drużyny o 'dystans' px, nigdy poza granicę planszy. czas 0 = natychmiast (Super Cios),
+## czas > 0 = lot rozłożony na kroki; przez ten czas wróg nie idzie i nie atakuje, a potem robi swoje dalej.
+func _odepchnij(e: CUnit, dystans: float, czas: float, granica: float) -> void:
+	dystans = clampf(dystans, 0.0, maxf(0.0, granica - e.x))
+	if czas <= 0.0:
+		e.x += dystans
+	else:
+		e.pchniecie = {"dystans": dystans, "czas": czas, "t": 0.0}
+		e.w_kontakcie = false
+
+func _lot(e: CUnit, dt: float) -> void:
+	var p := e.pchniecie
+	var u0 := clampf(float(p["t"]) / float(p["czas"]), 0.0, 1.0)
+	p["t"] = float(p["t"]) + dt
+	var u1 := clampf(float(p["t"]) / float(p["czas"]), 0.0, 1.0)
+	# najszybciej na początku, potem hamowanie
+	e.x += float(p["dystans"]) * ((1.0 - (1.0 - u1) * (1.0 - u1)) - (1.0 - (1.0 - u0) * (1.0 - u0)))
+	if u1 >= 1.0:
+		e.pchniecie = {}
+
 func _ruch_wroga(e: CUnit, dt: float) -> void:
+	if not e.pchniecie.is_empty():
+		_lot(e, dt)
+		return
 	if e.ma_status("ogluszenie"):
 		return
 	var slow := 1.0 - e.status("spowolnienie")
@@ -489,7 +514,7 @@ func _trafienie(att: CUnit, t: CUnit, typ: String, mnoznik: float, specjalny: Di
 		_status(t, "ogluszenie", 1.0, float(specjalny.get("ogluszenie", 0.0)))
 	var odrzut := float(specjalny.get("odrzut", 0.0))
 	if odrzut > 0.0 and t.team == 1 and not t.boss:
-		t.x = minf(t.x + odrzut, float(B.get("ekran_x", 1260)))
+		_odepchnij(t, odrzut, 0.0, float(B.get("ekran_x", 1260)))
 		events.append({"typ": "odrzut", "uid": t.uid})
 
 func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
@@ -536,30 +561,61 @@ func mnoznik_klejnotow() -> float:
 	return m
 
 # ---------------------------------------------------------------- akcje gracza
-## Strzał z nieba w punkt pola bitwy. Zwraca true, jeśli strzał padł (nie był w odnowieniu).
-func strzal_gracza(px: float, py: float) -> bool:
-	if result != "" or strzal_cd > 0.0 or bool(adv.get("arena", false)):
+## Wsparcie Taktyczne: jedna funkcja dla wszystkich rodzajów. Punkt (px, py) = miejsce dotknięcia, cel = jednostka wskazana
+## przez gracza (potrzebna przy celowaniu w jednostkę). Zwraca true, gdy wsparcie zostało użyte i ruszyło odnowienie.
+func uzyj_wsparcia(px: float, py: float, cel: CUnit = null) -> bool:
+	if not wsparcie_gotowe():
 		return false
-	var s: Dictionary = Data.balance.get("strzal_gracza", {})
-	strzal_cd = float(s.get("odnowienie", 0.6))
-	var trafieni: Array = []
-	for e in enemies:
-		if not e.alive:
-			continue
-		var h := float(e.def.get("placeholder", {}).get("h", 70))
-		var srodek := Vector2(e.x, e.y - h * 0.5)
-		if Vector2(px, py).distance_to(srodek) <= float(s.get("promien", 64)) + h * 0.3:
-			trafieni.append(e)
-	events.append({"typ": "strzal", "x": px, "y": py, "trafieni": trafieni.size()})
-	for e in trafieni:
-		var czas := float(s.get("ogluszenie", 0.5))
-		if e.boss:
-			czas *= float(s.get("ogluszenie_bossa_mnoznik", 0.3))
-		_zadaj(e, float(s.get("obrazenia", 1.5)) * strzal_mnoznik, "strzal")
-		_status(e, "ogluszenie", 1.0, czas)
+	var s := wsparcie
+	var cele: Array = []
+	if str(s.get("celowanie", "obszar")) == "jednostka":
+		if cel == null or not wsparcie_dozwolone(cel):
+			return false
+		cele.append(cel)
+	else:
+		for u in heroes + enemies:
+			if not wsparcie_dozwolone(u):
+				continue
+			var h := float(u.def.get("placeholder", {}).get("h", 70))
+			if Vector2(px, py).distance_to(Vector2(u.x, u.y - h * 0.5)) <= float(s.get("promien", 64)) + h * 0.3:
+				cele.append(u)
+	wsparcie_cd = float(s.get("odnowienie", 1.0))
+	events.append({"typ": "wsparcie", "id": str(s.get("id", "")), "x": px, "y": py, "trafieni": cele.size(),
+		"cel": cel.uid if cel != null and cele.has(cel) else 0})
+	for u in cele:
+		_skutek_wsparcia(u, s)
 	enemies = enemies.filter(func(e): return e.alive)
 	_sprawdz_koniec()
 	return true
+
+func wsparcie_gotowe() -> bool:
+	return result == "" and wsparcie_cd <= 0.0 and not wsparcie.is_empty()
+
+## Czy wsparcie może objąć tę jednostkę: żywa i po właściwej stronie. Uleczenie obejmuje obie strony - celowo.
+func wsparcie_dozwolone(u: CUnit) -> bool:
+	return u.alive and (wsparcie.get("cele", []) as Array).has("bohaterowie" if u.team == 0 else "wrogowie")
+
+func _skutek_wsparcia(u: CUnit, s: Dictionary) -> void:
+	var boss: Dictionary = s.get("boss", {}) if u.boss else {}
+	if float(s.get("leczenie_proc", 0.0)) > 0.0:
+		_ulecz(u, u.max_hp * float(s["leczenie_proc"]), null)
+	if float(s.get("obrazenia", 0.0)) > 0.0:
+		_zadaj(u, float(s["obrazenia"]) * strzal_mnoznik, "strzal")
+	if not u.alive:
+		return
+	_status(u, "ogluszenie", 1.0, float(s.get("ogluszenie", 0.0)) * float(boss.get("ogluszenie", 1.0)))
+	var slow := float(s.get("spowolnienie", 0.0)) * float(boss.get("spowolnienie", 1.0))
+	if slow > 0.0:
+		_status(u, "spowolnienie", slow, float(s.get("spowolnienie_czas", 0.0)), str(s.get("spowolnienie_wyglad", "")))
+	if float(s.get("odpychanie", 0.0)) > 0.0 and u.team == 1:
+		var ile := float(s["odpychanie"]) * float(boss.get("odpychanie", 1.0))
+		var sila := 1.0
+		if boss.has("odpychanie_kolejne"):      # boss zapiera się przy podmuchach raz za razem, ale każdy go przesuwa
+			u.pchniecia_seria = u.pchniecia_seria + 1 if time - u.pchniecie_kiedy <= float(boss.get("odpychanie_pamiec", 10.0)) else 0
+			sila = maxf(float(boss.get("odpychanie_min", 0.25)), pow(float(boss["odpychanie_kolejne"]), u.pchniecia_seria))
+		u.pchniecie_kiedy = time
+		_odepchnij(u, ile * sila, float(s.get("odpychanie_czas", 0.0)), float(Data.wsparcie.get("odpychanie_granica_x", 1200)))
+		events.append({"typ": "pchniecie", "uid": u.uid, "sila": sila})
 
 func ult_gotowy(h: CUnit) -> bool:
 	return result == "" and h.alive and not h.ult.is_empty() and h.ult_cd <= 0.0 and not h.ma_status("ogluszenie")

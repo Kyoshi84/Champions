@@ -65,6 +65,8 @@ func _draw() -> void:
 				var sz: float = c["skala"] * (1.0 - u * 0.6)
 				VfxLib.swiatlo(self, p, sz, kol, kr * (1.0 - u), 3.4 / maxf(1.0 - u * 0.6, 0.2))
 				VfxLib.swiatlo(self, p, sz * 0.5, kol.lerp(Color.WHITE, 0.7), kr * (1.0 - u), 5.0 / maxf(1.0 - u * 0.6, 0.2))
+			"wiatr":
+				_wiatr(p, c["skala"], u, kol, kr, c["kurz"], int(c["ziarno"]))
 			"gwiazda":
 				_gwiazda(p, c["skala"], u, kol)
 
@@ -82,3 +84,33 @@ func _gwiazda(p: Vector2, skala: float, u: float, kol: Color) -> void:
 			var gr := maxf(1.0, roundf(5.0 * (1.0 - s / dl) * (1.0 - u * 0.5)))
 			draw_rect(Rect2((p + d * s - Vector2(gr, gr) * 0.5).round(), Vector2(gr, gr)), k)
 			s += maxf(2.0, gr)
+
+## Podmuch: wygięte czoło powietrza pędzące w prawo, za nim poziome smugi i wir kurzu. Wszystko z pikseli 3 px.
+func _wiatr(p: Vector2, skala: float, u: float, kol: Color, kr: float, kurz: Color, ziarno: int) -> void:
+	var bieg := 1.0 - pow(1.0 - u, 2.2)
+	var x0 := -96.0 * skala + 250.0 * skala * bieg
+	var moc := kr * (1.0 if u < 0.45 else 1.0 - (u - 0.45) / 0.55)
+	var wys := 62.0 * skala
+	for w in 3:                              # trzy łuki, każdy następny bledszy i mniejszy
+		var h := wys * (1.0 - 0.2 * w)
+		var kod := VfxLib.kod(kol.lerp(Color.WHITE, 0.6 - 0.25 * w), moc * (0.95 - 0.28 * w), w == 0)
+		var y := -h
+		while y <= h:
+			var wyg := 1.0 - (y / h) * (y / h)
+			var gr := 3.0 * (1.0 + floorf(wyg * (3.4 - w)))
+			var q := p + Vector2(x0 - w * 24.0 * skala + wyg * 34.0 * skala, y)
+			draw_rect(Rect2((q / 3.0).round() * 3.0, Vector2(gr, 3)), kod)
+			y += 3.0
+	for i in 9:                              # smugi
+		var los := fposmod(sin(float(ziarno + i * 37)) * 43758.5, 1.0)
+		var los2 := fposmod(sin(float(ziarno + i * 91)) * 24634.6, 1.0)
+		var y2 := lerpf(-wys, wys, (i + 0.5) / 9.0) + (los - 0.5) * 8.0
+		var dl := (36.0 + 70.0 * los2) * skala * (1.0 - u * 0.5)
+		var xs := x0 - (30.0 + 60.0 * los) * skala - dl
+		var k2 := VfxLib.kod(kol, moc * (0.35 + 0.4 * los2))
+		draw_rect(Rect2(((p + Vector2(xs, y2)) / 3.0).round() * 3.0, Vector2(roundf(dl / 3.0) * 3.0, 3)), k2)
+	for i in 14:                             # wirujący pył za czołem
+		var kat := TAU * i / 14.0 + u * 11.0
+		var r := (16.0 + 26.0 * fposmod(i * 0.37, 1.0)) * skala * (0.6 + u * 0.8)
+		var q := p + Vector2(x0 - 26.0 * skala + cos(kat) * r, 14.0 * skala + sin(kat) * r * 0.8)
+		draw_rect(Rect2((q / 3.0).round() * 3.0, Vector2(6, 3) if i % 3 == 0 else Vector2(3, 3)), VfxLib.kod(kurz.lerp(kol, 0.3), moc * 0.9))

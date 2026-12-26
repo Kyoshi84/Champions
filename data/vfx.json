@@ -1,10 +1,11 @@
 {
-  "_opis": "Efekty wizualne walki. Animacja należy do rodzaju efektu, nie do postaci. 'arkusze' = klatki w assets/vfx (generator: tools/vfx_import.py; pivot liczony od przyciętej klatki). 'efekty' = gotowe kompozycje: czesci (klatki), fala (pierścień uderzeniowy), swiatlo (poświata), czastki, drganie (px), blysk (cały ekran), nakladka (magia na sylwetce celu). Umiejętność nadpisuje efekt polem \"fx\": {\"efekt\": \"wybuch\", \"kolor\": \"klatwa\", \"skala\": 1.2, \"intensywnosc\": 1, \"opoznienie\": 0, \"przesuniecie\": [0, 0]}; lista = kilka efektów naraz, false = bez efektu. Kolory: hex albo nazwa z 'paleta'. Podgląd: menu -> Dźwięk i efekty -> Podgląd efektów.",
+  "_opis": "Efekty wizualne walki. Animacja należy do rodzaju efektu, nie do postaci. 'arkusze' = klatki w assets/vfx (generator: tools/vfx_import.py; pivot liczony od przyciętej klatki). 'efekty' = gotowe kompozycje: czesci (klatki), fala (pierścień uderzeniowy), swiatlo (poświata), czastki, wiatr (podmuch w prawo: smugi i wir kurzu), drganie (px), blysk (cały ekran), nakladka (magia na sylwetce celu). Umiejętność nadpisuje efekt polem \"fx\": {\"efekt\": \"wybuch\", \"kolor\": \"klatwa\", \"skala\": 1.2, \"intensywnosc\": 1, \"opoznienie\": 0, \"przesuniecie\": [0, 0]}; lista = kilka efektów naraz, false = bez efektu. Kolory: hex albo nazwa z 'paleta'. Podgląd: menu -> Dźwięk i efekty -> Podgląd efektów.",
   "ustawienia": { "limit_czastek": 320, "limit_efektow": 64, "puls_aury_co_s": 1.4, "krok_ult_s": 0.42 },
   "paleta": {
     "ogien": "#ff7a1c", "trucizna": "#74e03a", "lod": "#62b4ff", "klatwa": "#9a3cf0", "boski": "#ffd257",
     "krew": "#d0161e", "ochrona": "#4c94ff", "odpornosc": "#cfe4ff", "furia": "#ff3a26", "tempo": "#ffa22c",
-    "leczenie": "#52e878", "spaczen": "#58f07a", "stal": "#dfe8f4", "piorun": "#8fc4ff", "kurz": "#b09a7c", "zloto": "#ffc83c"
+    "leczenie": "#52e878", "spaczen": "#58f07a", "stal": "#dfe8f4", "piorun": "#8fc4ff", "kurz": "#b09a7c", "zloto": "#ffc83c",
+    "wiatr": "#dcecf6", "laska": "#c4f06a"
   },
   "arkusze": {
     "plomien":        { "w": 27, "h": 62, "kolumny": 8, "klatki": 8, "pivot": [13, 60], "fps": 13, "petla": true },
@@ -145,6 +146,20 @@
       "czastki": [ { "rodzaj": "iskry", "ile": 14, "sila": 300 }, { "rodzaj": "odlamki", "ile": 5, "sila": 200, "kolor": "kurz" } ],
       "drganie": 3, "blysk": 0.10
     },
+    "podmuch": {
+      "kotwica": "srodek", "kolor": "wiatr",
+      "wiatr": 1.0, "fala": 0.8,
+      "czastki": [ { "rodzaj": "kurz", "ile": 22, "sila": 330, "kolor": "kurz" }, { "rodzaj": "kurz", "ile": 8, "sila": 420 } ],
+      "drganie": 3, "nakladka": 0.3
+    },
+    "uleczenie": {
+      "kotwica": "stopy", "kolor": "laska",
+      "czesci": [ { "ark": "swiatlo", "barwi": true, "swieci": true, "krycie": 0.5 }, { "ark": "leczenie", "skala": 1.5 },
+        { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 1.1 } ],
+      "slup": 0.9, "swiatlo": { "skala": 2.4, "czas": 0.9 },
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 16, "sila": 120 }, { "rodzaj": "zar", "ile": 10, "sila": 90, "kolor": "zloto" } ],
+      "wedrujaca": 0.9
+    },
     "swiatlo": {
       "kotwica": "stopy", "kolor": "lod",
       "czesci": [ { "ark": "swiatlo", "barwi": true, "swieci": true, "krycie": 0.34 }, { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.9 } ],
@@ -191,6 +206,7 @@
     "wzmocnienie":  { "kolor": "furia",    "typ": 4, "wejscie": "moc" },
     "oslabienie":   { "kolor": "klatwa",   "typ": 5, "wejscie": "klatwa" },
     "ogluszenie":   { "kolor": "piorun",   "typ": 6, "wejscie": "porazenie" },
+    "porazenie":    { "kolor": "piorun",   "typ": 6, "wejscie": "porazenie" },
     "tarcza":       { "kolor": "odpornosc","typ": 7, "wejscie": "" }
   },
   "aury": {

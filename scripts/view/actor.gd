@@ -466,6 +466,7 @@ func _rysuj_nakladke() -> void:
 			var kol := Color(1, 0.9, 0.2)
 			match str(s):
 				"spowolnienie": kol = Color(0.35, 0.6, 1.0)
+				"porazenie": kol = Color(0.62, 0.85, 1.0)
 				"podpalenie": kol = Color(1.0, 0.5, 0.1)
 				"oslabienie": kol = Color(0.7, 0.3, 0.9)
 				"wzmocnienie": kol = Color(1.0, 0.3, 0.3)
@@ -517,3 +518,42 @@ func rect_postaci() -> Rect2:
 	if martwy and not wrog:
 		return Rect2(position + Vector2(-wys * 0.95, -w * 1.1), Vector2(wys * 1.1, w * 1.1 + 12.0))
 	return Rect2(position + Vector2(-w * 0.75, -wys), Vector2(w * 1.5, wys))
+
+## Czy punkt (w układzie rodzica) leży na rysunku postaci - co do piksela, z odbiciem, skokiem i pochyleniem.
+func trafiony(p: Vector2) -> bool:
+	var l := p - position
+	if spr == null:
+		return Rect2(-float(ph.get("w", 40)) * 0.5, -wys, float(ph.get("w", 40)), wys).has_point(l)
+	return spr.is_pixel_opaque(spr.transform.affine_inverse() * l)
+
+## Kontur sylwetki (postać pod kursorem, wybrana w karczmie). Rysuje tylko piksele tuż poza rysunkiem.
+class Obrys extends Sprite2D:
+	var za: Sprite2D
+	func _process(_d: float) -> void:
+		if za == null or not visible:
+			return
+		texture = za.texture
+		flip_h = za.flip_h
+		offset = za.offset
+		position = za.position
+		rotation = za.rotation
+		scale = za.scale
+
+func obrys(tak: bool, kol: Color = Color(1.0, 0.82, 0.36)) -> void:
+	if spr == null:
+		return
+	var o: Obrys = get_node_or_null("obwodka")
+	if o == null:
+		if not tak:
+			return
+		o = Obrys.new()
+		o.name = "obwodka"
+		o.za = spr
+		o.centered = false
+		o.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		o.material = ShaderMaterial.new()
+		(o.material as ShaderMaterial).shader = load("res://assets/vfx/poswiata_postaci.gdshader")
+		add_child(o)
+	(o.material as ShaderMaterial).set_shader_parameter("kolor", kol)
+	o.visible = tak
+	o._process(0.0)

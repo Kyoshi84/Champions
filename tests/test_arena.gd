@@ -93,7 +93,7 @@ func test_walka_na_arenie():
 		var front := Formation.rzad(e.slot) == 0
 		assert_eq(e.id == "szczur", front, "szczury z przodu, strzelcy i magowie z tyłu")
 		assert_eq(e.tor, Formation.tor(e.slot))
-	assert_false(c.strzal_gracza(c.enemies[0].x, c.enemies[0].y - 30), "na arenie gracz nie strzela")
+	assert_false(c.uzyj_wsparcia(c.enemies[0].x, c.enemies[0].y - 30), "na arenie gracz nie strzela")
 	var zloto := 0
 	for i in 3000:
 		c.step(0.1)

@@ -1,11 +1,11 @@
 class_name BattleScene
 extends Node2D
 ## Ekran walki: pokazuje symulację Combat. Sam nie liczy żadnych zasad - tylko rysuje, gra dźwięki
-## i przekazuje akcje gracza (strzał z nieba, Ultimate). Obsługuje też prolog (ucieczka Borubara).
+## i przekazuje akcje gracza (Wsparcie Taktyczne, Ultimate). Obsługuje też prolog (ucieczka Borubara).
 
 var main: Node
 var adv_id: String = "piwnice_carroburga"
-var arena_id: String = ""         # niepusty = potyczka na arenie (bez strzału gracza, Ultimate same, bez lazaretu)
+var arena_id: String = ""         # niepusty = potyczka na arenie (bez wsparcia gracza, Ultimate same, bez lazaretu)
 var trudnosc: String = "normal"
 var adv: Dictionary = {}
 var diff: Dictionary = {}
@@ -37,6 +37,11 @@ var _scroll_t: float = 0.0        # marsz na następną planszę - tło jedzie, 
 var _w_locie: float = 0.0         # korony w monetach, które jeszcze nie doleciały do licznika
 var panel_celu: PanelPrzygody
 var lbl_nazwa: Label
+var wsparcie_id: String = ""      # Wsparcie Taktyczne: ustalone na starcie misji, nie zmienia się do jej końca
+var panel_ws: PanelWsparcia = null
+var _wskazany: Actor = null       # postać pod kursorem (obrys, gdy wsparcie celuje w jednostkę)
+var _kursor: String = ""          # jaki kursor jest teraz ustawiony ("" = zwykły)
+var _kursor_t: float = 0.0
 var pasek_celu: Control
 var tor_plansz: HBoxContainer
 var start_plansza: int = -1       # od której planszy zacząć (prolog: 1 - karczmę gracz ma już za sobą)
@@ -96,6 +101,10 @@ func _ready() -> void:
 		k.position = a.position + Vector2(0, 4)
 		podloze.add_child(k)
 		kregi[h.uid] = k
+	if arena_id == "":
+		wsparcie_id = str(adv.get("wsparcie", Game.wsparcie()))      # prolog narzuca Piorun, dalej wybór z ekranu misji
+		if not heroes.is_empty():
+			Game.rozpocznij_misje(adv_id, trudnosc, wsparcie_id)
 	_buduj_hud()
 	if arena_id != "":           # na arenie nie ma monet - licznik koron zbędny
 		for c in hud.get_children():
@@ -182,9 +191,12 @@ func _start(idx: int) -> void:
 			_umierajacy.erase(uid)
 	_hud_t = 0.0
 	var numer := sim._uid if sim != null else 1000
+	var cd := sim.wsparcie_cd if sim != null else -1.0
 	sim = Combat.new()
 	sim._uid = numer               # numeracja biegnie dalej: spóźniony cios z poprzedniej planszy nie trafi w nowego wroga
-	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)))
+	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)), wsparcie_id)
+	# odnowienie wsparcia trwa dalej: na kolejnej planszy, po „Spróbuj ponownie” i po wczytaniu gry
+	sim.wsparcie_cd = cd if cd >= 0.0 else Game.wsparcie_pozostalo(float(sim.wsparcie.get("odnowienie", 0.0)))
 	var b: Dictionary = sim.board
 	Audio.play_track("boss" if bool(b.get("boss", false)) else str(adv.get("muzyka", "walka")))
 	Audio.play_ambient(str(adv.get("poziom_grafiki", "")))
@@ -318,17 +330,81 @@ func _process(delta: float) -> void:
 				for h in heroes:
 					if h.alive and aktorzy[h.uid].anim != "attack":
 						aktorzy[h.uid].play("walk" if _scroll_t > 0.0 else "idle")
+			if panel_ws != null:
+				panel_ws.ustaw(sim.wsparcie_cd)
 			if sim.result != "":
 				_koniec_planszy()
+	_odswiez_kursor(delta)
 
 func _unhandled_input(ev: InputEvent) -> void:
 	if faza != "walka" or arena_id != "":     # na arenie gracz nie strzela
 		return
-	if TutorialManager.blokuje_klik():        # „OK” na panelu samouczka to nie strzał
+	if TutorialManager.blokuje_klik():        # „OK” na panelu samouczka to nie użycie wsparcia
 		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-		var pos: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * ev.position
-		sim.strzal_gracza(pos.x, pos.y)
+		uzyj_wsparcia(_punkt(ev.position))
+
+func _punkt(ekran: Vector2) -> Vector2:
+	return get_viewport().get_canvas_transform().affine_inverse() * ekran - position      # position = drganie ekranu
+
+## Jedno wejście dla każdego rodzaju wsparcia: wskazana jednostka i punkt idą do symulacji, resztę robi konfiguracja.
+func uzyj_wsparcia(pos: Vector2) -> bool:
+	var cel := jednostka_pod(pos) if _celuje_w_jednostke() else null
+	if not sim.uzyj_wsparcia(pos.x, pos.y, cel):
+		return false
+	Game.wsparcie_uzyte(sim.wsparcie_cd / maxf(tempo, 0.1))
+	return true
+
+func _celuje_w_jednostke() -> bool:
+	return str(sim.wsparcie.get("celowanie", "")) == "jednostka"
+
+## Jednostka wskazana na ekranie: ta, której narysowany piksel leży pod kursorem; przy nakładających się sylwetkach ta z przodu.
+## Dopiero gdy pod kursorem nie ma nikogo, szukamy najbliżej wokół (palec jest mniej dokładny niż mysz).
+## Bohater i wróg są równorzędni - Uleczenie trafi w tego, na kogo gracz naprawdę wskazał.
+func jednostka_pod(pos: Vector2) -> CUnit:
+	var kand: Array = []             # [aktor, jednostka], od przodu
+	for u in sim.enemies + heroes:
+		if not sim.wsparcie_dozwolone(u):
+			continue
+		var a: Actor = aktorzy.get(u.uid)
+		if a != null and is_instance_valid(a) and not a.martwy and a.position.distance_to(pos) < a.wys * 1.6 + 40.0:
+			kand.append([a, u])
+	kand.sort_custom(func(x, y): return x[0].z_index > y[0].z_index or (x[0].z_index == y[0].z_index and x[0].position.y > y[0].position.y))
+	var tol := float(Data.wsparcie.get("tolerancja_dotyku", 18.0))
+	for r in [0.0, tol / 3.0, tol * 2.0 / 3.0, tol]:
+		for k in kand:
+			for i in (1 if r == 0.0 else 12):
+				if (k[0] as Actor).trafiony(pos + Vector2.from_angle(TAU * i / 12.0) * r):
+					return k[1]
+	return null
+
+## Kursor zmienia się w symbol wsparcia nad jednostką, na którą ono działa; nad przyciskami zostaje zwykły.
+func _odswiez_kursor(delta: float) -> void:
+	_kursor_t -= delta
+	if _kursor_t > 0.0 or panel_ws == null:
+		return
+	_kursor_t = 0.06
+	var nad_ui := get_viewport().gui_get_hovered_control() != null
+	var u: CUnit = null
+	if faza == "walka" and not nad_ui and not TutorialManager.czy_otwarty():
+		u = jednostka_pod(_punkt(get_viewport().get_mouse_position()))
+	var a: Actor = aktorzy.get(u.uid) if u != null and _celuje_w_jednostke() else null
+	if a != _wskazany:
+		if _wskazany != null and is_instance_valid(_wskazany):
+			_wskazany.obrys(false)
+		_wskazany = a
+		if a != null:
+			a.obrys(true, VfxLib.kolor(sim.wsparcie.get("kolor", "#ffd15c")))
+	_ustaw_kursor(wsparcie_id if u != null else "")
+
+func _ustaw_kursor(k: String) -> void:
+	if k == _kursor:
+		return
+	_kursor = k
+	Input.set_custom_mouse_cursor(PanelWsparcia.ikona_tex(k, true) if k != "" else null, Input.CURSOR_ARROW, Vector2(16, 16) if k != "" else Vector2.ZERO)
+
+func _exit_tree() -> void:
+	_ustaw_kursor("")
 
 func _koniec_planszy() -> void:
 	faza = "pauza"
@@ -357,6 +433,7 @@ func _koniec_planszy() -> void:
 		if bool(adv.get("prolog", false)):
 			_koniec_prologu()
 			return
+		Game.zakoncz_misje()
 		Game.zapisz_zdrowie(heroes)
 		var n := Game.ukoncz_przygode(adv_id, trudnosc, rng, sim.mnoznik_klejnotow())
 		var wypite := Game.zuzyj_eliksiry()
@@ -391,9 +468,10 @@ func _koniec_planszy() -> void:
 		_start(plansza)]]
 	if not bool(adv.get("prolog", false)):
 		przyciski.append(["Koszary (drużyna trafi do lazaretu)", func():
+			Game.zakoncz_misje()
 			Game.zapisz_zdrowie(heroes)
 			main.go("koszary")])
-		powod += "\nWzmocnij bohaterów, zmień formację albo dobierz inny skład."
+		powod += "\nWzmocnij bohaterów, zmień formację, skład albo wsparcie taktyczne."
 	_nakladka("Porażka", powod, przyciski)
 
 ## Bohater pada: przewraca się, pod nim rozlewa się kałuża krwi, a ciało powoli w niej tonie.
@@ -446,6 +524,7 @@ func _koniec_areny() -> void:
 
 ## Koniec prologu: chwila na upadek bohatera (i słowa Odetty), potem dotychczasowe zakończenie i Koszary.
 func _koniec_prologu() -> void:
+	Game.zakoncz_misje()
 	Game.ukoncz_prolog()
 	# ta sama kolejka co śmierć bohatera (1,2 s po upadku), więc Odetta zawsze mówi we właściwej kolejności
 	_za(1.9, func():
@@ -477,7 +556,7 @@ func _jednostka(uid: int) -> CUnit:
 const BEZ_STATUSOW: Array = []
 
 func _typy_statusow(u: CUnit) -> Array:
-	return BEZ_STATUSOW if u.statusy.is_empty() else u.statusy.map(func(s): return s["typ"])
+	return BEZ_STATUSOW if u.statusy.is_empty() else u.statusy.map(func(s): return s.get("wyglad", s["typ"]))
 
 func _synchronizuj() -> void:
 	var u := sim.ulamek_kroku()
@@ -493,7 +572,9 @@ func _synchronizuj() -> void:
 		a.tempo_chodu = tempo * maxf(0.3, 1.0 - e.status("spowolnienie"))
 		if a.anim != "attack" and a.anim != "hurt":
 			var ruch: bool = absf(e.x - e.px) + absf(e.y - e.py) > 0.05
-			a.play("walk" if ruch and not e.ma_status("ogluszenie") else "idle")
+			a.play("walk" if ruch and not e.ma_status("ogluszenie") and e.pchniecie.is_empty() else "idle")
+		if not e.pchniecie.is_empty():      # wleczony po drodze wzbija pył
+			vfx.czastki.dodaj("kurz", a.position + Vector2(randf_range(-22, 10), randf_range(-6, 4)), Vector2(randf_range(20, 90), randf_range(-60, -10)), VfxLib.kolor("kurz"))
 		if _zegar >= float(_czeka.get(e.uid, 0.0)):
 			a.ustaw(e.hp_ulamek(), _typy_statusow(e), e.hp, e.max_hp)
 		if not _widziani.has(e.uid) and e.alive and e.x < 1180.0:
@@ -692,7 +773,9 @@ func _zdarzenia() -> void:
 					_czeka[uid] = _zegar + opoznienie
 				_za(opoznienie, _pokaz_trafienie.bind(uid, str(ev.get("rodzaj", "")), bool(ev.get("krytyk", false))))
 			"leczenie":
-				if a != null and float(ev["ile"]) >= 1.0:
+				if a != null and int(ev["od"]) == 0:            # Uleczenie gracza: efekt i dźwięk dał już "wsparcie"
+					_liczba(a, "+%d" % roundi(float(ev["ile"])), Color(0.42, 1.0, 0.5), 23, false, true)
+				elif a != null and float(ev["ile"]) >= 1.0:
 					var od_ult := not ult.is_empty()
 					opoznienie = _cel_ult(ult, uid, a, k) if od_ult else 0.0
 					var ile_hp := "+%d" % roundi(float(ev["ile"]))
@@ -728,11 +811,18 @@ func _zdarzenia() -> void:
 					Fx.monety(self, skad, LICZNIK, sztuk, func():
 						_w_locie = maxf(0.0, _w_locie - czesc)
 						Audio.play("coin", 1.0 + randf() * 0.3), tempo))
-			"strzal":
+			"wsparcie":
 				opoznienie = 0.0
 				ult = {}
-				vfx.odtworz("piorun", Vector2(float(ev["x"]), float(ev["y"])))
-				Audio.play("piorun")
+				var ws := Data.wsparcie_def(str(ev["id"]))
+				var na_kim := _aktor(int(ev["cel"]))
+				vfx.odtworz(str(ws.get("vfx", "")), na_kim if na_kim != null else Vector2(float(ev["x"]), float(ev["y"])))
+				Audio.play(str(ws.get("dzwiek", "")))
+			"pchniecie":
+				if a != null:
+					a.oberwij(true, VfxLib.kolor("wiatr"))
+					if float(ev["sila"]) < 0.99:       # boss po kolejnych podmuchach trzyma się ziemi mocniej
+						Fx.tekst(self, a.position + Vector2(0, -a.wys - 34), "Zapiera się!", VfxLib.kolor("wiatr"), 20)
 			"ultimate":
 				var kto := _jednostka(uid)
 				var ef := str(ev["efekt"])
@@ -792,6 +882,10 @@ func _buduj_hud() -> void:
 	pasek_celu = panel_celu.pasek
 	tor_plansz = panel_celu.tor
 	hud.add_child(panel_celu)
+	panel_celu.mouse_filter = Control.MOUSE_FILTER_STOP      # dotknięcie paneli to nie użycie wsparcia
+	if arena_id == "":
+		panel_ws = PanelWsparcia.nowy(Data.wsparcie_def(wsparcie_id, adv.get("wsparcie_pola", {})))
+		hud.add_child(panel_ws)
 	btn_tempo = UiKit.button("Tempo x1", _zmien_tempo, 130.0, 44.0)
 	btn_tempo.position = Vector2(1000, 664)
 	hud.add_child(btn_tempo)
@@ -801,15 +895,16 @@ func _buduj_hud() -> void:
 		hud.add_child(wa)
 	elif not bool(adv.get("prolog", false)):
 		var w := UiKit.button("Koszary", func():
+			Game.zakoncz_misje()
 			if sim != null:
 				Game.zapisz_zdrowie(heroes)
 			main.go("koszary"), 130.0, 44.0)
 		w.position = Vector2(1138, 664)
 		hud.add_child(w)
 	panel_podp = PanelContainer.new()
-	panel_podp.position = Vector2(200, 110)
+	panel_podp.position = Vector2(256, 110)
 	panel_podp.custom_minimum_size = Vector2(700, 0)
-	panel_podp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel_podp.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud.add_child(panel_podp)
 	lbl_podp = UiKit.label("", 22)
 	lbl_podp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -832,7 +927,7 @@ func _buduj_hud() -> void:
 	back.border_color = Color(0.62, 0.48, 0.22)
 	back.set_border_width_all(2)
 	boss_bar.add_theme_stylebox_override("background", back)
-	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	hud.add_child(boss_bar)
 	var hb := HBoxContainer.new()
 	hb.position = Vector2(16, 650)

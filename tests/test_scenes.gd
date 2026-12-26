@@ -102,7 +102,7 @@ func test_prolog_wies_konczy_sie_w_koszarach():
 				if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 					best = e
 			if best != null:
-				b.sim.strzal_gracza(best.x, best.y - 30)
+				b.sim.uzyj_wsparcia(best.x, best.y - 30)
 		elif b.faza == "pauza":
 			break
 	assert_eq(najdalej, 4, "Borubar dociera do Championa Chaosu (plansza 5)")
@@ -147,7 +147,7 @@ func test_koszary_i_pierwsza_przygoda():
 				if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 					best = e
 			if best != null:
-				b.sim.strzal_gracza(best.x, best.y - 30)
+				b.sim.uzyj_wsparcia(best.x, best.y - 30)
 		elif b.faza == "pauza":
 			break
 	assert_eq(b.sim.result, "wygrana", "Ivo + Borubar przechodzą Piwnice")
@@ -183,7 +183,7 @@ func test_plansza_ukonczona_nie_zatrzymuje_walki():
 			if e.alive and e.x < 1250 and (best == null or e.x < best.x):
 				best = e
 		if best != null:
-			b.sim.strzal_gracza(best.x, best.y - 30)
+			b.sim.uzyj_wsparcia(best.x, best.y - 30)
 	assert_eq(fazy_miedzy_planszami, ["walka", "walka", "walka", "walka"], "po każdej planszy walka trwa dalej bez pauzy")
 	assert_eq(b.sim.result, "wygrana")
 	assert_true(bool(b.sim.board.get("boss", false)), "przygoda kończy się planszą z bossem")

@@ -4,10 +4,11 @@ extends CanvasLayer
 ## portret narratora po lewej, imię nad tekstem, „OK” po prawej. Do tego złota strzałka nad wskazywanym elementem.
 ## Działa także wtedy, gdy scena pod spodem stoi (process_mode ALWAYS). Treść i zachowanie: TutorialManager.
 
-const SZER := 1000.0
 const MARGINES := 8.0
 const PORTRET := 104.0
 
+var szer: float = 1000.0         # wpis z "uklad": "lewy" ma węższy panel przy lewej krawędzi (prawa kolumna ekranu zostaje widoczna)
+var lewy: bool = false
 var ramka: PanelContainer
 var tekst: Label
 var imie: Label
@@ -25,6 +26,9 @@ func setup(wpis: Dictionary, narrator: Dictionary, ok: Callable, pomin: Callable
 	_ok = ok
 	_pomin = pomin
 	layer = 60
+	lewy = str(wpis.get("uklad", "")) == "lewy"
+	if lewy:
+		szer = 764.0
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	name = "samouczek_" + str(wpis.get("id", ""))
 	var root := Control.new()
@@ -38,7 +42,7 @@ func setup(wpis: Dictionary, narrator: Dictionary, ok: Callable, pomin: Callable
 	ramka = PanelContainer.new()
 	ramka.name = "samouczek_ramka"
 	ramka.mouse_filter = Control.MOUSE_FILTER_STOP
-	ramka.custom_minimum_size = Vector2(SZER, 128)
+	ramka.custom_minimum_size = Vector2(szer, 128)
 	var sb := StyleBoxEmpty.new()
 	sb.content_margin_left = 16
 	sb.content_margin_right = 18
@@ -89,7 +93,7 @@ func setup(wpis: Dictionary, narrator: Dictionary, ok: Callable, pomin: Callable
 	srodek.add_child(kreska)
 	tekst = Gk.tekst(str(wpis.get("tekst", "")), 18, Gk.TEKST)
 	tekst.name = "tekst"
-	tekst.custom_minimum_size = Vector2(SZER - PORTRET - 16 * 2 - 34 - 150, 0)
+	tekst.custom_minimum_size = Vector2(szer - PORTRET - 16 * 2 - 34 - 150, 0)
 	srodek.add_child(tekst)
 
 	var prawa := Gk.vb(6)
@@ -148,8 +152,8 @@ func _process(_d: float) -> void:
 func _ustaw_polozenie() -> void:
 	if ramka == null:
 		return
-	var rozm := Vector2(SZER, maxf(128.0, ramka.get_combined_minimum_size().y))
-	var x := (1280.0 - SZER) * 0.5
+	var rozm := Vector2(szer, maxf(128.0, ramka.get_combined_minimum_size().y))
+	var x := 20.0 if lewy else (1280.0 - szer) * 0.5
 	var dol := Rect2(Vector2(x, 720.0 - rozm.y - MARGINES), rozm)
 	var gora := Rect2(Vector2(x, 150.0), rozm)
 	if not _schodzi and _wjazd < 0.05:

@@ -10,6 +10,7 @@ var audio: Dictionary = {}        # data/audio.json - efekty dźwiękowe, aliasy
 var vfx: Dictionary = {}          # data/vfx.json - efekty wizualne walki
 var kody: Dictionary = {}         # data/kody.json - kody z ukrytego okna w menu
 var karczma: Dictionary = {}      # data/karczma.json - sala „Tłustego Prosiaka” i stół do kości
+var wsparcie: Dictionary = {}     # data/wsparcie.json - Wsparcie Taktyczne (piorun, podmuch, uleczenie)
 var items: Dictionary = {}
 var music: Dictionary = {}
 var art: Dictionary = {}
@@ -35,6 +36,7 @@ func load_all() -> void:
 	vfx = _load("vfx")
 	kody = _load("kody")
 	karczma = _load("karczma")
+	wsparcie = _load("wsparcie")
 
 func _load(n: String) -> Dictionary:
 	var path := "res://data/%s.json" % n
@@ -97,3 +99,16 @@ func arena_przeciwnik(id: String) -> Dictionary:
 		if str(p.get("id", "")) == id:
 			return p
 	return {}
+
+func wsparcie_ids() -> Array:
+	return wsparcie.get("kolejnosc", [])
+
+## Konfiguracja wsparcia z ewentualnymi nadpisaniami przygody (prolog). Pusty słownik = nie ma takiego wsparcia.
+func wsparcie_def(id: String, nadpisz: Dictionary = {}) -> Dictionary:
+	var d: Dictionary = wsparcie.get("umiejetnosci", {}).get(id, {})
+	if d.is_empty():
+		return {}
+	d = d.duplicate(true)
+	d["id"] = id
+	d.merge(nadpisz, true)
+	return d
