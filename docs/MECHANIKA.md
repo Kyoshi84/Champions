@@ -300,3 +300,5 @@ a werbunek zawsze idzie przez `Game.kup()`. Wypowiedzi: `data/heroes.json` → `
   cała tura przeciwnika i wypłata to jeden zapis, więc przeładowanie ani podwójne kliknięcie nie zmieni wyniku. Animacje odtwarzają gotowe kości.
 - Przeciwnik zna tylko własny rzut, używa tego samego generatora i najwyżej jednego przerzutu. Liczy dokładną wartość oczekiwaną 32 wyborów.
 - Zepsuty zapis partii oddaje stawkę (`KosciPartia.napraw`).
+- Stół widać pionowo z góry, światło pada z lewej u góry. Wysokość nad blatem pokazują większy rysunek i dalszy cień. Nowy rekwizyt musi
+  trzymać ten rzut: dopisz model w `tools/stol_z_gory_3d.py` (Blender jako moduł `bpy`; 1 piksel rysunku = 3 piksele ekranu, jak kości).

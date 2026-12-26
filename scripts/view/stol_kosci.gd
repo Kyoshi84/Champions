@@ -2,18 +2,21 @@ class_name StolKosci
 extends Control
 ## Ekran kościanego pokera „stół hazardzisty”. Sam widok: pokazuje stan z KosciPartia i odtwarza zapisane już wyniki.
 ## Każdy przycisk najpierw zmienia (i zapisuje) stan gry, a dopiero potem rusza animacja - przerwanie animacji nic nie psuje.
+## Widok jest pionowo z góry, światło pada z lewej u góry: wysokość nad blatem = większy rysunek i dalszy cień, nigdy przesunięcie w górę ekranu.
 ## Układ: góra = przeciwnik, środek = pula, etap i komunikaty (na końcu podsumowanie), dół = kości gracza i przyciski.
 
 const UI := "res://assets/ui/kosci/"
 const SZER := 1244.0                 # szerokość układu; na szerszym ekranie środkujemy
 const KOSC := 84.0
 const ODST := 14.0
+const CIEN := Vector2(13, 13)        # cień kości leżącej na blacie; w locie ucieka dalej
+const KUBEK := Vector2(1122, 252)    # środek stojącego kubka
 static var tempo: float = 1.0        # testy przyspieszają animacje
 
 var k: BarracksScene
 var ja: Array = []                   # Array[Kosc]
 var on: Array = []
-var kubek: TextureRect
+var kubek: Kubek
 var zajety: bool = false
 var stawka: int = 10
 var pole: LineEdit
@@ -97,19 +100,25 @@ class Kosc extends Control:
 			return
 		var poz := size * 0.5
 		var rot := 0.0
-		var wys := 0.0
+		var wys := 0.0               # 0 = na blacie, 1 = najwyżej
 		var w := wartosc
 		if _t >= 0.0:
 			var e := 1.0 - pow(1.0 - _t, 2.4)
 			poz += _skad * (1.0 - e)
 			rot = _obrot * (1.0 - e)
-			wys = absf(sin(_t * PI * 4.0)) * 62.0 * pow(1.0 - _t, 1.6)
+			wys = absf(sin(_t * PI * 4.0)) * pow(1.0 - _t, 1.6)
 			if _t < 0.82:
 				w = _widac
-		# cień na blacie
-		draw_set_transform(poz + Vector2(3, 38), 0.0, Vector2(1.0, 0.3))
-		draw_circle(Vector2.ZERO, 40.0 - wys * 0.18, Color(0, 0, 0, 0.42))
-		draw_set_transform(poz - Vector2(0, wys), rot, Vector2.ONE)
+		var skala := 1.0 + 0.4 * wys
+		# cień: obrys kości rozciągnięty w stronę przeciwną do światła
+		var rogi := PackedVector2Array()
+		var od := CIEN * (3.2 * wys)
+		for v in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			var q: Vector2 = poz + (v * (KOSC * 0.5 - 4.0) * skala).rotated(rot) + od
+			rogi.append(q)
+			rogi.append(q + CIEN * skala)
+		draw_colored_polygon(Geometry2D.convex_hull(rogi).slice(0, -1), Color(0.03, 0.015, 0.01, 0.5 - 0.22 * wys))
+		draw_set_transform(poz, rot, Vector2(skala, skala))
 		draw_texture_rect(Art.tex(UI + "kosc_%d.png" % w), Rect2(-KOSC * 0.5, -KOSC * 0.5, KOSC, KOSC), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if _t >= 0.0:
@@ -130,6 +139,7 @@ class Kosc extends Control:
 		draw_rect(Rect2(p.x - 7, p.y - 2, 14, 10), Gk.ZLOTO_J)
 		draw_rect(Rect2(p.x - 1, p.y + 1, 2, 4), Color(0.2, 0.1, 0.03))
 
+## Płomień świecy widziany z góry: migocząca plama z pikseli w siatce rekwizytów (3 px) i łuna na blacie.
 class Plomien extends Control:
 	var _t: float = randf() * 9.0
 	func _process(d: float) -> void:
@@ -137,12 +147,42 @@ class Plomien extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		var f := 0.5 * sin(_t * 7.1) + 0.3 * sin(_t * 12.9 + 1.3) + 0.2 * sin(_t * 23.3)
-		for i in 5:
-			draw_circle(Vector2(0, -6), 130.0 - i * 24.0 + f * 5.0, Color(1.0, 0.62, 0.22, 0.035))
-		var h := 27.0 + f * 5.0
-		var x := roundf(f * 2.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-8, 0), Vector2(-7, -10), Vector2(x, -h), Vector2(8, -9), Vector2(6, 2), Vector2(-5, 3)]), Color(1.0, 0.55, 0.14))
-		draw_colored_polygon(PackedVector2Array([Vector2(-4, 1), Vector2(-3, -7), Vector2(x * 0.6, -h * 0.6), Vector2(4, -6), Vector2(3, 2)]), Color(1.0, 0.92, 0.6))
+		for i in 6:
+			draw_circle(Vector2.ZERO, 190.0 - i * 30.0 + f * 6.0, Color(1.0, 0.62, 0.22, 0.03))
+		var srodek := Vector2(sin(_t * 3.1) * 0.8, cos(_t * 2.3) * 0.7)
+		for y in range(-8, 9):
+			for x in range(-8, 9):
+				var v := Vector2(x, y) - srodek
+				var brzeg := 6.2 + f * 0.8 + 0.6 * sin(v.angle() * 2.0 + _t * 4.0) + 0.5 * sin(v.angle() * 5.0 - _t * 6.0)
+				var d := v.length() / brzeg
+				if d < 1.0:
+					draw_rect(Rect2(x * 3 - 1.5, y * 3 - 1.5, 3, 3), Color(1.0, 0.98, 0.84) if d < 0.36 else (Color(1.0, 0.84, 0.3) if d < 0.62 else (Color(1.0, 0.58, 0.12) if d < 0.86 else Color(0.86, 0.28, 0.06))))
+
+## Kubek do kości: stoi (z kośćmi w środku albo pusty), unosi się przy potrząsaniu i przechyla klatkami przy wysypywaniu.
+class Kubek extends Control:
+	const SRODEK := Vector2(204, 108)   # środek dna stojącego kubka na rysunku (tools/stol_z_gory_3d.py, KADR_KUBKA)
+	const WYLOT := Vector2(-150, 0)     # brzeg kubka po pełnym przechyleniu
+	var klatka: int = 0:
+		set(v):
+			klatka = v
+			queue_redraw()
+	var pelny: bool = true:
+		set(v):
+			pelny = v
+			queue_redraw()
+	var wys: float = 0.0:
+		set(v):
+			wys = v
+			queue_redraw()
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	func _draw() -> void:
+		var s := 1.0 + 0.14 * wys
+		draw_set_transform(Vector2(30, 30) * wys, 0.0, Vector2(s, s))
+		draw_texture(Art.tex(UI + "kubek_cien_%d.png" % klatka), -SRODEK, Color(1, 1, 1, 1.0 - 0.35 * wys))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(s, s))
+		draw_texture(Art.tex(UI + ("kubek_pelny.png" if pelny and klatka == 0 else "kubek_%d.png" % klatka)), -SRODEK)
 
 # ================================================================ budowa
 static func buduj(kosz: BarracksScene, c: Control, _p: Dictionary) -> void:
@@ -192,14 +232,15 @@ func _zbuduj() -> void:
 	resized.connect(func(): srodek.position = Vector2(roundf((size.x - SZER) * 0.5), maxf(0.0, (size.y - 626.0) * 0.5)))
 	srodek.position = Vector2(roundf((size.x - SZER) * 0.5), 0)
 	# ozdoby na blacie
-	_obraz("kufel.png", Vector2(1130, 12))
-	var sw := _obraz("swieca.png", Vector2(46, 178))
+	_obraz("kufel.png", Vector2(1042, 0))
+	_obraz("kufel_2.png", Vector2(1010, 356))
+	var sw := _obraz("swieca.png", Vector2(-4, 142))
 	var pl := Plomien.new()
-	pl.position = sw.position + Vector2(33, 18)
+	pl.position = sw.position + Vector2(96, 96)
 	pl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	srodek.add_child(pl)
-	_obraz("sakiewka.png", Vector2(46, 356), 0.9)
-	_obraz("korony.png", Vector2(168, 206), 0.9)
+	_obraz("sakiewka.png", Vector2(8, 330))
+	_obraz("korony.png", Vector2(168, 146))
 	# przeciwnik
 	var d := _dane()
 	var r := Gk.rama(12.0, 0.9)
@@ -231,12 +272,14 @@ func _zbuduj() -> void:
 	l_on.name = "uklad_rywala"
 	l_etap = _napis(Gk.tytul("", 27), Vector2(x0 - 60, 176), wd + 120)
 	l_kom = _napis(Gk.tekst("", 18, Gk.TEKST), Vector2(x0 - 60, 218), wd + 120)
-	l_pula = _napis(Gk.gruby("", 20, Gk.ZLOTO_J), Vector2(130, 292), 200)
+	l_pula = _napis(Gk.gruby("", 20, Gk.ZLOTO_J), Vector2(176, 318), 200)
 	l_pula.name = "pula"
-	l_saldo = _napis(Gk.gruby("", 19, Gk.ZLOTO_J), Vector2(0, 462), 190)
+	l_saldo = _napis(Gk.gruby("", 19, Gk.ZLOTO_J), Vector2(0, 514), 190)
 	l_saldo.name = "saldo"
-	kubek = _obraz("kubek.png", Vector2(1040, 196))
-	kubek.pivot_offset = Vector2(60, 100)
+	kubek = Kubek.new()
+	kubek.name = "kubek"
+	kubek.position = KUBEK
+	srodek.add_child(kubek)
 	przyciski = Gk.hb(14)
 	przyciski.alignment = BoxContainer.ALIGNMENT_CENTER
 	przyciski.position = Vector2(0, 556)
@@ -293,7 +336,7 @@ func _pokaz() -> void:
 	zajety = false
 	_saldo()
 	l_pula.text = "Pula: %d koron" % (int(s["stawka"]) * 2) if e != "" else ""
-	kubek.visible = e != "koniec"
+	kubek.pelny = e in ["", "rzut"]
 	for i in 5:
 		ja[i].aktywna = e == "wybor"
 		ja[i].mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if e == "wybor" else Control.CURSOR_ARROW
@@ -348,8 +391,8 @@ func _buduj_stawke() -> void:
 	var korony := int(Game.state["korony"])
 	stawka = clampi(stawka, 1, maxi(1, korony))
 	wybor_stawki = Gk.rama(18.0, 0.94)
-	wybor_stawki.position = Vector2(300, 300)
-	wybor_stawki.custom_minimum_size = Vector2(764, 0)
+	wybor_stawki.position = Vector2(336, 316)
+	wybor_stawki.custom_minimum_size = Vector2(700, 0)
 	var v := Gk.vb(12)
 	wybor_stawki.add_child(v)
 	var h := Gk.hb(8)
@@ -516,24 +559,29 @@ func _czekaj(s: float) -> void:
 
 ## Potrząsanie kubkiem, wysypanie, toczenie. Kości z „zachowane” leżą nietknięte.
 func _rzut(kosci: Array, wyniki: Array, zachowane: Array) -> void:
-	kubek.visible = true
 	for i in 5:
 		if not zachowane.has(i):
 			kosci[i].ustaw(0)
 			kosci[i].zachowana = false
-	var baza := Vector2(1040, 196)
+	kubek.pelny = true
 	Audio.play("kosci_kubek")
 	var tw := create_tween()
-	for i in 7:
+	for i in 7:                          # potrząsanie: kubek w ręce, nad blatem
 		var z := 1.0 if i % 2 == 0 else -1.0
-		tw.tween_property(kubek, "position", baza + Vector2(9 * z, -26 - 10 * (i % 3)), 0.11 / tempo)
-		tw.parallel().tween_property(kubek, "rotation", 0.16 * z, 0.11 / tempo)
-	var cel := baza + Vector2(-70, 60 if kosci == ja else -70)
-	tw.tween_property(kubek, "position", cel, 0.16 / tempo)
-	tw.parallel().tween_property(kubek, "rotation", -1.9, 0.16 / tempo)
+		tw.tween_property(kubek, "position", KUBEK + Vector2(13 * z, 7 * ((i % 3) - 1)), 0.11 / tempo)
+		tw.parallel().tween_property(kubek, "wys", 0.75 + 0.25 * z, 0.11 / tempo)
+		tw.parallel().tween_property(kubek, "rotation", 0.1 * z, 0.11 / tempo)
+	var w_gore := kosci != ja            # kości przeciwnika lądują w górnym rzędzie
+	var cel := KUBEK + Vector2(-6, -52 if w_gore else 62)
+	var kat := 0.32 if w_gore else -0.32
+	tw.tween_property(kubek, "position", cel, 0.18 / tempo)
+	tw.parallel().tween_property(kubek, "wys", 0.45, 0.18 / tempo)
+	tw.parallel().tween_property(kubek, "rotation", kat, 0.18 / tempo)
+	tw.parallel().tween_property(kubek, "klatka", 3, 0.18 / tempo)
 	await tw.finished
 	Audio.play("kosci_rzut")
-	var wylot := srodek.global_position + cel + Vector2(0, 40)
+	kubek.pelny = false
+	var wylot := srodek.global_position + cel + Kubek.WYLOT.rotated(kat)
 	var naj := 0.0
 	for i in 5:
 		if not zachowane.has(i):
@@ -541,9 +589,11 @@ func _rzut(kosci: Array, wyniki: Array, zachowane: Array) -> void:
 			naj = maxf(naj, dl)
 			kosci[i].rzuc(int(wyniki[i]), wylot, dl)
 	var tp := create_tween()
-	tp.tween_interval(0.25 / tempo)
-	tp.tween_property(kubek, "position", baza, 0.3 / tempo)
-	tp.parallel().tween_property(kubek, "rotation", 0.0, 0.3 / tempo)
+	tp.tween_interval(0.35 / tempo)
+	tp.tween_property(kubek, "position", KUBEK, 0.32 / tempo)
+	tp.parallel().tween_property(kubek, "klatka", 0, 0.2 / tempo)
+	tp.parallel().tween_property(kubek, "wys", 0.0, 0.32 / tempo)
+	tp.parallel().tween_property(kubek, "rotation", 0.0, 0.32 / tempo)
 	await get_tree().create_timer(naj + 0.12 / tempo).timeout
 
 # ---------------------------------------------------------------- podsumowanie

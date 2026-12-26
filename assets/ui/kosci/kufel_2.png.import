@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bne2tmv2nyrc6"
-path="res://.godot/imported/kubek.png-de5e3f5db1a5edd8cc59200d940a8050.ctex"
+uid="uid://cbuedpcomrw3i"
+path="res://.godot/imported/kufel_2.png-7cc84776a6f9869d2bb60fb5b5c3a227.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/kosci/kubek.png"
-dest_files=["res://.godot/imported/kubek.png-de5e3f5db1a5edd8cc59200d940a8050.ctex"]
+source_file="res://assets/ui/kosci/kufel_2.png"
+dest_files=["res://.godot/imported/kufel_2.png-7cc84776a6f9869d2bb60fb5b5c3a227.ctex"]
 
 [params]
 

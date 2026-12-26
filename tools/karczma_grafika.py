@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Rekwizyty karczmy „Tłusty Prosiak” i ekranu kościanego pokera - pixel art składany z kodu.
+"""Meble karczmy „Tłusty Prosiak”, kości i blat stołu do kościanego pokera - pixel art składany z kodu.
+Rekwizyty leżące na stole (kufle, kubek, korony, sakiewka, świeca) robi tools/stol_z_gory_3d.py.
 Drewno pochodzi z tła karczmy (assets/levels/karczma/tlo.png), więc meble pasują do sali.
 Wynik: assets/levels/karczma/sala/*.png i assets/ui/kosci/*.png. Każdy plik można podmienić własną grafiką o tym samym rozmiarze.
 Użycie: python3 tools/karczma_grafika.py"""
@@ -173,51 +174,6 @@ def kosci():
         powieksz(im, 3).save(UI + "kosc_%d.png" % w)
 
 
-def rekwizyty_ui():
-    # kubek 40x46 x3
-    im = Image.new("RGBA", (40, 46)); px = im.load()
-    for y in range(6, 44):
-        pol = 17 - (y - 6) * 4 // 38
-        for x in range(20 - pol, 20 + pol):
-            f = (x - (20 - pol)) / (2 * pol)
-            c = np.array([[74, 42, 22], [124, 78, 42], [154, 102, 58], [112, 68, 36], [66, 36, 20]][min(4, int(f * 5))], float)
-            c *= 0.9 + 0.18 * rng.random()
-            if y in (15, 16, 36, 37): c = np.array([168, 124, 50]) * (0.7 + 0.5 * (1 - abs(f - .4)))
-            px[x, y] = tuple(int(v) for v in np.clip(c, 0, 255)) + (255,)
-    d = ImageDraw.Draw(im)
-    d.line([(3, 7), (7, 43), (33, 43), (37, 7)], fill=OBR)
-    d.ellipse([3, 1, 37, 11], fill=(150, 98, 54, 255), outline=OBR)
-    d.ellipse([6, 3, 34, 10], fill=(30, 16, 12, 255))
-    powieksz(im, 3).save(UI + "kubek.png")
-    # stos koron 46x30 x3
-    im = Image.new("RGBA", (46, 30)); d = ImageDraw.Draw(im)
-    for x, y0, n in [(26, 20, 4), (4, 22, 5), (15, 25, 7), (31, 25, 2)]:
-        for i in range(n):
-            y = y0 - i * 2
-            d.ellipse([x, y - 1, x + 12, y + 3], fill=(196, 134, 34, 255), outline=(84, 50, 12, 255))
-        d.ellipse([x + 1, y - 1, x + 11, y + 2], fill=(238, 188, 70, 255))
-        d.line([(x + 4, y), (x + 7, y)], fill=(255, 238, 160, 255))
-    powieksz(im, 3).save(UI + "korony.png")
-    # sakiewka 34x36 x3
-    im = Image.new("RGBA", (34, 36)); d = ImageDraw.Draw(im)
-    d.ellipse([2, 11, 31, 34], fill=(104, 60, 34, 255), outline=OBR)
-    d.ellipse([5, 13, 20, 28], fill=(132, 80, 46, 255))
-    d.polygon([(11, 12), (8, 3), (14, 6), (17, 2), (20, 6), (26, 3), (22, 12)], fill=(118, 70, 40, 255), outline=OBR)
-    d.rectangle([10, 11, 23, 13], fill=(178, 130, 52, 255), outline=(70, 44, 16, 255))
-    d.arc([8, 16, 26, 32], 20, 80, fill=(72, 40, 22, 255))
-    powieksz(im, 3).save(UI + "sakiewka.png")
-    # świeca 22x44 x3 (bez płomienia - rysuje go gra)
-    im = Image.new("RGBA", (22, 44)); d = ImageDraw.Draw(im)
-    d.ellipse([1, 35, 20, 43], fill=(112, 78, 32, 255), outline=OBR); d.ellipse([4, 35, 17, 40], fill=(150, 108, 46, 255))
-    d.rectangle([6, 8, 15, 37], fill=(214, 194, 148, 255), outline=(82, 60, 40, 255))
-    d.rectangle([7, 9, 9, 36], fill=(244, 230, 192, 255)); d.rectangle([13, 9, 14, 36], fill=(172, 146, 102, 255))
-    for x, h in ((8, 18), (12, 26), (14, 14)):
-        d.line([(x, 9), (x, h)], fill=(250, 240, 210, 255))
-    d.line([(10, 5), (10, 8)], fill=(40, 24, 18, 255))
-    powieksz(im, 3).save(UI + "swieca.png")
-    powieksz(KUFEL, 4).save(UI + "kufel.png")
-
-
 def stol():
     """Blat stołu na cały ekran: deski z podłogi karczmy ułożone rzędami, sukno pośrodku nie zasłania desek, winieta."""
     W, H = 1600, 720
@@ -244,11 +200,11 @@ def stol():
     sw = np.clip(1.15 - 0.85 * r ** 1.6, 0.18, 1.2)
     a *= (np.floor(sw * 28) / 28)[..., None]
     for px, py, pr in [(330, 300, 46), (1290, 520, 52), (1180, 210, 40)]:          # mokre ślady po kuflach
-        rr = np.sqrt((xx - px) ** 2 + ((yy - py) * 1.15) ** 2)
+        rr = np.sqrt((xx - px) ** 2 + (yy - py) ** 2)
         a[(rr > pr - 4) & (rr < pr)] *= 0.72
     Image.fromarray(np.clip(a, 0, 255).astype("uint8")).save(UI + "stol.png")
 
 
 if __name__ == "__main__":
     os.makedirs(SALA, exist_ok=True); os.makedirs(UI, exist_ok=True)
-    meble(); kosci(); rekwizyty_ui(); stol()
+    meble(); kosci(); stol()
