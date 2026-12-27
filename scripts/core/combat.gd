@@ -11,6 +11,7 @@ var enemies: Array = []         # Array[CUnit]
 var events: Array = []
 var time: float = 0.0
 var rng := RandomNumberGenerator.new()
+var _aury_wrogow_byly: bool = false   # były aury wrogów w poprzednim kroku - trzeba je wyzerować, gdy źródło padnie
 var board: Dictionary = {}
 var adv: Dictionary = {}
 var diff: Dictionary = {}
@@ -101,10 +102,44 @@ func _tick(dt: float) -> void:
 		if e.alive:
 			_ruch_wroga(e, dt)
 	_furia(dt)
+	_aury_wrogow()
 	if bool(adv.get("auto_ult", false)):
 		_auto_ult()
 	enemies = enemies.filter(func(e): return e.alive)
 	_sprawdz_koniec()
+
+## Aury wrogów (np. Sztandar Klanu Szczura Sztandarowego). Na arenie zasięg po polach szyku (jak u bohaterów),
+## poza nią - po odległości ("promien" px), bo w falach wrogowie nie mają pól. "dla": tylko wrogowie o tych id.
+## Liczone co krok, bo wrogowie się ruszają i giną; bez aur wśród wrogów nic się nie dzieje.
+func _aury_wrogow() -> void:
+	var zrodla: Array = []
+	for e in enemies:
+		if e.alive and not e.skills_of("aura").is_empty():
+			zrodla.append(e)
+	if zrodla.is_empty() and not _aury_wrogow_byly:
+		return
+	_aury_wrogow_byly = not zrodla.is_empty()
+	for e in enemies:
+		e.aury = {}
+		e.aury_zrodla = []
+	for src in zrodla:
+		for s in src.skills_of("aura"):
+			var zasieg := Wfrp.zasieg_cp(str(s.get("zasieg", "sasiednie")), src.cechy)
+			var dla: Array = s.get("dla", [])
+			for t in enemies:
+				if t == src or not t.alive or (not dla.is_empty() and not dla.has(t.id)):
+					continue
+				var w := Formation.w_zasiegu(src.slot, t.slot, zasieg) if src.slot >= 0 and t.slot >= 0 \
+					else Vector2(t.x - src.x, t.y - src.y).length() <= float(s.get("promien", 150.0))
+				if not w:
+					continue
+				var ef: Dictionary = s.get("efekty", {})
+				for k in ef:
+					t.aury[k] = float(t.aury.get(k, 0.0)) + float(ef[k])
+				t.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "rodzaj": "pozycja", "efekty": ef})
+	for e in enemies:
+		if e.aury.has("redukcja"):
+			e.aury["redukcja"] = minf(float(e.aury["redukcja"]), 0.75)
 
 # ---------------------------------------------------------------- napływ wrogów
 ## Wrogowie nie wchodzą grupami, tylko płyną pojedynczo co 'naplyw_odstep' sekund. Wpis w "fale" planszy podaje,

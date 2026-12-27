@@ -6,11 +6,14 @@
       "zachowanie": "wrecz",
       "predkosc": 70,
       "zloto": 2,
-      "grafika": "res://assets/enemies/skaven_spear",
+      "_opis": "Skaveński wojownik z tarczą. Dwa wyglądy o tych samych cechach (pole 'grafiki': każdy szczur na polu bitwy dostaje jeden z nich).",
+      "opis": "Wojownik klanu z kanałów pod Carroburgiem: zardzewiałe ostrze albo nabijany kolcami buzdygan, tarcza z wymalowanym znakiem Rogatego Szczura i wrzask, który słychać trzy ulice dalej. Pojedynczo tchórzliwy, w gromadzie - niebezpieczny.",
+      "grafika": "res://assets/enemies/skaven_miecz",
+      "grafiki": ["res://assets/enemies/skaven_miecz", "res://assets/enemies/skaven_buzdygan"],
       "placeholder": {
         "kolor": "#6b5a48",
-        "w": 34,
-        "h": 62
+        "w": 40,
+        "h": 80
       },
       "profil": {
         "WW": 25,
@@ -27,12 +30,51 @@
         "CP": 20
       },
       "atak": {
-        "nazwa": "Ugryzienie",
+        "nazwa": "Cios ostrzem lub buzdyganem",
         "typ": "wrecz",
         "bron": 1.5,
         "czas": 3.0,
         "dzwiek": "hit"
       }
+    },
+    "szczur_sztandarowy": {
+      "nazwa": "Szczur Sztandarowy",
+      "_opis": "Dowódca szczurów: chorągiew klanu daje ochronę wojownikom (id 'szczur') na sąsiednich polach. Na arenie zasięg liczy się po polach szyku jak u bohaterów; poza areną (fale) - w promieniu 'promien' px.",
+      "opis": "Najsilniejszy w bandzie niesie chorągiew klanu - postrzępioną płachtę z Rogatym Znakiem na drzewcu zwieńczonym kolczastym kręgiem. Dopóki sztandar powiewa, szczury wokół niego nie pierzchają i przyjmują ciosy, których normalnie by nie zniosły. Sam walczy szponami, ale zabij go pierwszego, a reszta bandy szybko straci rezon.",
+      "zachowanie": "wrecz",
+      "predkosc": 60,
+      "zloto": 6,
+      "grafika": "res://assets/enemies/skaven_sztandarowy",
+      "placeholder": {
+        "kolor": "#7a2a22",
+        "w": 44,
+        "h": 96
+      },
+      "profil": {
+        "WW": 32, "US": 20, "K": 26, "Odp": 26, "Zr": 30, "Int": 22, "SW": 25, "Zyw": 1.6, "Sz": 4, "A": 1, "Op": 30, "CP": 40
+      },
+      "atak": {
+        "nazwa": "Szpony",
+        "typ": "wrecz",
+        "bron": 1.5,
+        "czas": 3.2,
+        "dzwiek": "hit"
+      },
+      "umiejetnosci": [
+        {
+          "id": "sztandar_klanu",
+          "prog": 1,
+          "typ": "aura",
+          "nazwa": "Sztandar Klanu",
+          "zasieg": "sasiednie_skos",
+          "dla": ["szczur"],
+          "promien": 170,
+          "efekty": {
+            "redukcja": 0.2
+          },
+          "opis": "Szczury wojownicy na sąsiednich polach (także po skosie) otrzymują o 20% mniej obrażeń. Poza areną - wojownicy w promieniu 170 px od sztandaru."
+        }
+      ]
     },
     "szczur_truciciel": {
       "nazwa": "Szczur Truciciel",

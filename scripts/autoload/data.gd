@@ -62,6 +62,16 @@ func hero_ids() -> Array:
 func enemy(id: String) -> Dictionary:
 	return enemies.get("wrogowie", {}).get(id, {})
 
+## Wszystkie wyglądy wroga: lista "grafiki" (te same cechy, inny wygląd), a bez niej samo "grafika".
+func grafiki_wroga(def: Dictionary) -> Array:
+	var g: Array = def.get("grafiki", [])
+	return g if not g.is_empty() else [str(def.get("grafika", ""))]
+
+## Wygląd konkretnego wroga na polu bitwy: nr (np. uid) wybiera z listy "grafiki", więc sąsiedzi wyglądają różnie.
+func grafika_wroga(def: Dictionary, nr: int) -> String:
+	var g := grafiki_wroga(def)
+	return str(g[posmod(nr, g.size())])
+
 func adventure(id: String) -> Dictionary:
 	return adventures.get("przygody", {}).get(id, {})
 

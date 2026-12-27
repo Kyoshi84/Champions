@@ -114,7 +114,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		pv.add_child(Gk.tekst("Ten szczebel jest jeszcze pusty. Kolejni przeciwnicy pojawią się w następnych wersjach gry.", 17, Gk.PRZYG))
 	else:
 		pv.add_child(Gk.naglowek("Skład przeciwnika", 20))
-		pv.add_child(_sklad(op))
+		pv.add_child(_sklad(k, op))
 		var nag := Gk.hb(16)
 		var pierwszy := not Game.arena_pokonany(sel)
 		nag.add_child(Gk.gruby("Nagroda:", 16, Gk.ZLOTO))
@@ -150,7 +150,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	prawa.add_child(dol)
 
 ## Szyk przeciwnika 2x5 widziany od strony gracza: przedni rząd po lewej (bliżej was), tylny po prawej.
-static func _sklad(op: Dictionary) -> Control:
+static func _sklad(k: BarracksScene, op: Dictionary) -> Control:
 	var sklad: Array = op.get("sklad", [])
 	var v := Gk.vb(4)
 	var nag := Gk.hb(8)
@@ -167,12 +167,21 @@ static func _sklad(op: Dictionary) -> Control:
 	for tor in Formation.RZAD:
 		for pole in [tor, Formation.RZAD + tor]:
 			var id := str(sklad[pole]) if pole < sklad.size() else ""
-			g.add_child(_wrog(id, float(op.get("skala_hp", 1.0)), float(op.get("skala_obrazen", 1.0))))
+			g.add_child(_wrog(k, id, float(op.get("skala_hp", 1.0)), float(op.get("skala_obrazen", 1.0))))
 	v.add_child(g)
 	return v
 
-static func _wrog(id: String, skala_hp: float, skala_obr: float) -> Control:
+## Pole szyku przeciwnika. Kliknięcie otwiera kartę wroga (cechy, umiejętności, wygląd).
+static func _wrog(k: BarracksScene, id: String, skala_hp: float, skala_obr: float) -> Control:
 	var p := PanelContainer.new()
+	if id != "":
+		p.name = "wrog_" + id
+		p.mouse_filter = Control.MOUSE_FILTER_STOP
+		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		p.tooltip_text = "Karta wroga"
+		p.gui_input.connect(func(ev: InputEvent):
+			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+				k.idz("wrog", {"id": id, "skala_hp": skala_hp, "skala_obr": skala_obr}))
 	p.add_theme_stylebox_override("panel", Gk.sb(Color(0, 0, 0, 0.4), Gk.ZLOTO_C, 1, 4.0, 2))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.custom_minimum_size = Vector2(0, 44)

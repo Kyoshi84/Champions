@@ -143,8 +143,9 @@ func _wczytaj_grafike_wrogow() -> void:
 				ids[str(id)] = true
 	for id in ids:
 		var def := Data.enemy(id)
-		Art.animacje(str(def.get("grafika", "")), "west")
-		Art.sprite_meta(str(def.get("grafika", "")))
+		for g in Data.grafiki_wroga(def):
+			Art.animacje(str(g), "west")
+			Art.sprite_meta(str(g))
 		Art.tex(str(def.get("atak", {}).get("pocisk", "")))
 
 # ---------------------------------------------------------------- skutki w chwili trafienia
@@ -582,7 +583,7 @@ func _koniec_prologu() -> void:
 func _aktor_wroga(e: CUnit) -> Actor:
 	var a := Actor.new()
 	world.add_child(a)
-	a.setup(str(e.def.get("grafika", "")), "west", e.def.get("placeholder", {}), e.nazwa, true, e.boss)
+	a.setup(Data.grafika_wroga(e.def, e.uid), "west", e.def.get("placeholder", {}), e.nazwa, true, e.boss)
 	a.zrodlo_vfx = vfx
 	a.position = Vector2(e.x, e.y)
 	if e.def.has("odcien") and a.spr != null:      # wariant wroga na tej samej grafice (np. Szczur Truciciel)

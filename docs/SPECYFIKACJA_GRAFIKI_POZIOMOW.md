@@ -155,7 +155,8 @@ Animacje: `idle`, `walk`, `attack`, `hurt`, `death`. Obowiązkowa jest tylko `id
 | Ivo | `assets/characters/ivo` | 118 px | 256×216 | komplet, 64 klatki (PixelWright „Kapitan Ivo Eggert”, `docs/ANALIZA_IVO.md`) |
 | Modraszka | `assets/characters/modraszka` | ok. 120 px | bez zmian | są animacje z Hufduhofu (kierunek east) |
 | Gerda von Zola | `assets/characters/ursa` | ok. 120 px | 96×128 | tylko `idle` |
-| Szczur | `assets/enemies/skaven_spear` | ok. 60 px | 96×112 | jest komplet (west) |
+| Szczur (2 wyglądy) | `assets/enemies/skaven_miecz`, `assets/enemies/skaven_buzdygan` | ok. 83 px | 192×120 | komplet (west, PixelWright „Skaveni – Wojownicy”); każdy szczur losuje jeden wygląd (`grafiki` w `enemies.json`). Stary `skaven_spear` nieużywany |
+| Szczur Sztandarowy | `assets/enemies/skaven_sztandarowy` | ok. 95 px + sztandar (199 px) | 180×208 | komplet (west, PixelWright „Skaveni – Wojownicy”) |
 | Szczur Strzelec | `assets/enemies/skaven_slinger` | ok. 60 px | 96×112 | jest komplet |
 | Szczur Mag | `assets/enemies/skaven_warlock` | ok. 65 px | 96×112 | jest komplet |
 | Pies Chaosu | `assets/enemies/pies_chaosu` | ok. 59 px, długość ok. 96 px (+ ogon) | 128×96 | jest komplet (west, PixelWright „Carroburg – Pies Chaosu”) |

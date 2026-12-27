@@ -1,0 +1,52 @@
+{
+ "canvas": [
+  192,
+  120
+ ],
+ "pivot": [
+  105,
+  113
+ ],
+ "czasy": {
+  "idle": [
+   400,
+   300,
+   400,
+   300
+  ],
+  "walk": [
+   120,
+   120,
+   120,
+   120,
+   120,
+   120
+  ],
+  "attack": [
+   120,
+   140,
+   70,
+   150
+  ],
+  "hurt": [
+   120,
+   160
+  ],
+  "death": [
+   110,
+   110,
+   110,
+   120,
+   140,
+   400
+  ]
+ },
+ "fps": {
+  "idle": 3,
+  "walk": 8,
+  "attack": 0,
+  "hurt": 6,
+  "death": 6
+ },
+ "_opis": "Szczur (wygląd 1): zakrzywione ostrze i trójkątna tarcza. Animacje z PixelWright (projekt „Skaveni – Wojownicy”); czasy w ms na klatkę, attack: klatki rozkładane na czas zamachu, ostatnia = trafienie."
+}

@@ -17,7 +17,7 @@ const EKRANY := {
 	"hub": "Carroburg", "koszary": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
 	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji", "dowodca": "Wybór dowódcy drużyny",
 	"tawerna": "Karczma „Tłusty Prosiak”", "kosci": "Kościany poker – stół hazardzisty", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
-	"arena": "Arena", "formacja_areny": "Drużyna areny"}
+	"arena": "Arena", "formacja_areny": "Drużyna areny", "wrog": "Karta wroga"}
 
 var main: Node
 var start: Dictionary = {}           # {"ekran": nazwa} - od razu otwórz ten ekran nad Hubem (np. powrót z areny);
@@ -155,6 +155,7 @@ func _buduj() -> void:
 		"ekwipunek": KEkwipunek.buduj(self, _tresc, p)
 		"formacja", "formacja_areny": KFormacja.buduj(self, _tresc, p)
 		"arena": KArena.buduj(self, _tresc, p)
+		"wrog": KWrog.buduj(self, _tresc, p)
 		"misje": KMisje.buduj(self, _tresc, p)
 		"misja": KMisja.buduj(self, _tresc, p)
 		"dowodca": KDowodca.buduj(self, _tresc, p)
@@ -259,6 +260,8 @@ func tytul_ekranu(i: int) -> String:
 			return str(Data.hero(str(p.get("id", ""))).get("imie", EKRANY[nazwa]))
 		"misja":
 			return str(Data.adventure(str(p.get("id", ""))).get("nazwa", EKRANY[nazwa]))
+		"wrog":
+			return str(Data.enemy(str(p.get("id", ""))).get("nazwa", EKRANY[nazwa]))
 	return str(EKRANY.get(nazwa, nazwa))
 
 ## Do testów i skrótów: przycisk o podanej nazwie węzła.
