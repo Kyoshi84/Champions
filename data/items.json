@@ -5,6 +5,8 @@
   "przedmioty": {
     "miecz_dwureczny": { "nazwa": "Miecz dwuręczny Gwardii", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["ivo", "pia", "ignacy", "thomas", "slavko"], "cechy": { "bron": 1.0, "WW": 2 }, "opis": "Służbowy zweihänder Szkarłatnej Gwardii." },
     "kaftan_gwardii": { "nazwa": "Kaftan Gwardii", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5 }, "opis": "Czerwono-czarny, pikowany." },
+    "flamberge_porucznika": { "nazwa": "Flamberge Porucznika", "slot": "bron", "rzadkosc": "common", "poziom": 1, "tylko": ["mortimer"], "cechy": { "bron": 1.0, "WW": 1, "K": 1 }, "opis": "Falista klinga. Mortimer twierdzi, że wygrał ją uczciwie." },
+    "polpancerz_porucznika": { "nazwa": "Półpancerz Porucznika", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 1.0 }, "opis": "Napierśnik i naramienniki na szkarłatno-czarnym kaftanie Gwardii." },
     "beret_gwardii": { "nazwa": "Beret z piórem", "slot": "helm", "rzadkosc": "common", "poziom": 1, "cechy": { "Ogd": 3 }, "opis": "Bardziej ozdoba niż ochrona." },
     "beczka_piwa": { "nazwa": "Beczka piwa", "slot": "dodatek", "rzadkosc": "uncommon", "poziom": 1, "tylko": ["borubar"], "cechy": { "pancerz": 1.0, "Zyw": 2 }, "opis": "Dębowa. Zatrzymuje ciosy lepiej niż niejedna tarcza." },
     "fartuch_karczmarza": { "nazwa": "Skórzany fartuch", "slot": "zbroja", "rzadkosc": "common", "poziom": 1, "cechy": { "pancerz": 0.5 }, "opis": "Poplamiony, ale gruby." },

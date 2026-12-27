@@ -2,10 +2,10 @@ extends GutTest
 ## Samouczek (TutorialManager + TutorialPanel): dane, kolejka, pauza, pominięcie, zapis i cały prolog z Odettą.
 
 const ZDARZENIA := ["STAGE_STARTED", "TAVERN_STAGE", "ENEMY_SPAWNED", "HERO_DAMAGED", "POISON_ENEMY_SPAWNED", "HERO_POISONED",
-	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED", "MISJA_OPENED", "WSPARCIE_WYBRANE",
+	"STAGE_COMPLETED", "BOSS_SPAWNED", "HERO_DIED", "PROLOGUE_COMPLETED", "MISJA_OPENED", "WSPARCIE_WYBRANE", "BEZ_DOWODCY",
 	"KOSZARY_OPENED", "ZBROJOWNIA_OPENED", "KOSZARY_HELP"]
 const CELE := ["", "licznik", "cien_kufla", "gosc", "borubar", "przeciwnik", "boss", "bohater", "pasek_hp", "ikona_zatrucia",
-	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji", "wsparcie", "wsparcie_uleczenie", "wsparcie_podmuch",
+	"umiejetnosc", "tor_plansz", "nastepna_plansza", "cel_misji", "wsparcie", "dowodca", "wsparcie_uleczenie", "wsparcie_podmuch",
 	"lista_bohaterow", "stol", "zbrojownia", "pomoc", "magazyn"]
 
 var main: Node

@@ -119,7 +119,7 @@ Sala działa na obecnych sprite'ach bitewnych. Do pełnego efektu potrzeba (spri
 
 | Zasób | Klatki | Teraz zamiast tego |
 |---|---|---|
-| Mortimer Schneider: idle, potrząsanie kubkiem, rzut, radość, złość | 4-6 każda | jedna nieruchoma klatka z oddechem |
+| Mortimer Schneider przy stole: potrząsanie kubkiem, rzut, radość, złość | 4-6 każda | stoi w bitewnym idle |
 | Siedzące pozy bohaterów (przede wszystkim Strata, Cierń, Modraszka) | 1-4 | postacie stoją za stołem |
 | Picie z kufla, rozmowa z gestem, obrót głowy | 4 każda | oddech i dymki z wypowiedziami |
 | Shaily opatrująca rannego | 4-6 | stoi obok, nad pacjentem unosi się poświata |
@@ -142,3 +142,15 @@ Warto je zastąpić nagraniami: kości w drewnianym kubku, kości na drewnie, sa
 | Dźwięki `podmuch` (3) i `uleczenie` (2) | syntetyczne, `tools/dzwieki.py` |
 | Klatki odpychania wrogów | klatka bólu, a bez niej pochylenie sylwetki |
 | Sprite'y Zwierzoczłeka i Wodza Zwierzoludzi | kolorowe sylwetki zastępcze (bez zmian) |
+
+## Dowódca i Mortimer — czego brakuje
+
+| Zasób | Teraz zamiast tego |
+|---|---|
+| Nagrania Odetty: `D01_dowodca`, `D02_bez_dowodcy` (OGG do `assets/audio/glos/odetta/`, potem usuń `bez_nagrania` w `data/tutorial.json`) | sam tekst na panelu |
+| Herb Smoczego Cechu jako osobny plik (PNG z przezroczystym tłem, min. 400 px) | tarcza wycięta z portretu Straty, `assets/ui/crest/smoczy_cech.png` |
+| Dane osobowe Mortimera: wiek, oczy, włosy, waga, wzrost, znak gwiezdny, rodzeństwo, znaki szczególne | kreski na Karcie Postaci (tak jak u Odetty, Ignacego, Thomasa i Slavko) |
+| Okrzyki Ivo, Mortimera i Ciernia przy Rozkazie (3 krótkie nagrania) | dźwięk `blogoslawienstwo` |
+| Własny świst i trafienie flambergu | `miecz_ciezki_swist` i `trafienie_pancerz` z biblioteki |
+| Ikony trzech Rozkazów (48×48) | proporzec z mieczem, tarczą i strzałą rysowany kodem (`Ikona`) |
+| Ikony przedmiotów „Flamberge Porucznika” i „Półpancerz Porucznika” | ikona slotu |

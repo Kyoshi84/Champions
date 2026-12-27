@@ -1,5 +1,5 @@
 {
-  "_opis": "Samouczek (TutorialManager). Każda podpowiedź: id, narrator, zdarzenie, tekst, cel strzałki (opcjonalny), priorytet (wyższy = wcześniej z kolejki), warunek (pola kontekstu zdarzenia, które muszą się zgadzać; lista = jedna z wartości), pauza (czy staje gra), jednorazowa, rodzaj: mechanika (pomijana razem z samouczkiem) albo fabula (zawsze widoczna). Opcjonalnie 'portret' nadpisuje portret narratora. Zdarzenia: STAGE_STARTED, TAVERN_STAGE, ENEMY_SPAWNED, HERO_DAMAGED, POISON_ENEMY_SPAWNED, HERO_POISONED, STAGE_COMPLETED, BOSS_SPAWNED, HERO_DIED, PROLOGUE_COMPLETED, MISJA_OPENED, WSPARCIE_WYBRANE. Cele strzałki: licznik, cien_kufla, gosc, borubar, przeciwnik, boss, bohater, pasek_hp, ikona_zatrucia, umiejetnosc, tor_plansz, nastepna_plansza, cel_misji, wsparcie, wsparcie_<id>. 'bez_nagrania': true = wypowiedź czeka na nagranie głosu. 'uklad': 'lewy' = węższy panel z lewej.",
+  "_opis": "Samouczek (TutorialManager). Każda podpowiedź: id, narrator, zdarzenie, tekst, cel strzałki (opcjonalny), priorytet (wyższy = wcześniej z kolejki), warunek (pola kontekstu zdarzenia, które muszą się zgadzać; lista = jedna z wartości), pauza (czy staje gra), jednorazowa, rodzaj: mechanika (pomijana razem z samouczkiem) albo fabula (zawsze widoczna). Opcjonalnie 'portret' nadpisuje portret narratora. Zdarzenia: STAGE_STARTED, TAVERN_STAGE, ENEMY_SPAWNED, HERO_DAMAGED, POISON_ENEMY_SPAWNED, HERO_POISONED, STAGE_COMPLETED, BOSS_SPAWNED, HERO_DIED, PROLOGUE_COMPLETED, MISJA_OPENED, WSPARCIE_WYBRANE, BEZ_DOWODCY (start misji bez dowódcy; misja rusza po OK). Cele strzałki: licznik, cien_kufla, gosc, borubar, przeciwnik, boss, bohater, pasek_hp, ikona_zatrucia, umiejetnosc, tor_plansz, nastepna_plansza, cel_misji, wsparcie, wsparcie_<id>, dowodca. 'bez_nagrania': true = wypowiedź czeka na nagranie głosu. 'uklad': 'lewy' = węższy panel z lewej.",
   "narratorzy": {
     "odetta": {
       "imie": "Odetta von Legershof",
@@ -29,6 +29,12 @@
     { "id": "W03_podmuch", "narrator": "odetta", "zdarzenie": "WSPARCIE_WYBRANE", "warunek": { "umiejetnosc": "podmuch" }, "bez_nagrania": true, "uklad": "lewy",
       "tekst": "Nie zawsze musisz zabić przeciwnika, by uratować towarzysza. Odepchnij go i daj naszym ludziom chwilę na złapanie oddechu.",
       "cel": "wsparcie_podmuch", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
+    { "id": "D01_dowodca", "narrator": "odetta", "zdarzenie": "MISJA_OPENED", "warunek": {}, "bez_nagrania": true, "uklad": "lewy",
+      "tekst": "Nawet najlepsi wojownicy potrzebują kogoś, kto poprowadzi ich do walki. Wybierz dowódcę, rekrucie. Jego rozkazy mogą przesądzić o wyniku bitwy.",
+      "cel": "dowodca", "priorytet": 45, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
+    { "id": "D02_bez_dowodcy", "narrator": "odetta", "zdarzenie": "BEZ_DOWODCY", "warunek": {}, "bez_nagrania": true, "uklad": "lewy",
+      "tekst": "Ruszamy bez dowódcy? Cóż, każdy z nas potrafi władać mieczem, ale bez wspólnego rozkazu trudniej będzie utrzymać szyk.",
+      "cel": "", "priorytet": 50, "pauza": true, "jednorazowa": true, "rodzaj": "mechanika" },
     { "id": "K90_pomoc_druzyna", "narrator": "odetta", "zdarzenie": "KOSZARY_HELP", "warunek": { "zakladka": "druzyna" },
       "tekst": "Przeciągnij bohatera z listy na pole stołu albo wybierz go przyciskiem przy karcie i dotknij pola. Dotknięcie zajętego pola zamienia bohaterów miejscami, a własnego - zdejmuje z szyku. Zamknięte pola wykupisz za korony. Najedź na bohatera: kolorowe pola są w zasięgu jego aury, strzałki pokazują, kogo wzmacnia.",
       "cel": "stol", "priorytet": 50, "pauza": true, "jednorazowa": false, "rodzaj": "pomoc" },

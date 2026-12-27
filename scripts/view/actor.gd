@@ -119,18 +119,22 @@ func _dlugosc_petli(a: String) -> float:
 		return _progi[a][-1] / 1000.0
 	return float((anims.get(a, []) as Array).size()) / maxf(float(fps.get(a, 6)), 1.0)
 
-## Ile trwa cios (s, przy tempie ×1).
-func czas_ciosu() -> float:
-	var t := czas_animacji("attack")
-	return clampf(t, 0.36, 0.55) if t > 0.0 else 0.42
+## Ile trwa cios (s, przy tempie ×1). klip = "attack" albo własna animacja umiejętności (pole "animacja" w heroes.json).
+func czas_ciosu(klip: String = "attack") -> float:
+	var t := czas_animacji(klip)
+	return clampf(t, 0.36, 0.55 if klip == "attack" else 0.8) if t > 0.0 else 0.42
+
+## Trwa zwykły cios, cios specjalny albo Ultimate - chód i spoczynek ich nie przerywają.
+func w_ciosie() -> bool:
+	return anim in ["attack", "attack_heavy", "ultimate"]
 
 ## W którym momencie ciosu (0..1) pada trafienie albo wylatuje pocisk: początek ostatniej klatki (docs: „ostatnia = trafienie”).
-func moment_trafienia() -> float:
-	if not ma_klatki("attack"):
+func moment_trafienia(klip: String = "attack") -> float:
+	if not ma_klatki(klip):
 		return 0.5
-	if _progi.has("attack") and _progi["attack"].size() > 1:
-		return _progi["attack"][-2] / _progi["attack"][-1]
-	var n := (anims["attack"] as Array).size()
+	if _progi.has(klip) and _progi[klip].size() > 1:
+		return _progi[klip][-2] / _progi[klip][-1]
+	var n := (anims[klip] as Array).size()
 	return float(n - 1) / n
 
 func ma_sprite() -> bool:
@@ -307,19 +311,19 @@ const POWROT_S := 0.15
 
 ## Wizualizacja ataku wręcz: susem do celu, cios po wylądowaniu, powrót na pole. Zasad walki nie zmienia.
 ## Zamach zaczyna się w locie, więc trafienie wypada tuż po wylądowaniu. Zwraca czas do trafienia (s).
-func doskok(cel: Vector2, dom: Vector2) -> float:
+func doskok(cel: Vector2, dom: Vector2, klip: String = "attack") -> float:
 	var k := 1.0 / maxf(tempo, 0.1)
-	var cios := czas_ciosu()
-	var do_trafienia := maxf(DOSKOK_S + 0.03, cios * moment_trafienia())
+	var cios := czas_ciosu(klip)
+	var do_trafienia := maxf(DOSKOK_S + 0.03, cios * moment_trafienia(klip))
 	if martwy:
 		return do_trafienia * k
 	w_doskoku = true
 	z_index = 5
 	var tw := _nowy_tween()
-	var start := do_trafienia - cios * moment_trafienia()
+	var start := do_trafienia - cios * moment_trafienia(klip)
 	tw.tween_property(self, "position", cel, DOSKOK_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_method(_ustaw_wznios.bind(26.0), 0.0, 1.0, DOSKOK_S * k)
-	tw.parallel().tween_callback(play.bind("attack", false, cios)).set_delay(start * k)
+	tw.parallel().tween_callback(play.bind(klip, false, cios)).set_delay(start * k)
 	tw.tween_interval(maxf(start + cios - DOSKOK_S, 0.05) * k)
 	tw.tween_property(self, "position", dom, POWROT_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.parallel().tween_method(_ustaw_wznios.bind(16.0), 0.0, 1.0, POWROT_S * k)
@@ -422,6 +426,22 @@ func wstan(pole: Vector2) -> void:
 	play("idle")
 	_odswiez()
 
+var sztandar: bool = false           # znak dowódcy drużyny przy pasku życia
+
+func ustaw_sztandar(tak: bool) -> void:
+	if sztandar != tak:
+		sztandar = tak
+		_odswiez()
+
+## Mały sztandar po prawej stronie paska życia: złote drzewce, szkarłatny płat z ciemnym obrysem (czytelny na każdym tle).
+func _rysuj_sztandar(x: float, y: float) -> void:
+	var plat := PackedVector2Array([Vector2(x + 1, y - 27), Vector2(x + 23, y - 27), Vector2(x + 18, y - 20), Vector2(x + 23, y - 13), Vector2(x + 1, y - 13)])
+	nakladka.draw_rect(Rect2(x - 3, y - 31, 5, 40), Color(0.03, 0.02, 0.02))
+	nakladka.draw_colored_polygon(PackedVector2Array([plat[0] + Vector2(0, -2), plat[1] + Vector2(4, -2), plat[2] + Vector2(3, 0), plat[3] + Vector2(4, 2), plat[4] + Vector2(0, 2)]), Color(0.03, 0.02, 0.02))
+	nakladka.draw_colored_polygon(plat, Color(0.86, 0.13, 0.1))
+	nakladka.draw_rect(Rect2(x + 5, y - 22, 9, 4), Color(1.0, 0.83, 0.36))
+	nakladka.draw_rect(Rect2(x - 2, y - 30, 3, 38), Color(0.98, 0.78, 0.32))
+
 func _odswiez() -> void:
 	queue_redraw()
 	if nakladka != null:
@@ -461,6 +481,8 @@ func _rysuj_nakladke() -> void:
 		var by := -wys - (22.0 if spr == null else 14.0)
 		nakladka.draw_rect(Rect2(-bw * 0.5 - 1, by - 1, bw + 2, 8), Color(0.03, 0.02, 0.02))
 		nakladka.draw_rect(Rect2(-bw * 0.5, by, bw * clampf(hp, 0.0, 1.0), 6), Color(0.75, 0.16, 0.13) if wrog else Color(0.35, 0.72, 0.28))
+		if sztandar:
+			_rysuj_sztandar(bw * 0.5 + 6.0, by + 3.0)
 		var sx := -bw * 0.5
 		for s in statusy:
 			var kol := Color(1, 0.9, 0.2)

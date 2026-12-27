@@ -352,6 +352,51 @@ static func herb(rozmiar: float) -> Control:
 			c.draw_texture_rect(tex, Rect2(s - ts * sk * 0.5 + Vector2(0, r * 0.03), ts * sk), false))
 	return c
 
+static var _male: Dictionary = {}
+
+## Tekstura pomniejszona raz, z wygładzeniem - drobne herby pozostają czytelne (samo filtrowanie gubi szczegóły).
+static func tekstura_mala(sciezka: String, wysokosc: int) -> Texture2D:
+	var klucz := "%s@%d" % [sciezka, wysokosc]
+	if _male.has(klucz):
+		return _male[klucz]
+	var t := tekstura(sciezka)
+	if t == null:
+		return null
+	var img := t.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.resize(maxi(1, roundi(float(img.get_width()) * wysokosc / img.get_height())), wysokosc, Image.INTERPOLATE_LANCZOS)
+	_male[klucz] = ImageTexture.create_from_image(img)
+	return _male[klucz]
+
+## Znak oddziału narysowany na dowolnym płótnie: Gwardia - oficjalny herb na szkarłatnym medalionie, inne - własna tarcza herbowa.
+static func rysuj_znak(ci: CanvasItem, oddzial: String, s: Vector2, rozmiar: float) -> void:
+	var herb_o := str(Rozkaz.oddzial(oddzial).get("herb", ""))
+	if herb_o == "":
+		return
+	var r := rozmiar * 0.5
+	var wys := roundi(rozmiar)
+	if herb_o == HERB:
+		ci.draw_circle(s, r, Color(0.02, 0.01, 0.01))
+		ci.draw_circle(s, r - 0.8, ZLOTO)
+		ci.draw_circle(s, r - 0.8 - maxf(1.0, r * 0.07), Color(0.6, 0.08, 0.06))
+		wys = roundi(rozmiar * 0.8)
+	var tex := tekstura_mala(herb_o, wys)
+	if tex != null:
+		ci.draw_texture(tex, (s - tex.get_size() * 0.5).round())
+
+static func znak_oddzialu(oddzial: String, rozmiar: float) -> Control:
+	var c := Control.new()
+	c.name = "znak_oddzialu"
+	c.custom_minimum_size = Vector2(rozmiar, rozmiar)
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_meta("oddzial", oddzial)
+	c.tooltip_text = str(Rozkaz.oddzial(oddzial).get("nazwa", ""))
+	c.draw.connect(func(): rysuj_znak(c, oddzial, c.size * 0.5, rozmiar))
+	return c
+
 ## Portret bohatera w złotej ramie. stan: "" | "ranny" (czerwony krzyżyk) | "polegly" (wyszarzony).
 ## cala = cała sylwetka (ekran szczegółów), inaczej kadr na twarz z danych bohatera.
 static func portret(hero_id: String, rozmiar: Vector2, stan: String = "", cala: bool = false) -> Control:

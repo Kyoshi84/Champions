@@ -37,6 +37,8 @@ var licznik_atakow: int = 0
 var statusy: Array = []        # [{typ, czas, wartosc}]
 var aury: Dictionary = {}
 var aury_zrodla: Array = []
+var oddzial: String = ""        # id z data/oddzialy.json; pusty = bohater bez oddziału
+var rozkaz: Dictionary = {}     # Rozkaz.aktywny() - tylko u dowódcy wybranego na tę misję
 var ult: Dictionary = {}
 var ult_cd: float = 0.0
 var leczenie_cd: float = 0.0

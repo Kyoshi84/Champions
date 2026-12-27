@@ -31,6 +31,7 @@ func new_game(zapisz: bool = true) -> void:
 		"kody": [],               # użyte kody z menu (Kody)
 		"kosci": KosciPartia.pusta(),   # kościany poker w karczmie: trwająca partia i licznik wyników
 		"wsparcie": {"wybrane": str(Data.wsparcie.get("domyslne", "piorun")), "misja": {}, "gotowe_o": 0.0},  # Wsparcie Taktyczne
+		"dowodca": {"wybrany": "", "misja": {}},   # dowódca drużyny ("" = Bez dowódcy); misja = {id, polegl} w trakcie wyprawy
 		"samouczek": {"pokazane": [], "pominiety": false}   # postęp samouczka (TutorialManager)
 	}
 	Data.generowane = state["generowane"]
@@ -110,6 +111,7 @@ func _napraw_zapis() -> void:
 	state["favor"] = maxf(0.0, float(state["favor"]))
 	state["kosci"] = KosciPartia.napraw(state["kosci"])
 	_napraw_wsparcie()
+	_napraw_dowodce()
 	for id in state["bohaterowie"].keys():
 		var b = state["bohaterowie"][id]
 		if not b is Dictionary or Data.hero(str(id)).is_empty():
@@ -156,7 +158,12 @@ func koszt_zakupu(id: String) -> int:
 
 func moze_kupic(id: String) -> bool:
 	var o: Dictionary = Data.hero(id).get("odblokowanie", {})
-	return not ma(id) and str(o.get("typ", "")) == "sklep" and int(state["korony"]) >= int(o.get("koszt", 0))
+	return not ma(id) and str(o.get("typ", "")) == "sklep" and werbunek_wymaga(id) == "" and int(state["korony"]) >= int(o.get("koszt", 0))
+
+## Id przygody, którą trzeba najpierw ukończyć, żeby zwerbować bohatera; "" = warunek spełniony albo go nie ma.
+func werbunek_wymaga(id: String) -> String:
+	var w := str(Data.hero(id).get("odblokowanie", {}).get("wymaga", ""))
+	return "" if w == "" or ukonczona(w) else w
 
 func kup(id: String) -> bool:
 	if not moze_kupic(id):
@@ -477,6 +484,10 @@ func druzyna(adv: Dictionary) -> Array:
 			var u := Progression.bohater(id, poziom(id), spec(id), ekwipunek(id), pole)
 			u.hp = maxf(1.0, u.max_hp * hp_proc(id))
 			out.append(u)
+	var d := dowodca_misji(adv)
+	for u in out:
+		if u.id == d:
+			u.rozkaz = Rozkaz.aktywny(d, u.poziom)
 	return out
 
 ## Ilu bohaterów z formacji może teraz wyruszyć (polegli zostają w lazarecie).
@@ -780,12 +791,13 @@ func _odblokuj_koszary() -> void:
 			_odblokuj(id)
 
 ## Nagrody za ukończenie przygody. Zwraca opis nagród do pokazania graczowi.
-func ukoncz_przygode(adv_id: String, trudnosc: String, rng: RandomNumberGenerator, mnoznik_klejnotow: float = 1.0) -> Dictionary:
+## premia_koron = Rozkaz żyjącego dowódcy (Combat.premia_koron): powiększa też nagrodę za misję.
+func ukoncz_przygode(adv_id: String, trudnosc: String, rng: RandomNumberGenerator, mnoznik_klejnotow: float = 1.0, premia_koron: float = 0.0) -> Dictionary:
 	var adv := Data.adventure(adv_id)
 	var d := Data.difficulty(trudnosc)
 	var pierwszy := not ukonczona(adv_id, trudnosc)
 	var nagroda := {"korony": 0, "klejnoty": 0, "przedmiot": "", "favor": 0.0, "pierwszy_raz": pierwszy}
-	nagroda["korony"] = roundi(float(adv.get("nagroda_korony", 0)) * float(d.get("zloto", 1.0)) * (1.0 if pierwszy else 0.25))
+	nagroda["korony"] = roundi(float(adv.get("nagroda_korony", 0)) * float(d.get("zloto", 1.0)) * (1.0 if pierwszy else 0.25) * (1.0 + premia_koron))
 	nagroda["klejnoty"] = roundi(float(d.get("klejnoty_za_bossa", 0)) * mnoznik_klejnotow)
 	var eko: Dictionary = Data.balance.get("ekonomia", {})
 	if rng.randf() <= float(eko.get("szansa_przedmiotu_boss", 1.0)):
@@ -831,12 +843,14 @@ func wybierz_wsparcie(id: String) -> bool:
 	return true
 
 ## Początek misji: wsparcie obowiązuje do jej końca. Zapisujemy je razem z misją.
-func rozpocznij_misje(adv_id: String, trudnosc: String, umiejetnosc: String) -> void:
+func rozpocznij_misje(adv_id: String, trudnosc: String, umiejetnosc: String, dowodca_id: String = "") -> void:
 	state["wsparcie"]["misja"] = {"przygoda": adv_id, "trudnosc": trudnosc, "umiejetnosc": umiejetnosc}
+	state["dowodca"]["misja"] = {"id": dowodca_id, "polegl": false}
 	save()
 
 func zakoncz_misje() -> void:
 	state["wsparcie"]["misja"] = {}
+	state["dowodca"]["misja"] = {}
 
 ## Czas odnowienia trzymamy jako godzinę gotowości, więc wczytanie gry ani wyjście i nowa misja go nie zerują.
 func wsparcie_uzyte(za_ile: float) -> void:
@@ -854,3 +868,61 @@ func _napraw_wsparcie() -> void:
 		w["misja"] = {}
 	var g = w.get("gotowe_o", 0.0)
 	w["gotowe_o"] = float(g) if (g is float or g is int) else 0.0
+
+# ---------------------------------------------------------------- dowódca drużyny
+## Zapamiętany dowódca: id bohatera albo "" (Bez dowódcy). Sama obecność uprawnionego w szyku nic nie włącza.
+func dowodca() -> String:
+	return str(state["dowodca"]["wybrany"])
+
+## Dlaczego bohater nie może teraz dowodzić w tej przygodzie. Pusty tekst = może.
+func dowodca_powod(id: String, adv: Dictionary = {}) -> String:
+	if not Rozkaz.uprawniony(id):
+		return "Nie ma prawa do dowodzenia."
+	if not ma(id):
+		return "Nie został jeszcze zwerbowany."
+	if not adv.get("druzyna_wymuszona", []).is_empty():        # skład narzuca przygoda (prolog)
+		return "Niedostępny w tej misji."
+	if polegly(id):
+		return "Poległ."
+	if pole_bohatera(id) == -1:
+		return "Nie znajduje się w szyku."
+	return ""
+
+func wybierz_dowodce(id: String) -> bool:
+	if id != "" and dowodca_powod(id) != "":
+		return false
+	if dowodca() != id:
+		state["dowodca"]["wybrany"] = id
+		save()
+	return true
+
+## Kto poprowadzi tę przygodę: zapamiętany dowódca, o ile może; inaczej nikt.
+func dowodca_misji(adv: Dictionary = {}) -> String:
+	var id := dowodca()
+	return id if id != "" and dowodca_powod(id, adv) == "" else ""
+
+## Porządek przed misją: niedostępny dowódca ustępuje opcji „Bez dowódcy”. Zwraca wiadomość dla gracza ("" = bez zmian).
+func sprawdz_dowodce(adv: Dictionary = {}) -> String:
+	var id := dowodca()
+	if id == "":
+		return ""
+	var powod := dowodca_powod(id, adv)
+	if powod == "":
+		return ""
+	state["dowodca"]["wybrany"] = ""
+	save()
+	return "%s: %s Ustawiono „Bez dowódcy”." % [str(Data.hero(id).get("imie", id)), powod.left(1).to_lower() + powod.substr(1)]
+
+## Dowódca padł w trakcie misji - zapisane razem z misją, następcy nie ma.
+func dowodca_polegl(polegl: bool = true) -> void:
+	var m: Dictionary = state["dowodca"]["misja"]
+	if str(m.get("id", "")) != "" and bool(m.get("polegl", false)) != polegl:
+		m["polegl"] = polegl
+		save()
+
+func _napraw_dowodce() -> void:
+	var d: Dictionary = state["dowodca"]
+	if not d.get("wybrany") is String or (d["wybrany"] != "" and not Rozkaz.uprawniony(d["wybrany"])):
+		d["wybrany"] = ""
+	if not d.get("misja") is Dictionary:
+		d["misja"] = {}

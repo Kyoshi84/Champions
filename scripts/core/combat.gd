@@ -539,6 +539,8 @@ func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
 		zloto += z
 		events.append({"typ": "zloto", "uid": t.uid, "ile": z, "x": t.x, "y": t.y})
 	else:
+		if not t.rozkaz.is_empty():             # dowódca padł: Rozkaz gaśnie od razu, nikt go nie przejmuje
+			events.append({"typ": "rozkaz_koniec", "uid": t.uid})
 		Formation.przelicz_aury(heroes)
 		_przelicz_zloto()
 
@@ -549,7 +551,11 @@ func _przelicz_zloto() -> void:
 			continue
 		for s in h.skills_of("aura"):          # pasywki złota rosną z Ogładą właściciela
 			m += float(s.get("efekty", {}).get("zloto", 0.0)) * Wfrp.mnoznik_ogd(h.cechy)
-	mnoznik_zlota = m
+	mnoznik_zlota = m + premia_koron()       # Rozkaz Porucznika: raz na drużynę, bez Ogłady; korony już zebrane zostają
+
+## Premia ekonomiczna Rozkazu żyjącego dowódcy (ułamek) - do łupów w walce i nagrody za misję.
+func premia_koron() -> float:
+	return Rozkaz.korony(heroes)
 
 ## Mnożnik klejnotów z pasywek „klejnoty” (też skalowanych Ogładą) - do nagród za bossa.
 func mnoznik_klejnotow() -> float:
@@ -625,7 +631,7 @@ func uzyj_ult(h: CUnit) -> bool:
 		return false
 	var u := h.ult
 	h.ult_cd = float(u.get("odnowienie", 60.0))
-	events.append({"typ": "ultimate", "uid": h.uid, "nazwa": str(u.get("nazwa", "")), "efekt": str(u.get("efekt", "")), "umiejetnosc": str(u.get("id", ""))})
+	events.append({"typ": "ultimate", "uid": h.uid, "nazwa": str(u.get("nazwa", "")), "efekt": str(u.get("wyglad", u.get("efekt", ""))), "umiejetnosc": str(u.get("id", ""))})
 	match str(u.get("efekt", "")):
 		"ogluszenie_wszystkich":
 			for e in enemies:
@@ -654,13 +660,17 @@ func uzyj_ult(h: CUnit) -> bool:
 				if float(u.get("wzmocnienie", 0.0)) > 0.0:
 					_status(o, "wzmocnienie", float(u.get("wzmocnienie", 0.0)), float(u.get("wzmocnienie_czas", 6.0)))
 		"salwa_wszystkich":
-			# każdy wróg na polu dostaje strzałę bohatera (obrażenia fizyczne, pancerz działa)
+			# każdy wróg na polu dostaje strzałę albo - przy "rodzaj": "wrecz" - cios bohatera (obrażenia fizyczne, pancerz działa)
+			var rodzaj := str(u.get("rodzaj", "dystans"))
 			var bron := float(h.atak.get("bron", 1.0))
 			for e in enemies.duplicate():
 				if e.alive and e.x <= float(B.get("ekran_x", 1260)):
-					var kryt := rng.randf() < Wfrp.szansa_krytyka("dystans", h.cechy)
-					var dmg := Wfrp.obrazenia("dystans", bron, h.cechy, e.cechy, e.pancerz, float(u.get("mnoznik", 1.5)), kryt)
-					_zadaj(e, dmg * (1.0 - float(e.aury.get("redukcja", 0.0))), "dystans", kryt)
+					var kryt := rng.randf() < Wfrp.szansa_krytyka(rodzaj, h.cechy)
+					var dmg := Wfrp.obrazenia(rodzaj, bron, h.cechy, e.cechy, e.pancerz, float(u.get("mnoznik", 1.5)), kryt)
+					_zadaj(e, dmg * (1.0 - float(e.aury.get("redukcja", 0.0))), rodzaj, kryt)
+			if float(u.get("wzmocnienie", 0.0)) > 0.0:
+				for o in heroes:
+					_status(o, "wzmocnienie", float(u.get("wzmocnienie", 0.0)), float(u.get("wzmocnienie_czas", 6.0)))
 	enemies = enemies.filter(func(e): return e.alive)
 	_sprawdz_koniec()
 	return true

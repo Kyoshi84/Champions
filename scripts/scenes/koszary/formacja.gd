@@ -10,6 +10,9 @@ extends RefCounted
 const KOLOR_AURY := {"obrazenia": Color(1.0, 0.34, 0.26), "szybkosc": Color(1.0, 0.63, 0.19), "redukcja": Color(0.36, 0.6, 1.0),
 	"redukcja_magii": Color(0.92, 0.92, 1.0), "regeneracja": Color(0.36, 0.9, 0.48), "zloto": Color(1.0, 0.83, 0.3),
 	"odp_trucizna": Color(0.62, 0.95, 0.35)}
+## Rozkaz dowódcy ma własny wygląd, żeby nie mylił się z aurami pól: proporzec i narożniki zamiast wypełnionego pola i strzałek.
+const KOLOR_ROZKAZU := Color(0.78, 0.1, 0.07)
+const KOLOR_ROZKAZU_OGOLNY := Color(0.95, 0.9, 0.76)
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	var kl := str(p.get("tryb", "formacja"))
@@ -140,6 +143,14 @@ static func _karta_bohatera(k: BarracksScene, p: Dictionary, id: String, kl: Str
 	var n := Gk.gruby(str(def.get("imie", id)), 19, Gk.PRZYG if stan == "polegly" else Gk.ZLOTO_J)
 	n.clip_text = true
 	n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var oddz := Rozkaz.oddzial_bohatera(id)
+	if oddz != "":
+		g.add_child(Gk.znak_oddzialu(oddz, 22.0))
+	if kl != "arena" and Game.dowodca() == id:
+		var szt := Ikona.nowa("sztandar", 20.0, Gk.SZKARLAT_J)
+		szt.name = "sztandar_" + id
+		szt.tooltip_text = "Dowódca drużyny"
+		g.add_child(szt)
 	g.add_child(n)
 	if kl != "arena" and Game.moze_awansowac(id):
 		var aw := Gk.odznaka("Awans", Gk.ZIELEN)
@@ -148,7 +159,8 @@ static func _karta_bohatera(k: BarracksScene, p: Dictionary, id: String, kl: Str
 		g.add_child(aw)
 	g.add_child(Gk.odznaka("poz. %d" % Game.poziom(id), Gk.ZLOTO))
 	rv.add_child(g)
-	rv.add_child(Gk.tekst("%s  ·  %s" % [str(def.get("tytul", def.get("profesja", ""))), ", ".join(def.get("role", []))], 14, Gk.PRZYG, false))
+	var kim := KDowodca.przynaleznosc(id) if oddz != "" else str(def.get("tytul", def.get("profesja", "")))
+	rv.add_child(Gk.tekst("%s  ·  %s" % [kim, ", ".join(def.get("role", []))], 14, Gk.PRZYG, false))
 	if kl != "arena":
 		var pasek := Gk.pasek_hp(id, 15.0)
 		rv.add_child(pasek)
@@ -192,6 +204,10 @@ static func _jednostki(kl: String) -> Array:
 		var id := str(Game.szyk(kl)[pole])
 		if id != "" and Game.ma(id):
 			out.append(Progression.bohater(id, Game.poziom(id), Game.spec(id), Game.ekwipunek(id), pole))
+	var d := Game.dowodca_misji() if kl != "arena" else ""       # arena nie ma dowódcy
+	for u in out:
+		if u.id == d:
+			u.rozkaz = Rozkaz.aktywny(d, u.poziom)
 	Formation.przelicz_aury(out)
 	return out
 
@@ -356,6 +372,13 @@ class StolTaktyczny extends Control:
 		fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		fig.draw.connect(func(): _rysuj_pole(fig, pole, id))
 		btn.add_child(fig)
+		var u := _unit(id)
+		if u != null and not u.rozkaz.is_empty():         # sztandar na polu dowódcy
+			var szt := Ikona.nowa("sztandar", 26.0, KOLOR_ROZKAZU)
+			szt.name = "sztandar_dowodcy"
+			szt.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+			szt.position = Vector2(-30, 2)
+			btn.add_child(szt)
 		if id != "" and kl != "arena":
 			k.zywe.append(func(): fig.queue_redraw())
 		return btn
@@ -386,6 +409,27 @@ class StolTaktyczny extends Control:
 					if not out.has(pole):
 						out[pole] = [kol, str(s.get("nazwa", ""))]
 		return out
+
+	## Pola objęte Rozkazem, gdy zaznaczony jest dowodzący: pole -> "oddzial" | "pozostali".
+	func _zasieg_rozkazu(id: String) -> Dictionary:
+		var out: Dictionary = {}
+		var d := _unit(id)
+		if d == null or d.rozkaz.is_empty():
+			return out
+		for u in units:
+			for z in u.aury_zrodla:
+				if str(z.get("rodzaj", "")) == "rozkaz":
+					out[u.slot] = str(z.get("grupa", ""))
+		return out
+
+	func _narozniki(r: Rect2, kol: Color, grubosc: float) -> void:
+		var d := minf(r.size.y * 0.34, 18.0)
+		for sx in [0, 1]:
+			for sy in [0, 1]:
+				var c := Vector2(r.position.x + r.size.x * sx, r.position.y + r.size.y * sy)
+				var kx := Vector2(d if sx == 0 else -d, 0)
+				var ky := Vector2(0, d if sy == 0 else -d)
+				draw_polyline(PackedVector2Array([c + kx, c, c + ky]), kol, grubosc)
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
@@ -451,6 +495,14 @@ class StolTaktyczny extends Control:
 			var kol: Color = zas[pole][0]
 			draw_rect(rr.grow(2), Color(kol, 0.18 + 0.12 * puls))
 			draw_rect(rr.grow(2), Color(kol, 0.75), false, 2.0)
+		# Rozkaz: członkowie oddziału w szkarłatnych narożnikach z proporcem, reszta (słabsza premia) w szarych, cieńszych
+		var rozk := _zasieg_rozkazu(akt)
+		for pole in rozk:
+			var rr: Rect2 = _pola[pole]
+			var pelna: bool = rozk[pole] == "oddzial"
+			if pelna:
+				draw_rect(rr, Color(KOLOR_ROZKAZU, 0.10 + 0.06 * puls))
+			_narozniki(rr.grow(-1), KOLOR_ROZKAZU if pelna else KOLOR_ROZKAZU_OGOLNY, 3.5 if pelna else 2.0)
 		var u := _unit(akt)
 		if u != null and _pola.has(u.slot):
 			draw_rect((_pola[u.slot] as Rect2).grow(3), Color(Gk.ZLOTO_J, 0.9), false, 3.0)
@@ -458,13 +510,14 @@ class StolTaktyczny extends Control:
 		var ly := pg.end.y - 20.0
 		var lx := pg.position.x + 12.0
 		var poz := [["podstawka", Color(0.75, 0.6, 0.35), "bohater"], ["krag", Color(0.3, 0.2, 0.12), "wolne pole"],
-			["klodka", Color(0.36, 0.28, 0.2), "zamknięte"], ["aura", Gk.ZIELEN, "w zasięgu aury"], ["wrog", Color(0.55, 0.08, 0.06), "kierunek wroga"]]
+			["klodka", Color(0.36, 0.28, 0.2), "zamknięte"], ["aura", Gk.ZIELEN, "w zasięgu aury"], ["rozkaz", KOLOR_ROZKAZU, "Rozkaz"], ["wrog", Color(0.55, 0.08, 0.06), "kierunek wroga"]]
 		for e in poz:
 			var cc := Vector2(lx + 7, ly + 6)
 			match str(e[0]):
 				"podstawka": draw_circle(cc, 6, e[1])
 				"krag": draw_arc(cc, 6, 0, TAU, 16, e[1], 1.5)
 				"klodka": draw_rect(Rect2(cc - Vector2(5, 3), Vector2(10, 8)), e[1])
+				"rozkaz": _narozniki(Rect2(cc - Vector2(6, 5), Vector2(12, 10)), e[1], 2.0)
 				"aura": draw_rect(Rect2(cc - Vector2(6, 5), Vector2(12, 10)), Color(e[1], 0.6), false, 2.0)
 				"wrog": draw_colored_polygon(PackedVector2Array([cc + Vector2(-6, 0), cc + Vector2(5, -5), cc + Vector2(5, 5)]), e[1])
 			draw_string(fg, Vector2(lx + 18, ly + 11), str(e[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, atrament)
@@ -505,6 +558,7 @@ class StolTaktyczny extends Control:
 		c.draw_string(fg, Vector2(x + 1, r.size.y * 0.42 + 1), n, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - x - 6, 17, Color(0, 0, 0, 0.5))
 		c.draw_string(fg, Vector2(x, r.size.y * 0.42), n, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - x - 6, 17, Color(0.16, 0.08, 0.04))
 		c.draw_string(fg, Vector2(x, r.size.y * 0.42 + 17), "poz. %d" % Game.poziom(id), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.3, 0.18, 0.1))
+		Gk.rysuj_znak(c, Rozkaz.oddzial_bohatera(id), Vector2(x + 62, r.size.y * 0.42 + 12), 18.0)
 		if kl != "arena":
 			var bw := minf(r.size.x - x - 10.0, 150.0)
 			var by := r.size.y * 0.42 + 24.0
@@ -582,13 +636,22 @@ class StolTaktyczny extends Control:
 			for e in s.get("efekty", {}):
 				ef.append(Formation.nazwa_efektu(e, float(s["efekty"][e])))
 			daje.append("%s: %s (%s)" % [str(s.get("nazwa", "")), ", ".join(ef), Formation.nazwa_zasiegu(Wfrp.zasieg_cp(str(s.get("zasieg", "")), u.cechy))])
+		if not u.rozkaz.is_empty():
+			var tr: Array = []
+			for w in KDowodca.wiersze(u.rozkaz):
+				tr.append("%s %s" % [w[0], w[1]])
+			var tl := Gk.tekst("%s (stopień %s): %s" % [str(u.rozkaz["nazwa"]), Rozkaz.rzymska(int(u.rozkaz["stopien"])), "; ".join(tr)], 14, Gk.ZLOTO_J)
+			tl.name = "opis_rozkazu"
+			v.add_child(tl)
+		elif kl != "arena" and Rozkaz.uprawniony(id):
+			v.add_child(Gk.tekst("Może dowodzić (%s). Dowódcę wybierasz przed misją." % str(Rozkaz.bohatera(id)["nazwa"]), 14, Gk.ZLOTO))
 		v.add_child(Gk.tekst("Daje: " + ("; ".join(daje) if not daje.is_empty() else "brak aur"), 14, Gk.TEKST))
 		var otrz: Array = []
 		for z in u.aury_zrodla:
 			var ef2: Array = []
 			for e in z["efekty"]:
 				ef2.append(Formation.nazwa_efektu(e, float(z["efekty"][e])))
-			otrz.append("%s od: %s" % [", ".join(ef2), z["od"]])
+			otrz.append("%s %s: %s" % [", ".join(ef2), "z Rozkazu" if str(z.get("rodzaj", "")) == "rozkaz" else "od", z["od"]])
 		v.add_child(Gk.tekst("Otrzymuje: " + ("; ".join(otrz) if not otrz.is_empty() else "żadnych buffów pozycyjnych"), 14, Gk.ZIELEN if not otrz.is_empty() else Gk.PRZYG))
 
 

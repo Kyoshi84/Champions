@@ -57,12 +57,13 @@ func _zbuduj(rozstawienie: Dictionary) -> void:
 		var m: Dictionary = rozstawienie[id]
 		var def := Data.hero(id)
 		var a := _aktor(str(def.get("grafika", "")), def.get("placeholder", {}), m["x"], m["y"], m["lewo"])
-		_interakcja(id, a, str(def.get("imie", id)), "" if m["gosc"] else "korona", func(): wybrano.emit(id))
+		_interakcja(id, a, str(def.get("imie", id)), ("kosci" if id == "mortimer" else "") if m["gosc"] else "korona", func(): wybrano.emit(id))
 	var h: Dictionary = d.get("kosci", {})
 	var mh: Array = h.get("miejsce", [1150, 608, true])
-	var am := _aktor(str(h.get("grafika", "")), {"w": 50, "h": 118}, float(mh[0]), float(mh[1]), bool(mh[2]))
-	_interakcja("mortimer", am, "Kościany poker", "kosci", func(): kosci.emit())
-	# stół z kubkiem i kośćmi też otwiera grę
+	if not postacie.has("mortimer"):         # Mortimer jest w rozstawieniu zawsze; to tylko zabezpieczenie dla stołu do kości
+		_interakcja("mortimer", _aktor(str(h.get("grafika", "")), {"w": 50, "h": 118}, float(mh[0]), float(mh[1]), bool(mh[2])), "Kościany poker", "kosci", func(): kosci.emit())
+	var am: Actor = postacie["mortimer"]["aktor"]
+	# dotknięcie Mortimera otwiera jego panel, dotknięcie stołu z kubkiem i kośćmi - grę
 	var st := _przycisk(Rect2(float(mh[0]) - 111, float(mh[1]) - 42, 222, 84), "stol_kosci", func(): kosci.emit(), am)
 	swiat.add_child(st)
 	for s in d.get("swiece", []):
@@ -239,7 +240,8 @@ func _opatrywanie(p: Vector2) -> void:
 	swiat.add_child(c)
 
 ## Toast po werbunku: dwa kufle zderzają się nad bohaterem, pada kwestia, po chwili bohater wychodzi i zwalnia miejsce.
-func toast(id: String, tekst: String) -> void:
+## zostaje = nie wychodzi (Mortimer wraca do kości), tylko nie ma już nad głową korony.
+func toast(id: String, tekst: String, zostaje: bool = false) -> void:
 	if not postacie.has(id):
 		return
 	var e: Dictionary = postacie[id]
@@ -292,6 +294,11 @@ func toast(id: String, tekst: String) -> void:
 		p.emitting = true)
 	dymek(id, tekst, 2.6)
 	tp.tween_interval(2.7)
+	if zostaje:
+		tp.tween_callback(func():
+			e["przycisk"].disabled = false
+			e["przycisk"].mouse_filter = Control.MOUSE_FILTER_STOP)
+		return
 	tp.tween_property(a, "modulate:a", 0.0, 0.7)
 	tp.tween_callback(func():
 		for k in ["aktor", "przycisk", "znak"]:

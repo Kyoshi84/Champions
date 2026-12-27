@@ -59,6 +59,7 @@ Nie ma uniku ani parowania. Inicjatywy nie ma — o tempie decyduje licznik z Sz
 10 pól: przedni rząd (pola 0–4) i tylny rząd (5–9); pola 2 i 7 leżą w tym samym torze.
 Zasięgi aur: sąsiednie pola, zasięg 2, ten sam tor, pole przed / za bohaterem, cały przedni / tylny rząd, cała drużyna.
 Efekty aur: obrażenia, szybkość ataku, redukcja obrażeń, złoto, regeneracja.
+Osobny rodzaj to aura dowódcza (Rozkaz): odbiorców wybiera oddział, nie pole — patrz „Oddziały, dowódca i Rozkazy”.
 W Koszarach widać, które pola obejmuje aura wybranego bohatera i od kogo dostaje on buffy.
 
 Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i środkowe pole drugiej linii (7). Pozostałe sześć gracz wykupuje za korony na ekranie Formacji, w dowolnej kolejności; cena = 100 × 1,7^(liczba już kupionych), zaokrąglona do 10 (100, 170, 290, 490, 840, 1420). Liczby w `data/balance.json` → `progresja`.
@@ -73,7 +74,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 
 ## 6. Ekonomia
 
-- **Korony**: z wrogów (mnożnik: Favor + pasywki złota × Ogd/30), za ukończenie przygody. Wydawane na poziomy i bohaterów.
+- **Korony**: z wrogów (mnożnik: Favor + pasywki złota × Ogd/30 + Rozkaz Porucznika, raz na drużynę), za ukończenie przygody (też z Rozkazem). Wydawane na poziomy i bohaterów.
 - **Favor**: +5% do wszystkich koron za pierwsze ukończenie każdej przygody na każdej trudności.
 - **Klejnoty**: za bossów na Hard i Hardcore. Na razie tylko się zbierają (sklep — do zrobienia).
 - **Łup z bossa**: losowy przedmiot do magazynu.
@@ -173,9 +174,10 @@ Dwustronicowa księga wzorowana na papierowej karcie WFRP (`scripts/scenes/kosza
 opisy umiejętności w `opis_umiejetnosci.gd`). Pod stronami: poprzedni / Ekwipunek / następny bohater i przełącznik stron.
 - **Strona I** - lewa: Postać (pasek HP z aktualnym i maksymalnym HP nad pełną sylwetką, stan ranny / poległy,
   pod sylwetką dwa rzędy slotów wyposażenia prowadzących do ekwipunku), Szczegóły osobiste (z imieniem, rasą i profesjami),
-  Służba; prawa: Profil postaci (Początkowa / Rozwinięcie / Obecna), Doświadczenie (poziom, pasek postępu, wydane korony,
+  Służba (oddział ze znakiem, stopień lub funkcja, prawo do dowodzenia); prawa: Profil postaci (Początkowa / Rozwinięcie / Obecna), Doświadczenie (poziom, pasek postępu, wydane korony,
   koszt kolejnego poziomu, specjalizacja, przycisk „Awans i trening”), Walka (atak, obrażenia, czas między atakami, pancerz, krytyk, zasięg).
-- **Strona II** - lewa: lista Umiejętności (Aktywne, Wsparcie, Ultimate), Talentów pasywnych i gałęzi Specjalizacji z ikoną,
+- **Strona II** - u Ivo, Mortimera i Ciernia na górze listy osobna kategoria „Rozkaz dowódczy” (trzy stopnie, obecny w złotej ramce);
+  lewa: lista Umiejętności (Aktywne, Wsparcie, Ultimate), Talentów pasywnych i gałęzi Specjalizacji z ikoną,
   rodzajem, wymaganym poziomem i statusem; zablokowane przyciemnione z kłódką, ale klikalne; własne przewijanie.
   Prawa: panel szczegółów zaznaczonego elementu (zmiana bez przebudowy strony; po wejściu zaznaczona pierwsza odblokowana).
   Pokazuje tylko pola danej umiejętności: warunek aktywacji, obrażenia, odnowienie, czas trwania, zasięg, cel, statusy,
@@ -206,7 +208,8 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 
 - Narratorka: **Odetta von Legershof**, Gwardzistka Szkarłatnej Gwardii (portret `assets/characters/odetta/portret.png`).
 - Sceny zgłaszają tylko zdarzenia: `STAGE_STARTED`, `TAVERN_STAGE`, `ENEMY_SPAWNED`, `HERO_DAMAGED`, `POISON_ENEMY_SPAWNED`,
-  `HERO_POISONED`, `STAGE_COMPLETED`, `BOSS_SPAWNED`, `HERO_DIED`, `PROLOGUE_COMPLETED` (z kontekstem: przygoda, plansza, uid, wróg…).
+  `HERO_POISONED`, `STAGE_COMPLETED`, `BOSS_SPAWNED`, `HERO_DIED`, `PROLOGUE_COMPLETED`, `MISJA_OPENED`, `WSPARCIE_WYBRANE`,
+  `BEZ_DOWODCY` (z kontekstem: przygoda, plansza, uid, wróg…).
   Co i kiedy powiedzieć, decyduje `TutorialManager` na podstawie `data/tutorial.json`.
 - Podpowiedź: `id`, `narrator`, `zdarzenie`, `tekst`, `cel` strzałki, `priorytet`, `warunek` (pola kontekstu), `pauza`,
   `jednorazowa`, `rodzaj` (`mechanika` / `fabula` / `pomoc` - fabuła i pomoc pokazują się także po pominięciu samouczka), opcjonalnie `portret`.
@@ -287,7 +290,8 @@ Pliki danych trafiają do gry otwartym tekstem, więc kod nie jest zabezpieczeni
 ## Karczma „Tłusty Prosiak” i kościany poker
 
 **Sala.** `Karczma` (`scripts/core/karczma.gd`) losuje raz na wizytę, kto gdzie stoi (`rozstaw`), według `data/karczma.json`:
-stałe miejsca, wolne miejsca, bywalcy, liczba gości, próg zdrowia gościa. Polegli i ciężko ranni nie przychodzą.
+stałe miejsca, wolne miejsca, bywalcy, `zawsze` (Mortimer przy stole do kości: najpierw najemnik, po werbunku gość), liczba gości,
+próg zdrowia gościa. Polegli i ciężko ranni nie przychodzą. Warunek werbunku: `odblokowanie.wymaga` w `data/heroes.json` (id przygody).
 `SalaKarczmy` to sam widok, `KTawerna` obsługuje panel, werbunek i listę. Sala i lista czytają to samo `KTawerna.do_wynajecia()`,
 a werbunek zawsze idzie przez `Game.kup()`. Wypowiedzi: `data/heroes.json` → `wypowiedzi` (`najemnik`, `zwerbowany`, `gosc`, `ranny`).
 
@@ -322,3 +326,41 @@ Gracz wybiera przed misją jedną z trzech umiejętności; obowiązuje do końca
 - **Odnowienie** liczy się w czasie walki (przy ×3 płynie 3× szybciej, jak wszystko), przechodzi na kolejne plansze i jest w zapisie jako
   godzina gotowości, więc wczytanie gry go nie zeruje. Rozpoczęta misja nie zapisuje się w połowie: po wczytaniu zaczyna się od początku.
 - **Balans:** `godot --headless -s tools/balans/wsparcie.gd` rozgrywa misje różnymi składami z każdym wsparciem i bez niego.
+
+## Oddziały, dowódca i Rozkazy
+
+**Oddziały** (`data/oddzialy.json`). Przynależność to pole `oddzial` bohatera w `data/heroes.json`, a `funkcja` to jego stopień lub funkcja.
+Szkarłatna Gwardia: Ivo, Mortimer, Odetta (`pia`), Ignacy, Thomas, Slavko, Borubar. Smoczy Cech: Cierń, Modraszka, Strata (`artur`).
+Gerda, Zygfryd i Shaily nie mają oddziału. Zapis gry nie przechowuje przynależności, więc stare zapisy dostają ją same.
+
+**Dowódca.** Lista jest zamknięta: `data/rozkazy.json` → `dowodcy` (Ivo, Mortimer, Cierń); bohater musi mieć też `dowodca: true` i `rozkaz`.
+- `Game.wybierz_dowodce(id)` zapamiętuje wybór (`""` = Bez dowódcy). `Game.dowodca_powod(id, adv)` zwraca powód niedostępności:
+  niezwerbowany, skład narzucony przez przygodę, poległy, poza szykiem. `Game.sprawdz_dowodce(adv)` na ekranie misji zamienia
+  niedostępnego na „Bez dowódcy” i oddaje tekst dla gracza. Nikogo nie wybiera sam.
+- W misji Rozkaz niesie jednostka dowódcy (`CUnit.rozkaz`, nakłada `Game.druzyna`). Prolog i arena nie mają dowódcy.
+- Śmierć: `Combat` od razu przelicza aury i zgłasza `rozkaz_koniec`; następcy nie ma. Zapis: `state.dowodca.misja = {id, polegl}`.
+  „Spróbuj ponownie” stawia na nogi całą drużynę, więc i dowódcę z Rozkazem.
+
+**Rozkaz** (`scripts/core/rozkaz.gd`) to aura liczona w `Formation.przelicz_aury` po zwykłych aurach i przed limitem redukcji 75%.
+Funkcja liczy wszystko od zera, więc nowa plansza ani wczytanie gry nie dublują premii. Stopnie I / II / III od poziomu 1 / 8 / 15; CP nic nie zmienia.
+
+| Rozkaz | Oddział | Pozostali | Misja |
+|---|---|---|---|
+| Rozkaz Kapitana (Ivo) | Gwardia: obrażenia +12 / 16 / 20%, redukcja 8 / 11 / 15%, na III tempo +10% | obrażenia +5 / 7 / 10% | — |
+| Trzymać szereg! (Mortimer) | Gwardia: redukcja 10 / 14 / 18%, obrażenia +6 / 8 / 10% | — | korony +10 / 15 / 20% |
+| Znak Smoczego Cechu (Cierń) | Cech: obrażenia +12 / 15 / 18%, tempo +5 / 8 / 10% | — | — |
+
+Źródła premii w `CUnit.aury_zrodla` mają `rodzaj`: `ja`, `pozycja`, `druzyna`, `rozkaz`. Premie ekonomiczne (`zloto`, `korony`) liczy `Combat`.
+Nowy Rozkaz albo inne liczby: tylko `data/rozkazy.json`.
+
+**Balans:** `godot --headless -s tools/balans/dowodca.gd -- macierz|progi|smierc|wsparcia [ile_ziaren]`.
+
+## Mortimer Schneider
+
+Porucznik Gwardii: tarcza przedniej linii. Dane w `data/heroes.json` → `mortimer`. Umiejętności korzystają z istniejących typów.
+Ultimate „Wszystko na jedną kartę” to `salwa_wszystkich` z polem `rodzaj: "wrecz"` (cios zamiast strzały) i `wzmocnienie`;
+`wyglad: "natarcie"` wybiera efekt z `data/vfx.json` → `ultimate`. Pole `animacja` umiejętności wskazuje własne klatki
+(`attack_heavy`, `ultimate`); gdy ich brak, gra używa `attack`.
+
+Animacje: rig w PixelWright (projekt „Porucznik Mortimer”), klatki renderuje `python3 tools/rig_bohatera.py --zapisz mortimer`
+z tych samych póz (`tools/rig_bohatera.json`, części `tools/rig/mortimer_czesci.png`). Rysunek bazowy jest odbity w poziomie: bohaterowie patrzą na wroga w prawo.

@@ -277,11 +277,29 @@ func puls_aury(kto: CUnit, bohaterowie: Array, pozycje: Dictionary) -> Array:
 				continue
 			_pola[h.uid] = _czas + 0.10
 			odtworz("puls_aury", pozycje[h.uid], {"kolor": kol, "opoznienie": 0.10 + 0.16 * nr})
+			if s.get("fx", {}) is Dictionary and s.get("fx", {}).has("symbol"):
+				_symbol(pozycje[h.uid], str(s["fx"]["symbol"]), VfxLib.kolor(kol))
 		nr += 1
 	if not pola.is_empty():
 		_pulsy[kto.uid] = _czas
 		odtworz("puls_aury", pozycje.get(kto.uid, Vector2.ZERO), {"kolor": pola[0][1], "intensywnosc": 2.0})
 	return pola
+
+## Mały znak aury (np. tarcza Porucznikowskiego szeregu): pojawia się przy stopach, unosi i gaśnie w pół sekundy.
+func _symbol(p: Vector2, nazwa: String, kol: Color) -> void:
+	if not is_instance_valid(scena):
+		return
+	var i := Ikona.nowa(nazwa, 16.0, kol)
+	i.position = p + Vector2(20, -26)
+	i.size = Vector2(16, 16)
+	i.z_index = 6
+	i.modulate.a = 0.0
+	scena.add_child(i)
+	var tw := i.create_tween()
+	tw.tween_property(i, "modulate:a", 0.85, 0.12)
+	tw.parallel().tween_property(i, "position:y", i.position.y - 12.0, 0.6)
+	tw.tween_property(i, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(i.queue_free)
 
 ## Nazwa koloru pulsu; pusty tekst = aura bez obrazu w walce (złoto, klejnoty albo "fx": false).
 static func kolor_aury(s: Dictionary) -> String:
@@ -318,6 +336,8 @@ static func opoznienie_celu(efekt: String, x: float) -> float:
 			return clampf((x - 420.0) / 1500.0, 0.0, 0.6)
 		"strzaly":
 			return 0.22 + clampf((x - 420.0) / 2600.0, 0.0, 0.35)
+		"natarcie":          # cięcie za cięciem od najbliższego wroga; drużyna dostaje wzmocnienie na końcu
+			return clampf((x - 420.0) / 1800.0, 0.0, 0.45) if x > 500.0 else 0.5
 	return 0.0
 
 ## Obraz skutków Ultimate na polu bitwy. cele = aktorzy, których dotyczy; skad = miejsce bohatera.
@@ -350,6 +370,17 @@ func skutek_ultimate(efekt: String, skad: Vector2, cele: Array, fx: Dictionary =
 			for a in cele:
 				if is_instance_valid(a):
 					_deszcz(a, nazwa, opoznienie_celu(efekt, a.position.x))
+		"natarcie":        # każdy wróg dostaje cięcie z rozbłyskiem, drużyna - szkarłatno-złotą aurę
+			for a in cele:
+				if not is_instance_valid(a):
+					continue
+				var kiedy := opoznienie_celu(efekt, a.position.x) + 0.001
+				if a.wrog:
+					odtworz(nazwa, a, {"kolor": f["kolor"], "opoznienie": kiedy, "skala": 0.8, "intensywnosc": 0.8})
+					odtworz("krytyk", a, {"kolor": "zloto", "opoznienie": kiedy + 0.06, "skala": 0.8, "intensywnosc": 0.7})
+				else:
+					odtworz("moc", a, {"kolor": "zloto", "opoznienie": kiedy + 0.12, "intensywnosc": 0.7})
+			drgnij(5.0)
 		_:
 			if nazwa != "":
 				var i := 0

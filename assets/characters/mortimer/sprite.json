@@ -1,15 +1,69 @@
 {
  "canvas": [
-  120,
-  160
+  240,
+  172
  ],
  "pivot": [
-  60,
-  157
+  125,
+  167
  ],
  "patrzy": "east",
  "fps": {
-  "idle": 1
+  "idle": 2,
+  "walk": 8,
+  "attack": 0,
+  "attack_heavy": 0,
+  "ultimate": 0,
+  "hurt": 1,
+  "death": 6
  },
- "_opis": "Mortimer Schneider, porucznik Szkarłatnej Gwardii - przeciwnik w kościanym pokerze (karczma). Jedna klatka zmniejszona z portrait.png; oddech dodaje Actor."
+ "czasy": {
+  "idle": [
+   600,
+   500
+  ],
+  "walk": [
+   120,
+   120,
+   120,
+   120,
+   120,
+   120
+  ],
+  "attack": [
+   120,
+   140,
+   60,
+   220
+  ],
+  "attack_heavy": [
+   130,
+   190,
+   60,
+   60,
+   280
+  ],
+  "ultimate": [
+   140,
+   260,
+   60,
+   70,
+   70,
+   90,
+   310
+  ],
+  "hurt": [
+   180,
+   220
+  ],
+  "death": [
+   120,
+   160,
+   160,
+   120,
+   100,
+   400
+  ]
+ },
+ "_opis": "Mortimer Schneider, Porucznik Szkarłatnej Gwardii. Pivot = punkt stóp. Klatki z rigu „Porucznik Mortimer” w PixelWright (root, leg_back, leg_front, body, arms, sword), renderowane z tych samych póz: tools/rig_bohatera.py --zapisz mortimer (części: tools/rig/mortimer_czesci.png). Rysunek bazowy to dotychczasowa klatka, odbita w poziomie, bo bohaterowie patrzą na wschód (do wroga). attack / attack_heavy (Podwójna stawka): ostatnia klatka = trafienie; ultimate = Wszystko na jedną kartę; death = upadek na plecy. Tylko kierunek east; w lewo odbicie."
 }

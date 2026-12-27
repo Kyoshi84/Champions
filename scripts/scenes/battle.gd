@@ -39,6 +39,8 @@ var panel_celu: PanelPrzygody
 var lbl_nazwa: Label
 var wsparcie_id: String = ""      # Wsparcie Taktyczne: ustalone na starcie misji, nie zmienia się do jej końca
 var panel_ws: PanelWsparcia = null
+var dowodca_uid: int = 0         # kto dowodzi tą misją (0 = nikt); po jego śmierci sztandar i ikona Rozkazu znikają
+var panel_rozkazu: PanelRozkazu = null
 var _wskazany: Actor = null       # postać pod kursorem (obrys, gdy wsparcie celuje w jednostkę)
 var _kursor: String = ""          # jaki kursor jest teraz ustawiony ("" = zwykły)
 var _kursor_t: float = 0.0
@@ -104,7 +106,11 @@ func _ready() -> void:
 	if arena_id == "":
 		wsparcie_id = str(adv.get("wsparcie", Game.wsparcie()))      # prolog narzuca Piorun, dalej wybór z ekranu misji
 		if not heroes.is_empty():
-			Game.rozpocznij_misje(adv_id, trudnosc, wsparcie_id)
+			Game.rozpocznij_misje(adv_id, trudnosc, wsparcie_id, Game.dowodca_misji(adv))
+	for h in heroes:
+		if not h.rozkaz.is_empty():
+			dowodca_uid = h.uid
+			aktorzy[h.uid].ustaw_sztandar(true)
 	_buduj_hud()
 	if arena_id != "":           # na arenie nie ma monet - licznik koron zbędny
 		for c in hud.get_children():
@@ -214,8 +220,41 @@ func _start(idx: int) -> void:
 		aktorzy[h.uid].modulate = Color(1, 1, 1, 1)
 		aktorzy[h.uid].play("idle")
 		kregi[h.uid].visible = true
+	_pokaz_rozkaz()
 	faza = "walka"
 	_samouczek("STAGE_STARTED", {"cel": str(b.get("cel", ""))})
+
+## Rozkaz na początku planszy: krótka aura na objętych nim bohaterach (oddział w barwie Rozkazu, reszta słabiej), bez stałych efektów.
+func _pokaz_rozkaz() -> void:
+	var d := Rozkaz.dowodzacy(heroes)
+	if panel_rozkazu != null:
+		panel_rozkazu.visible = d != null
+	if d == null:
+		return
+	aktorzy[d.uid].ustaw_sztandar(true)      # „Spróbuj ponownie” stawia dowódcę na nogi razem z drużyną
+	Game.dowodca_polegl(false)
+	var kol := "furia" if d.oddzial == "szkarlatna_gwardia" else "tempo"
+	var i := 0
+	for h in heroes:
+		for z in h.aury_zrodla:
+			if str(z.get("rodzaj", "")) == "rozkaz":
+				var pelna := str(z.get("grupa", "")) == "oddzial"
+				vfx.odtworz("rozkaz" if pelna else "puls_aury", aktorzy[h.uid], {"kolor": kol if pelna else "stal", "opoznienie": 0.25 + 0.07 * i})
+				i += 1
+				break
+	Fx.tekst(self, aktorzy[d.uid].position + Vector2(0, -aktorzy[d.uid].wys - 34), str(d.rozkaz["nazwa"]), UiKit.GOLD, 20)
+	Audio.play("blogoslawienstwo", 0.85, -8.0)
+
+## Dowódca padł: sztandar i ikona Rozkazu znikają od razu, premie zdjęła już symulacja. Następcy nie ma.
+func _koniec_rozkazu(uid: int) -> void:
+	Game.dowodca_polegl()
+	if panel_rozkazu != null:
+		panel_rozkazu.visible = false
+	var a: Actor = aktorzy.get(uid)
+	if a != null and is_instance_valid(a):
+		a.ustaw_sztandar(false)
+	_podpowiedz("Dowódca padł! Rozkaz przestał działać!", 4.0)
+	Audio.play("klatwa", 0.8, -4.0)
 
 ## Tło, krew i ciała poległych przesuwają się razem z drogą (marsz na kolejną planszę, ucieczka w prologu).
 func _przesun_ziemie(dx: float) -> void:
@@ -322,13 +361,13 @@ func _process(delta: float) -> void:
 				if not kontakt:
 					_przesun_ziemie(70.0 * delta * tempo)
 				for h in heroes:
-					if h.alive and aktorzy[h.uid].anim != "attack":
+					if h.alive and not aktorzy[h.uid].w_ciosie():
 						aktorzy[h.uid].play("idle" if kontakt else "walk")
 			elif _scroll_t > 0.0:      # marsz na kolejną planszę w trakcie walki
 				_scroll_t -= delta
 				_przesun_ziemie(340.0 * delta)
 				for h in heroes:
-					if h.alive and aktorzy[h.uid].anim != "attack":
+					if h.alive and not aktorzy[h.uid].w_ciosie():
 						aktorzy[h.uid].play("walk" if _scroll_t > 0.0 else "idle")
 			if panel_ws != null:
 				panel_ws.ustaw(sim.wsparcie_cd)
@@ -435,10 +474,12 @@ func _koniec_planszy() -> void:
 			return
 		Game.zakoncz_misje()
 		Game.zapisz_zdrowie(heroes)
-		var n := Game.ukoncz_przygode(adv_id, trudnosc, rng, sim.mnoznik_klejnotow())
+		var n := Game.ukoncz_przygode(adv_id, trudnosc, rng, sim.mnoznik_klejnotow(), sim.premia_koron())
 		var wypite := Game.zuzyj_eliksiry()
 		Game.sklep_nowa_dostawa(rng)
 		var opis := "Zdobyte w walce: %d koron\nNagroda za przygodę: %d koron" % [roundi(_zebrane), int(n["korony"])]
+		if sim.premia_koron() > 0.0:
+			opis += "\n%s: +%d%% koron z misji" % [str(Rozkaz.dowodzacy(heroes).rozkaz["nazwa"]), roundi(sim.premia_koron() * 100.0)]
 		if not wypite.is_empty():
 			opis += "\nWypite eliksiry: %s" % ", ".join(wypite)
 		if int(n["klejnoty"]) > 0:
@@ -630,7 +671,8 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
 		var przy := a.position + Vector2(-52, 2)
 		Fx.smuga(self, od.position + Vector2(0, -od.wys * 0.5), przy + Vector2(0, -od.wys * 0.5))
-		trafi = od.doskok(przy, dom[id_od])
+		var klip := str(um.get("animacja", ""))
+		trafi = od.doskok(przy, dom[id_od], klip if klip != "" and od.ma_klatki(klip) else "attack")
 	else:
 		var cios := od.czas_ciosu()
 		od.play("attack", false, cios)
@@ -800,6 +842,8 @@ func _zdarzenia() -> void:
 						_umierajacy[uid] = a
 						a.skazany = true
 					_za(opoznienie, _pokaz_smierc.bind(uid, a, team))
+			"rozkaz_koniec":
+				_za(opoznienie, _koniec_rozkazu.bind(uid))
 			"zloto":
 				# monety wypadają z wroga i po chwili same lecą do licznika; licznik rośnie, gdy dolecą
 				var ile := float(ev["ile"])
@@ -827,6 +871,8 @@ func _zdarzenia() -> void:
 				var kto := _jednostka(uid)
 				var ef := str(ev["efekt"])
 				ult = {"efekt": ef, "start": 0.0, "cele": [], "skad": a.position if a != null else Vector2(400, 480), "fx": {}}
+				if a != null and kto != null and str(kto.ult.get("animacja", "")) != "" and a.ma_klatki(str(kto.ult["animacja"])) and not a.w_doskoku:
+					a.play(str(kto.ult["animacja"]), false, a.czas_animacji(str(kto.ult["animacja"])) * k)
 				if kto != null:
 					ult["start"] = vfx.ultimate(kto, a, str(ev["nazwa"]), ef)
 					var fxl := VfxLib.lista_fx(kto.ult, "")
@@ -847,6 +893,8 @@ func _zdarzenia() -> void:
 		_za(o, _pokaz_obrazenia.bind(grupy[o]))
 	for u in ulty:
 		_za(float(u["start"]) * k, func():
+			for dz in Data.vfx.get("ultimate", {}).get(u["efekt"], {}).get("dzwieki", []):
+				Audio.play(str(dz))
 			vfx.skutek_ultimate(u["efekt"], u["skad"], u["cele"], u["fx"]))
 	sim.events.clear()
 
@@ -886,6 +934,10 @@ func _buduj_hud() -> void:
 	if arena_id == "":
 		panel_ws = PanelWsparcia.nowy(Data.wsparcie_def(wsparcie_id, adv.get("wsparcie_pola", {})))
 		hud.add_child(panel_ws)
+		var d := Rozkaz.dowodzacy(heroes)
+		if d != null:
+			panel_rozkazu = PanelRozkazu.nowy(d.rozkaz, d.nazwa)
+			hud.add_child(panel_rozkazu)
 	btn_tempo = UiKit.button("Tempo x1", _zmien_tempo, 130.0, 44.0)
 	btn_tempo.position = Vector2(1000, 664)
 	hud.add_child(btn_tempo)

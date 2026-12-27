@@ -1,13 +1,21 @@
 """Rig bohatera: dzieli obraz (assets/characters/<id>/rig_zrodlo.png) na części wg rig_bohatera.json
 i renderuje klatki animacji z tymi samymi pozami, co rig w PixelWright (projekty „Smoczy Cech – Artur”,
-„Kapłanka Shaily”). Użycie: python3 tools/rig_bohatera.py artur shaily  -> podgląd *_animacje.png."""
+„Kapłanka Shaily”, „Porucznik Mortimer”). Użycie: python3 tools/rig_bohatera.py artur shaily mortimer  -> podgląd *_animacje.png;
+z --zapisz także klatki do assets/characters/<id>/<animacja>/east/N.png."""
 import json, math, sys, os
 import numpy as np
 from PIL import Image, ImageDraw
 R = json.load(open(os.path.join(os.path.dirname(__file__), 'rig_bohatera.json')))
 
 def czesci(n):
-    cfg = R[n]; src = Image.open(os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', n, 'rig_zrodlo.png')).convert('RGBA')
+    cfg = R[n]
+    if cfg.get('czesci'):            # gotowy arkusz części (obok siebie, w kolejności z 'kolejnosc_czesci'), z domalowanymi miejscami pod spodem
+        ark = Image.open(os.path.join(os.path.dirname(__file__), cfg['czesci'])).convert('RGBA')
+        W, H = cfg['canvas']; w = ark.width // len(cfg['kolejnosc_czesci']); out = {p['name']: Image.new('RGBA', (W, H)) for p in cfg['parts']}
+        for i, nazwa in enumerate(cfg['kolejnosc_czesci']):
+            c = ark.crop((i * w, 0, (i + 1) * w, ark.height)); out[nazwa].paste(c, tuple(cfg['offset']), c)
+        return out
+    src = Image.open(os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', n, 'rig_zrodlo.png')).convert('RGBA')
     W, H = cfg['canvas']; ox, oy = cfg['offset']
     full = Image.new('RGBA', (W, H)); full.paste(src, (ox, oy), src)
     zajete = Image.new('L', (W, H), 0)
@@ -46,7 +54,7 @@ def klatka(n, poza, cz=None):
         cache[name] = M; return M
     out = np.zeros((H, W, 4), np.uint8)
     ys, xs = np.mgrid[0:H, 0:W]
-    for p in sorted(cfg['parts'], key=lambda p: p.get('z', 0)):
+    for p in sorted(cfg['parts'], key=lambda p: p.get('z', 0) + poza.get(p['name'], {}).get('z', 0)):
         src = np.asarray(cz[p['name']])
         if src[..., 3].max() == 0: continue
         Mi = np.linalg.inv(T(p['name']))
@@ -64,8 +72,13 @@ def animacje(n):
     return res
 
 if __name__ == '__main__':
-    for n in sys.argv[1:]:
+    zapisz = '--zapisz' in sys.argv
+    for n in [x for x in sys.argv[1:] if not x.startswith('--')]:
         an = animacje(n); W, H = R[n]['canvas']
+        if zapisz:
+            for a, fr in an.items():
+                d = os.path.join(os.path.dirname(__file__), '..', 'assets', 'characters', n, a, 'east'); os.makedirs(d, exist_ok=True)
+                for i, f in enumerate(fr): f.save(os.path.join(d, f'{i}.png'))
         rows = [];
         for a, fr in an.items():
             row = Image.new('RGBA', (W * 6, H), (60, 40, 36, 255))

@@ -161,7 +161,7 @@ static func _werbunek(k: BarracksScene, id: String) -> Control:
 	b.name = "btn_rekrutuj"
 	b.add_theme_font_size_override("font_size", 20)
 	if not Game.moze_kupic(id):
-		info.text = "Brakuje %d koron. Korony zdobywasz w misjach." % maxi(0, koszt - int(Game.state["korony"]))
+		info.text = KTawerna.warunek(id) if KTawerna.warunek(id) != "" else "Brakuje %d koron. Korony zdobywasz w misjach." % maxi(0, koszt - int(Game.state["korony"]))
 		info.add_theme_color_override("font_color", Gk.SZKARLAT_J)
 		b.disabled = true
 	else:
@@ -222,8 +222,21 @@ static func _strona_lewa(k: BarracksScene, lewa: HBoxContainer, id: String) -> v
 		if reszta.size() == 2:
 			kamp = reszta[1]
 		break
-	s3[1].add_child(KKarta.pole("Kampania", kamp))
-	s3[1].add_child(KKarta.pole("Rok", "2522 KI"))
+	# oddział ze znakiem, stopień lub funkcja, prawo do dowodzenia
+	var oddz := Rozkaz.oddzial_bohatera(id)
+	var ow := Gk.hb(6)
+	ow.add_child(KKarta.pole("Oddział", str(Rozkaz.oddzial(oddz).get("nazwa", "bez oddziału")), Gk.ZLOTO_J if oddz != "" else Gk.PRZYG))
+	ow.name = "pole_oddzial"
+	if oddz != "":
+		ow.add_child(Gk.znak_oddzialu(oddz, 24.0))
+	s3[1].add_child(ow)
+	var dow := KKarta.pole("Dowodzenie", "tak" if Rozkaz.uprawniony(id) else "nie", Gk.ZIELEN if Rozkaz.uprawniony(id) else Gk.PRZYG)
+	dow.name = "pole_dowodzenie"
+	dow.tooltip_text = "Może zostać wybrany na dowódcę drużyny" if Rozkaz.uprawniony(id) else "Nie może zostać dowódcą drużyny"
+	s3[1].add_child(KKarta.dwa_pola(KKarta.pole("Stopień" if KDowodca.funkcja(id) in ["Kapitan", "Porucznik", "Gwardzista", "Gwardzistka"] else "Funkcja", KDowodca.funkcja(id) if oddz != "" else "—"), dow))
+	var pk := KKarta.pole("Kampania", kamp, Gk.TEKST, 15)
+	pk.size_flags_stretch_ratio = 2.3
+	s3[1].add_child(KKarta.dwa_pola(pk, KKarta.pole("Rok", "2522", Gk.TEKST, 15)))
 	s3[1].add_child(KKarta.pole("Rola", ", ".join(def.get("role", []))))
 	var szyk := Gk.hb(8)
 	szyk.add_child(KKarta.pole("Miejsce w szyku", "Czeka w Tawernie" if wolny else KW.miejsce(id), Gk.ZLOTO if Game.pole_bohatera(id) != -1 else Gk.PRZYG))
@@ -327,7 +340,7 @@ static func _strona_prawa(k: BarracksScene, v: VBoxContainer, id: String) -> voi
 	var dodatkowe := [
 		["Żyw", "Żywotność", float(c0.get("Zyw", 0)), float(c1.get("Zyw", 0)), "%.1f", true],
 		["HP", "Punkty życia = Żyw × 10", roundf(Wfrp.max_hp(c0)), roundf(Wfrp.max_hp(c1)), "%d", true],
-		["S", "Siła = K / 10, dodawana do obrażeń", Wfrp.sila(c0), Wfrp.sila(c1), "%.1f", true],
+		["S", "Siła = K / 5, dodawana do obrażeń", Wfrp.sila(c0), Wfrp.sila(c1), "%.1f", true],
 		["Sz", "Szybkość: cykl ataku = czas broni × 4 / Sz", roundf(float(c0.get("Sz", 4))), roundf(float(c1.get("Sz", 4))), "%d", true],
 		["A", "Ataki: ciosów w jednym cyklu", float(Wfrp.ataki(c0)), float(Wfrp.ataki(c1)), "%d", true],
 		["Panc.", "Pancerz = Wt + zbroja; zatrzymuje ten procent obrażeń fizycznych",
@@ -417,6 +430,10 @@ static func elementy(id: String) -> Array:
 	var def := Data.hero(id)
 	var z := zestaw(id)
 	var out: Array = []
+	if Rozkaz.uprawniony(id):               # osobna kategoria tylko u trzech dowódców
+		var r := Rozkaz.bohatera(id).duplicate()
+		r["typ"] = "rozkaz"
+		out.append(["r:" + str(def["rozkaz"]), "rozkaz", r])
 	for grupa in ["umiejetnosci", "talenty"]:
 		for s in z["wszystkie"]:
 			if KOpisUm.talent(s) == (grupa == "talenty"):
@@ -429,6 +446,8 @@ static func elementy(id: String) -> Array:
 static func _odblokowany(id: String, e: Array) -> bool:
 	if str(e[1]) == "specjalizacja":
 		return Game.spec(id) == str(e[2].get("id", ""))
+	if str(e[1]) == "rozkaz":
+		return true
 	return bool(e[2]["odblokowana"])
 
 static func _prog(id: String, e: Array) -> int:
@@ -443,7 +462,7 @@ static func _umiejetnosci(k: BarracksScene, p: Dictionary, id: String, lewa: HBo
 	if lista_e.filter(func(e): return str(e[0]) == wybor).is_empty():
 		wybor = ""
 		for e in lista_e:
-			if _odblokowany(id, e):
+			if _odblokowany(id, e) and str(e[1]) != "rozkaz":
 				wybor = str(e[0])
 				break
 		if wybor == "" and not lista_e.is_empty():
@@ -481,7 +500,7 @@ static func _umiejetnosci(k: BarracksScene, p: Dictionary, id: String, lewa: HBo
 			if str(e[0]) == klucz:
 				_szczegoly(panel, id, e)
 		sp_sc.scroll_vertical = 0
-	var nazwy_grup := {"umiejetnosci": "Umiejętności", "talenty": "Talenty", "specjalizacja": "Specjalizacja"}
+	var nazwy_grup := {"rozkaz": "Rozkaz dowódczy", "umiejetnosci": "Umiejętności", "talenty": "Talenty", "specjalizacja": "Specjalizacja"}
 	var ostatnia := ""
 	for e in lista_e:
 		if str(e[1]) != ostatnia:
@@ -534,11 +553,14 @@ static func _element(id: String, e: Array, cb: Callable) -> Array:
 	h.add_child(srodek)
 	var prawo := Gk.vb(0)
 	prawo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var pz := Gk.tekst("poz. %d" % _prog(id, e), 13, Gk.TEKST if odb else Gk.PRZYG, false)
+	var pz := Gk.tekst("poz. %d" % _prog(id, e) if str(e[1]) != "rozkaz" else "stopień %s" % Rozkaz.rzymska(Rozkaz.stopien(d, _poziom(id))), 13, Gk.TEKST if odb else Gk.PRZYG, false)
 	pz.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	prawo.add_child(pz)
 	var st_t := "✓ odblokowana" if odb else "zablokowana"
-	if spec:
+	if str(e[1]) == "rozkaz":
+		st_t = "✓ dowodzi" if Game.dowodca() == id else "nieaktywny"
+		odb = Game.dowodca() == id
+	elif spec:
 		var wyb := Game.spec(id)
 		st_t = "✓ wybrana" if odb else ("zamknięta" if wyb != "" else ("do wyboru" if Progression.moze_wybrac_spec(Data.hero(id), _poziom(id), wyb) else "zablokowana"))
 	var st := Gk.tekst(st_t, 12, Gk.ZIELEN if odb else Gk.PRZYG, false)
@@ -546,7 +568,7 @@ static func _element(id: String, e: Array, cb: Callable) -> Array:
 	prawo.add_child(st)
 	h.add_child(prawo)
 	Gk.do_karty(karta, h)
-	karta[0].modulate = Color(1, 1, 1, 1) if odb else Color(0.78, 0.74, 0.7, 1)
+	karta[0].modulate = Color(1, 1, 1, 1) if odb or str(e[1]) == "rozkaz" else Color(0.78, 0.74, 0.7, 1)
 	return karta
 
 ## Styl elementu listy: zaznaczony - złota ramka i podświetlenie; Ultimate - szkarłatna ramka; talent - chłodniejsza.
@@ -606,6 +628,9 @@ static func _legenda() -> Control:
 
 ## Panel szczegółów zaznaczonego elementu - tylko pola, które dotyczą tej umiejętności.
 static func _szczegoly(panel: VBoxContainer, id: String, e: Array) -> void:
+	if str(e[1]) == "rozkaz":
+		_szczegoly_rozkazu(panel, id, e[2])
+		return
 	var def := Data.hero(id)
 	var z := zestaw(id)
 	var d: Dictionary = e[2]
@@ -675,6 +700,57 @@ static func _szczegoly(panel: VBoxContainer, id: String, e: Array) -> void:
 
 	if not spec and str(d.get("typ", "")) == "aura":
 		panel.add_child(_schemat_aury(id, d, z))
+
+## Rozkaz dowódczy: opis fabularny, trzy stopnie z wymaganym poziomem (obecny w złotej ramce) i zasady aktywacji.
+static func _szczegoly_rozkazu(panel: VBoxContainer, id: String, r: Dictionary) -> void:
+	var akt := Rozkaz.stopien(r, _poziom(id))
+	var gora := Gk.hb(14)
+	gora.add_child(_ikona(str(r.get("ikona", "sztandar")), 84.0, true, false, false))
+	var gv := Gk.vb(4)
+	gv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gv.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var tyt := Gk.tytul(str(r.get("nazwa", "")), 26)
+	tyt.name = "nazwa_umiejetnosci"
+	gv.add_child(tyt)
+	gv.add_child(Gk.tekst(str(r.get("charakter", "")), 14, Gk.TEKST))
+	var odz := Gk.hb(6)
+	odz.add_child(Gk.znak_oddzialu(str(r.get("oddzial", "")), 24.0))
+	odz.add_child(Gk.odznaka("Aura dowódcza"))
+	odz.add_child(Gk.odznaka("Stopień %s" % Rozkaz.rzymska(akt), Gk.ZLOTO_J))
+	odz.add_child(Gk.odznaka("Dowodzi drużyną" if Game.dowodca() == id else "Nie dowodzi", Gk.ZIELEN if Game.dowodca() == id else Gk.PRZYG))
+	gv.add_child(odz)
+	gora.add_child(gv)
+	panel.add_child(gora)
+	panel.add_child(Gk.pergamin("„%s”" % str(r.get("opis", "")), 16))
+	var stopnie: Array = r.get("stopnie", [])
+	for i in stopnie.size():
+		var poz := int(stopnie[i].get("poziom", 1))
+		var teraz := i == akt
+		var osiagniety := i <= akt
+		var ram := PanelContainer.new()
+		ram.name = "stopien_%d" % (i + 1)
+		ram.set_meta("obecny", teraz)
+		ram.add_theme_stylebox_override("panel", Gk.sb(Color(0.24, 0.08, 0.06, 0.96) if teraz else Color(0, 0, 0, 0.35), Gk.ZLOTO_J if teraz else Color(0.3, 0.25, 0.19), 3 if teraz else 1, 8.0, 3))
+		var v := Gk.vb(1)
+		ram.add_child(v)
+		var h := Gk.hb(8)
+		var n := Gk.gruby("Stopień %s" % Rozkaz.rzymska(i), 17, Gk.ZLOTO_J if osiagniety else Gk.PRZYG)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(n)
+		h.add_child(Gk.odznaka("obecny" if teraz else ("poziom %d" % poz if osiagniety else "od poziomu %d" % poz), Gk.ZLOTO_J if teraz else Gk.PRZYG))
+		v.add_child(h)
+		for g in ["oddzial", "pozostali", "misja"]:
+			var o := Rozkaz.opis_grupy({"premie": stopnie[i].get("premie", [])}, g)
+			if o == "" and g == "misja":
+				continue
+			var nazwa: String = {"oddzial": str(Rozkaz.oddzial(str(r.get("oddzial", ""))).get("nazwa", "")), "pozostali": "Pozostali", "misja": "Cała misja"}[g]
+			v.add_child(Gk.tekst("%s: %s" % [nazwa, o if o != "" else "bez premii"], 15, Gk.TEKST if osiagniety and o != "" else Gk.PRZYG))
+		panel.add_child(ram)
+	var z := Gk.gruby(str(Data.rozkazy.get("zasada", "")), 16, Gk.ZLOTO_J)
+	z.name = "zasada_rozkazu"
+	z.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(z)
+	panel.add_child(Gk.tekst("Obejmuje drużynę bez względu na pola w szyku, także samego dowódcę, i sumuje się ze zwykłymi aurami (redukcja najwyżej 75%). Stopień rośnie sam z poziomem dowódcy; CP go nie zmienia. Gaśnie, gdy dowódca polegnie - do końca misji nikt go nie zastąpi.", 14, Gk.PRZYG))
 
 ## Gałęzie specjalizacji, które zmieniają tę umiejętność (gdy żadna nie jest jeszcze wybrana).
 static func _powiazanie_spec(def: Dictionary, sid: String) -> String:

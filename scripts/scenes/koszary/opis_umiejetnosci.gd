@@ -19,6 +19,8 @@ static func talent(s: Dictionary) -> bool:
 	return str(s.get("typ", "")) in TALENTY
 
 static func ikona(s: Dictionary) -> String:
+	if str(s.get("typ", "")) == "rozkaz":
+		return str(s.get("ikona", "sztandar"))
 	if str(s.get("typ", "")) == "aura" and s.get("efekty", {}).has("zloto"):
 		return "korona"
 	return str(IKONY.get(str(s.get("typ", "")), "ksiega"))
@@ -29,6 +31,7 @@ static func rodzaj(s: Dictionary) -> String:
 		"ultimate": return "Ultimate"
 		"co_n_atak", "status_przy_trafieniu", "prowokacja": return "Aktywna"
 		"leczenie", "aura": return "Wsparcie"
+		"rozkaz": return "Aura dowódcza"
 	return "Talent"
 
 static func typ(s: Dictionary) -> String:
@@ -38,7 +41,8 @@ static func typ(s: Dictionary) -> String:
 		"status_przy_trafieniu": return "Aktywna - efekt przy trafieniu"
 		"prowokacja": return "Aktywna - prowokacja"
 		"leczenie": return "Wsparcie - leczenie"
-		"aura": return "Wsparcie - aura pozycyjna"
+		"aura":
+			return {"ja": "Wsparcie - premia własna", "druzyna": "Wsparcie - aura całej drużyny"}.get(str(s.get("zasieg", "")), "Wsparcie - aura pozycyjna")
 		"atak_mnoznik": return "Talent pasywny - ulepszenie ataku"
 		"modyfikacja": return "Talent pasywny - ulepszenie umiejętności"
 		"stat": return "Talent pasywny - cechy"
@@ -175,8 +179,9 @@ static func _ultimate(u: Dictionary, z: Dictionary) -> Array:
 		"salwa_wszystkich":
 			w.append(["Cel", "Każdy wróg na polu."])
 			var m := float(u.get("mnoznik", 1.5))
-			var o := Wfrp.obrazenia("dystans", float(z["atak"].get("bron", 1.0)), c, {}, 0.0, m)
-			w.append(["Obrażenia", "Strzała ×%s - ok. %d na wroga przed pancerzem; może trafić krytycznie (US)." % [_l(m, 2), roundi(o)]])
+			var rodz := str(u.get("rodzaj", "dystans"))
+			var o := Wfrp.obrazenia(rodz, float(z["atak"].get("bron", 1.0)), c, {}, 0.0, m)
+			w.append(["Obrażenia", "%s ×%s - ok. %d na wroga przed pancerzem; może trafić krytycznie (%s)." % ["Cios" if rodz == "wrecz" else "Strzała", _l(m, 2), roundi(o), Wfrp.cecha_krytyka(rodz)]])
 	if float(u.get("wzmocnienie", 0.0)) > 0.0:
 		w.append(["Wpływ na drużynę", "%s na %s s." % [nazwa_statusu("wzmocnienie", float(u["wzmocnienie"])), _l(float(u.get("wzmocnienie_czas", 6.0)))]])
 	return w

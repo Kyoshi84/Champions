@@ -61,6 +61,7 @@ static func nazwa_zasiegu(zasieg: String) -> String:
 		"za_mna": return "pole za nim"
 		"rzad_przedni": return "cały przedni rząd"
 		"rzad_tylny": return "cały tylny rząd"
+		"rozkaz": return "Rozkaz dowódcy"
 	return zasieg
 
 static func nazwa_efektu(klucz: String, w: float) -> String:
@@ -70,11 +71,18 @@ static func nazwa_efektu(klucz: String, w: float) -> String:
 		"redukcja": return "-%d%% otrzymywanych obrażeń" % roundi(w * 100.0)
 		"redukcja_magii": return "-%d%% obrażeń od czarów" % roundi(w * 100.0)
 		"zloto": return "+%d%% koron" % roundi(w * 100.0)
+		"korony": return "+%d%% koron z misji" % roundi(w * 100.0)
 		"regeneracja": return "+%.1f HP/s" % w
 		"odp_trucizna": return "odporność na truciznę" if w >= 1.0 else "-%d%% obrażeń od trucizny" % roundi(w * 100.0)
 	return "%s %s" % [klucz, str(w)]
 
-## Przelicza aury pozycyjne. units: Array[CUnit] (bohaterowie). Martwi nie dają i nie dostają aur.
+## Rodzaj źródła premii: "ja" (własna), "druzyna" (aura całej drużyny), "pozycja" (aura zależna od pól),
+## "rozkaz" (aura dowódcza - oddziałowa). Premie ekonomiczne ("zloto", "korony") liczy Combat, raz dla drużyny.
+static func rodzaj_aury(zasieg: String) -> String:
+	return zasieg if zasieg in ["ja", "druzyna", "rozkaz"] else "pozycja"
+
+## Przelicza od zera wszystkie aury (zwykłe i Rozkaz dowódcy), więc ponowne wywołanie niczego nie dubluje.
+## units: Array[CUnit] (bohaterowie). Martwi nie dają i nie dostają aur.
 static func przelicz_aury(units: Array) -> void:
 	for h in units:
 		h.aury = {}
@@ -92,8 +100,24 @@ static func przelicz_aury(units: Array) -> void:
 				var ef: Dictionary = s.get("efekty", {})
 				for k in ef:
 					h.aury[k] = float(h.aury.get(k, 0.0)) + float(ef[k])
-				h.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "efekty": ef})
+				h.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "rodzaj": rodzaj_aury(zasieg), "efekty": ef})
+	_dolicz_rozkaz(units)
 	for h in units:
 		h.aury["redukcja"] = minf(float(h.aury.get("redukcja", 0.0)), 0.75)
 		h.aury["redukcja_magii"] = minf(float(h.aury.get("redukcja_magii", 0.0)), 0.75)
 		h.aury["odp_trucizna"] = minf(float(h.aury.get("odp_trucizna", 0.0)), 1.0)
+
+## Aura dowódcza: odbiorców wybiera oddział (Rozkaz.w_grupie), pola i CP nie mają znaczenia.
+static func _dolicz_rozkaz(units: Array) -> void:
+	var d := Rozkaz.dowodzacy(units)
+	if d == null:
+		return
+	for p in d.rozkaz.get("premie", []):
+		for h in units:
+			if not h.alive or not Rozkaz.w_grupie(str(p.get("grupa", "")), str(d.rozkaz.get("oddzial", "")), h.oddzial):
+				continue
+			var ef: Dictionary = p.get("efekty", {})
+			for k in ef:
+				h.aury[k] = float(h.aury.get(k, 0.0)) + float(ef[k])
+			h.aury_zrodla.append({"od": d.nazwa, "nazwa": str(d.rozkaz.get("nazwa", "")), "zasieg": "rozkaz", "rodzaj": "rozkaz",
+				"grupa": str(p.get("grupa", "")), "efekty": ef})

@@ -782,5 +782,700 @@
     ]
    }
   }
+ },
+ "mortimer": {
+  "canvas": [
+   240,
+   172
+  ],
+  "offset": [
+   66,
+   10
+  ],
+  "pivot": [
+   125,
+   167
+  ],
+  "czesci": "rig/mortimer_czesci.png",
+  "kolejnosc_czesci": [
+   "body",
+   "leg_front",
+   "leg_back",
+   "arms",
+   "sword"
+  ],
+  "parts": [
+   {
+    "name": "root",
+    "anchor": [
+     125,
+     167
+    ],
+    "z": -5
+   },
+   {
+    "name": "leg_back",
+    "anchor": [
+     101,
+     167
+    ],
+    "parent": "root",
+    "z": 0
+   },
+   {
+    "name": "leg_front",
+    "anchor": [
+     154,
+     167
+    ],
+    "parent": "root",
+    "z": 1
+   },
+   {
+    "name": "body",
+    "anchor": [
+     126,
+     136
+    ],
+    "parent": "root",
+    "z": 2
+   },
+   {
+    "name": "arms",
+    "anchor": [
+     128,
+     88
+    ],
+    "parent": "body",
+    "z": 4
+   },
+   {
+    "name": "sword",
+    "anchor": [
+     135,
+     90
+    ],
+    "parent": "arms",
+    "z": 3
+   }
+  ],
+  "anims": {
+   "idle": {
+    "ms": [
+     600,
+     500
+    ],
+    "loop": true,
+    "frames": [
+     {},
+     {
+      "body": {
+       "dy": 1
+      },
+      "sword": {
+       "rot": 1
+      }
+     }
+    ]
+   },
+   "walk": {
+    "ms": [
+     120,
+     120,
+     120,
+     120,
+     120,
+     120
+    ],
+    "loop": true,
+    "frames": [
+     {
+      "leg_front": {
+       "dx": 2,
+       "dy": 0
+      },
+      "leg_back": {
+       "dx": -2,
+       "dy": 0
+      },
+      "body": {
+       "dy": 0
+      },
+      "arms": {
+       "dy": -1
+      },
+      "sword": {
+       "rot": 0
+      }
+     },
+     {
+      "leg_front": {
+       "dx": 3,
+       "dy": -1
+      },
+      "leg_back": {
+       "dx": -3,
+       "dy": 0
+      },
+      "body": {
+       "dy": -1
+      },
+      "arms": {
+       "dy": 0
+      },
+      "sword": {
+       "rot": 3
+      }
+     },
+     {
+      "leg_front": {
+       "dx": 1,
+       "dy": 0
+      },
+      "leg_back": {
+       "dx": -1,
+       "dy": 0
+      },
+      "body": {
+       "dy": 0
+      },
+      "arms": {
+       "dy": 0
+      },
+      "sword": {
+       "rot": 3
+      }
+     },
+     {
+      "leg_front": {
+       "dx": -2,
+       "dy": 0
+      },
+      "leg_back": {
+       "dx": 2,
+       "dy": 0
+      },
+      "body": {
+       "dy": 0
+      },
+      "arms": {
+       "dy": -1
+      },
+      "sword": {
+       "rot": 0
+      }
+     },
+     {
+      "leg_front": {
+       "dx": -3,
+       "dy": 0
+      },
+      "leg_back": {
+       "dx": 3,
+       "dy": -1
+      },
+      "body": {
+       "dy": -1
+      },
+      "arms": {
+       "dy": 0
+      },
+      "sword": {
+       "rot": 3
+      }
+     },
+     {
+      "leg_front": {
+       "dx": -1,
+       "dy": 0
+      },
+      "leg_back": {
+       "dx": 1,
+       "dy": 0
+      },
+      "body": {
+       "dy": 0
+      },
+      "arms": {
+       "dy": 0
+      },
+      "sword": {
+       "rot": 3
+      }
+     }
+    ]
+   },
+   "attack": {
+    "ms": [
+     120,
+     140,
+     60,
+     220
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -1,
+       "rot": -2
+      },
+      "leg_front": {
+       "rot": -2
+      },
+      "arms": {
+       "dx": -1,
+       "dy": -5
+      },
+      "sword": {
+       "rot": -28
+      },
+      "leg_back": {
+       "rot": -2
+      }
+     },
+     {
+      "body": {
+       "dx": -3,
+       "rot": -4
+      },
+      "leg_front": {
+       "rot": -6
+      },
+      "arms": {
+       "dx": -6,
+       "dy": -1
+      },
+      "sword": {
+       "rot": -88
+      },
+      "leg_back": {
+       "rot": -6
+      }
+     },
+     {
+      "body": {
+       "dx": 2,
+       "rot": 2
+      },
+      "leg_front": {
+       "dx": 3,
+       "rot": -2
+      },
+      "arms": {
+       "dx": 1,
+       "dy": -5
+      },
+      "sword": {
+       "rot": 22
+      },
+      "leg_back": {
+       "rot": 4
+      }
+     },
+     {
+      "body": {
+       "dx": 5,
+       "rot": 5
+      },
+      "leg_front": {
+       "dx": 5
+      },
+      "arms": {
+       "dx": 4,
+       "dy": 2
+      },
+      "sword": {
+       "rot": 92
+      },
+      "leg_back": {
+       "rot": 10
+      }
+     }
+    ]
+   },
+   "attack_heavy": {
+    "ms": [
+     130,
+     190,
+     60,
+     60,
+     280
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -2,
+       "dy": 1,
+       "rot": -3
+      },
+      "leg_front": {
+       "rot": -4
+      },
+      "arms": {
+       "dx": -2,
+       "dy": -6
+      },
+      "sword": {
+       "rot": -40
+      },
+      "leg_back": {
+       "rot": -4
+      }
+     },
+     {
+      "body": {
+       "dx": -4,
+       "dy": 2,
+       "rot": -7
+      },
+      "leg_front": {
+       "dx": -2,
+       "rot": -4
+      },
+      "arms": {
+       "dx": -7,
+       "dy": -2
+      },
+      "sword": {
+       "rot": -100
+      },
+      "leg_back": {
+       "rot": -8
+      }
+     },
+     {
+      "body": {
+       "dy": -1
+      },
+      "leg_front": {
+       "dx": 3,
+       "dy": -2,
+       "rot": -6
+      },
+      "arms": {
+       "dy": -9
+      },
+      "sword": {
+       "rot": -10
+      }
+     },
+     {
+      "body": {
+       "dx": 5,
+       "rot": 6
+      },
+      "leg_front": {
+       "dx": 6,
+       "rot": -2
+      },
+      "arms": {
+       "dx": 4,
+       "dy": -2
+      },
+      "sword": {
+       "rot": 70
+      },
+      "leg_back": {
+       "rot": 10
+      }
+     },
+     {
+      "body": {
+       "dx": 8,
+       "dy": 3,
+       "rot": 11
+      },
+      "leg_front": {
+       "dx": 8
+      },
+      "arms": {
+       "dx": 5,
+       "dy": 5
+      },
+      "sword": {
+       "rot": 112
+      },
+      "leg_back": {
+       "rot": 15
+      }
+     }
+    ]
+   },
+   "ultimate": {
+    "ms": [
+     140,
+     260,
+     60,
+     70,
+     70,
+     90,
+     310
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dy": 1
+      },
+      "arms": {
+       "dx": -1,
+       "dy": -6
+      },
+      "sword": {
+       "rot": -14
+      }
+     },
+     {
+      "body": {
+       "dy": -1,
+       "rot": -2
+      },
+      "arms": {
+       "dx": -1,
+       "dy": -10
+      },
+      "sword": {
+       "rot": -15
+      }
+     },
+     {
+      "body": {
+       "dx": 3,
+       "rot": 3
+      },
+      "leg_front": {
+       "dx": 3
+      },
+      "arms": {
+       "dx": 2,
+       "dy": -5
+      },
+      "sword": {
+       "rot": 50
+      },
+      "leg_back": {
+       "rot": 6
+      }
+     },
+     {
+      "body": {
+       "dx": 6,
+       "dy": 1,
+       "rot": 6
+      },
+      "leg_front": {
+       "dx": 5,
+       "rot": 2
+      },
+      "arms": {
+       "dx": 4,
+       "dy": 2
+      },
+      "sword": {
+       "rot": 105
+      },
+      "leg_back": {
+       "rot": 11
+      }
+     },
+     {
+      "body": {
+       "dx": 1,
+       "rot": -2
+      },
+      "leg_front": {
+       "dx": 4,
+       "rot": -6
+      },
+      "arms": {
+       "dx": -5,
+       "dy": -3
+      },
+      "sword": {
+       "rot": -75
+      },
+      "leg_back": {
+       "rot": 2
+      }
+     },
+     {
+      "body": {
+       "dx": 4,
+       "dy": -1,
+       "rot": 3
+      },
+      "leg_front": {
+       "dx": 5,
+       "dy": -2,
+       "rot": -2
+      },
+      "arms": {
+       "dx": 2,
+       "dy": -7
+      },
+      "sword": {
+       "rot": 15
+      },
+      "leg_back": {
+       "rot": 8
+      }
+     },
+     {
+      "body": {
+       "dx": 9,
+       "dy": 3,
+       "rot": 10
+      },
+      "leg_front": {
+       "dx": 9
+      },
+      "arms": {
+       "dx": 6,
+       "dy": 3
+      },
+      "sword": {
+       "rot": 98
+      },
+      "leg_back": {
+       "rot": 17
+      }
+     }
+    ]
+   },
+   "hurt": {
+    "ms": [
+     180,
+     220
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -3,
+       "rot": -7
+      },
+      "arms": {
+       "dy": 2
+      },
+      "sword": {
+       "rot": 14
+      },
+      "leg_front": {
+       "rot": -8
+      },
+      "leg_back": {
+       "rot": -8
+      }
+     },
+     {
+      "body": {
+       "dx": -1,
+       "rot": -3
+      },
+      "arms": {
+       "dy": 1
+      },
+      "sword": {
+       "rot": 6
+      },
+      "leg_front": {
+       "rot": -3
+      },
+      "leg_back": {
+       "rot": -3
+      }
+     }
+    ]
+   },
+   "death": {
+    "ms": [
+     120,
+     160,
+     160,
+     120,
+     100,
+     400
+    ],
+    "loop": false,
+    "frames": [
+     {
+      "body": {
+       "dx": -3,
+       "rot": -8
+      },
+      "arms": {
+       "dy": 3
+      },
+      "sword": {
+       "rot": 20
+      },
+      "leg_front": {
+       "rot": -9
+      },
+      "leg_back": {
+       "rot": -9
+      }
+     },
+     {
+      "root": {
+       "rot": -18,
+       "dy": -8
+      },
+      "body": {
+       "rot": -5
+      },
+      "arms": {
+       "dy": 3
+      },
+      "sword": {
+       "rot": 45
+      }
+     },
+     {
+      "root": {
+       "rot": -42,
+       "dy": -22
+      },
+      "arms": {
+       "dy": 2
+      },
+      "sword": {
+       "rot": 78
+      }
+     },
+     {
+      "root": {
+       "rot": -70,
+       "dy": -31
+      },
+      "arms": {
+       "dy": 1
+      },
+      "sword": {
+       "rot": 112
+      }
+     },
+     {
+      "root": {
+       "rot": -88,
+       "dy": -35
+      },
+      "sword": {
+       "rot": 146
+      }
+     },
+     {
+      "root": {
+       "rot": -90,
+       "dy": -34
+      },
+      "sword": {
+       "rot": 153
+      }
+     }
+    ]
+   }
+  }
  }
 }

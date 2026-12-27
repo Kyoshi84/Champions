@@ -1,7 +1,7 @@
 class_name KMisja
 extends RefCounted
 ## 8. Przygotowanie do misji: opis, plansze i wrogowie po lewej; trudność z nagrodami i rekord Hardcore pośrodku;
-## wybór Wsparcia Taktycznego (jedno na całą misję) po prawej; pod spodem start.
+## wybór Wsparcia Taktycznego (jedno na całą misję) po prawej ze startem pod nim; dowódca drużyny pod opisem i trudnością.
 
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	var id := str(p.get("id", ""))
@@ -19,15 +19,24 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 				break
 		p["trudnosc"] = tr
 	var plansze: Array = adv.get("plansze", [])
-	var calosc: VBoxContainer = k.pelny(Gk.vb(8), c)
+	var zmiana := Game.sprawdz_dowodce(adv)           # zapamiętany dowódca, który nie może iść, ustępuje „Bez dowódcy”
+	if zmiana != "":
+		p["_dowodca_info"] = zmiana
+	elif Game.dowodca() != "":
+		p.erase("_dowodca_info")
+	var calosc: HBoxContainer = k.pelny(Gk.hb(12), c)
+	var strona := Gk.vb(8)
+	strona.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	strona.size_flags_stretch_ratio = 1.72
+	calosc.add_child(strona)
 	var h := Gk.hb(12)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	calosc.add_child(h)
+	strona.add_child(h)
 
 	# ---- opis misji
 	var lewa := Gk.rama(14.0)
 	lewa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lewa.size_flags_stretch_ratio = 0.86
+	lewa.size_flags_stretch_ratio = 0.9
 	var lv := Gk.vb(10)
 	lewa.add_child(Gk.przewijany(lv))
 	var g := Gk.hb(8)
@@ -95,12 +104,14 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		rt.text = "Rekord Hardcore (plansza z bossem): %.1f s  —  %s" % [float(r.get("czas", 0.0)), ", ".join(sklad)]
 	rt.name = "rekord"
 	rh.add_child(rt)
-	lista.add_child(rek)
+	lv.add_child(rek)
 
-	# ---- wsparcie taktyczne
-	h.add_child(_wsparcie(k, p, adv))
+	# ---- wsparcie taktyczne i start
+	var bok := Gk.vb(8)
+	bok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	calosc.add_child(bok)
+	bok.add_child(_wsparcie(k, p, adv))
 
-	var dol := Gk.hb(10)
 	var powod := ""
 	if not Game.dostepna(id, tr):
 		powod = "Ten poziom trudności jest jeszcze zablokowany."
@@ -108,17 +119,22 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		powod = "Szyk jest pusty — ustaw bohaterów w Formacji."
 	elif Game.gotowi() == 0:
 		powod = "Cała drużyna leży w lazarecie."
-	var info := Gk.tekst(powod if powod != "" else "Wyrusza bohaterów z szyku: %d." % Game.gotowi(), 16, Gk.SZKARLAT_J if powod != "" else Gk.PRZYG)
+	var info := Gk.tekst(powod if powod != "" else "Wyrusza bohaterów z szyku: %d" % Game.gotowi(), 15, Gk.SZKARLAT_J if powod != "" else Gk.PRZYG, false)
 	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dol.add_child(info)
-	var start := Gk.przycisk("Rozpocznij misję", func(): k.wyrusz(id, str(p.get("trudnosc", "normal"))), true, 320.0, 58.0, "miecze")
+	strona.add_child(KDowodca.sekcja(k, p, adv, info))
+	var start := Gk.przycisk("Rozpocznij misję", func(): _start(k, id, str(p.get("trudnosc", "normal")), adv), true, 320.0, 56.0, "miecze")
 	start.name = "btn_start"
 	start.add_theme_font_override("font", Gk.f_tytul())
 	start.add_theme_font_size_override("font_size", 26)
 	start.disabled = powod != ""
-	dol.add_child(start)
-	calosc.add_child(dol)
+	bok.add_child(start)
 	_samouczek(k, p, powod == "")
+
+## Start misji. Bez dowódcy Odetta raz to skomentuje, a misja rusza zaraz po jej „OK”.
+static func _start(k: BarracksScene, id: String, trudnosc: String, adv: Dictionary) -> void:
+	if Game.dowodca_misji(adv) == "":
+		TutorialManager.zdarzenie("BEZ_DOWODCY", {})
+	TutorialManager.po_kolejce(func(): k.wyrusz(id, trudnosc))
 
 static func _karta_trudnosci(k: BarracksScene, p: Dictionary, id: String, t: String, wybrana: bool) -> Control:
 	var adv := Data.adventure(id)
@@ -171,7 +187,7 @@ static func _wsparcie(k: BarracksScene, p: Dictionary, adv: Dictionary) -> Contr
 	var v := Gk.vb(7)
 	v.name = "wsparcie"
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.size_flags_stretch_ratio = 1.12
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(Gk.naglowek("Wybierz wsparcie taktyczne"))
 	for id in Data.wsparcie_ids():
 		v.add_child(_karta_wsparcia(k, p, str(id)))
@@ -240,8 +256,8 @@ static func _samouczek(k: BarracksScene, p: Dictionary, gotowa: bool) -> void:
 		if cel == "_chronione":
 			return []
 		var w: Control = null
-		if cel == "wsparcie":
-			w = k.find_child("wsparcie", true, false)
+		if cel in ["wsparcie", "dowodca"]:
+			w = k.find_child(cel, true, false)
 		elif cel.begins_with("wsparcie_"):
 			w = k.znajdz(cel)
 		return w.get_global_rect() if w != null else Rect2())

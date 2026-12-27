@@ -1,15 +1,17 @@
 {
- "_opis": "Karczma „Tłusty Prosiak”. Współrzędne w pikselach tła 1280x720 (punkt stóp postaci): [x, y, patrzy_w_lewo]. 'miejsca' = stałe miejsca bohaterów, 'wolne' = losowe miejsca dla pozostałych, 'bywalcy' = bohaterowie Gwardii, którzy są tu zawsze (gdy zdrowi), 'gosci_naraz' = ilu innych bohaterów Gwardii wpada naraz, 'gosc_min_hp' = ciężej ranni zostają w lazarecie. 'tlum' = postacie tła bez interakcji. 'rekwizyty' = meble z assets/levels/karczma/sala (y = dół mebla; postać z mniejszym y stoi za nim). Wypowiedzi bohaterów: data/heroes.json -> wypowiedzi (najemnik, zwerbowany, gosc, ranny).",
+ "_opis": "Karczma „Tłusty Prosiak”. Współrzędne w pikselach tła 1280x720 (punkt stóp postaci): [x, y, patrzy_w_lewo]. 'miejsca' = stałe miejsca bohaterów, 'wolne' = losowe miejsca dla pozostałych, 'bywalcy' = bohaterowie Gwardii, którzy są tu zawsze (gdy zdrowi), 'zawsze' = kto siedzi tu niezależnie od werbunku i ran (Mortimer przy stole do kości), 'gosci_naraz' = ilu innych bohaterów Gwardii wpada naraz, 'gosc_min_hp' = ciężej ranni zostają w lazarecie. 'tlum' = postacie tła bez interakcji. 'rekwizyty' = meble z assets/levels/karczma/sala (y = dół mebla; postać z mniejszym y stoi za nim). Wypowiedzi bohaterów: data/heroes.json -> wypowiedzi (najemnik, zwerbowany, gosc, ranny).",
  "miejsca": {
   "ciern": [708, 606, false],
   "modraszka": [790, 600, true],
   "artur": [872, 606, true],
   "ursa": [262, 566, true],
   "shaily": [962, 560, false],
-  "borubar": [612, 564, true]
+  "borubar": [612, 564, true],
+  "mortimer": [1150, 608, true]
  },
  "wolne": [[336, 618, false], [408, 616, true], [92, 656, false], [540, 646, true], [470, 676, false], [972, 668, true], [622, 672, true]],
  "bywalcy": ["borubar"],
+ "zawsze": ["mortimer"],
  "gosci_naraz": 3,
  "gosc_min_hp": 0.5,
  "tlum": [

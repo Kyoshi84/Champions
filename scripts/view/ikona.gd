@@ -157,6 +157,23 @@ func _draw() -> void:
 				_w([x, 0.86, x, 0.62, x + 0.06, 0.54, x + 0.12, 0.62, x + 0.12, 0.86], tlo)
 			for i in 3:
 				_w([0.27 + i * 0.2, 0.44, 0.27 + i * 0.2, 0.36, 0.33 + i * 0.2, 0.32, 0.37 + i * 0.2, 0.36, 0.37 + i * 0.2, 0.44], tlo)
+		"sztandar", "rozkaz_miecz", "rozkaz_tarcza", "rozkaz_strzala", "sztandar_pusty":      # sztandar dowódcy; w środku znak Rozkazu
+			_l([0.2, 0.05, 0.2, 0.97], 0.07)
+			_k(0.2, 0.06, 0.06)
+			var plat := [0.25, 0.1, 0.94, 0.1, 0.8, 0.36, 0.94, 0.62, 0.25, 0.62]
+			if nazwa == "sztandar_pusty":
+				_l(plat + [0.25, 0.1], 0.03)
+			else:
+				_w(plat)
+			match nazwa:
+				"rozkaz_miecz":
+					_l([0.5, 0.17, 0.5, 0.56], 0.06, tlo)
+					_l([0.4, 0.44, 0.6, 0.44], 0.055, tlo)
+				"rozkaz_tarcza":
+					_w([0.36, 0.17, 0.64, 0.17, 0.64, 0.38, 0.5, 0.57, 0.36, 0.38], tlo)
+				"rozkaz_strzala":
+					_l([0.33, 0.52, 0.62, 0.24], 0.055, tlo)
+					_w([0.68, 0.17, 0.65, 0.35, 0.5, 0.2], tlo)
 		"menu":
 			for i in 3:
 				_l([0.14, 0.26 + i * 0.24, 0.86, 0.26 + i * 0.24], 0.1)

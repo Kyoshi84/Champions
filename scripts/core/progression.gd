@@ -125,6 +125,7 @@ static func bohater(id: String, poziom: int, spec_id: String, ekwipunek: Diction
 	u.team = 0
 	u.def = def
 	u.poziom = poziom
+	u.oddzial = str(def.get("oddzial", ""))
 	u.cechy = z["cechy"]
 	u.atak = z["atak"]
 	u.skills = z["umiejetnosci"]

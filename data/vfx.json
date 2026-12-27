@@ -178,6 +178,12 @@
       "swiatlo": { "skala": 3.0, "czas": 0.8 },
       "czastki": [ { "rodzaj": "zar", "ile": 7, "sila": 190 } ]
     },
+    "rozkaz": {
+      "kotwica": "stopy", "kolor": "furia",
+      "czesci": [ { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.9 } ],
+      "slup": 0.3, "swiatlo": { "skala": 1.0, "czas": 0.35 },
+      "czastki": [ { "rodzaj": "wznoszace", "ile": 9, "sila": 140, "kolor": "zloto" } ]
+    },
     "puls_aury": {
       "kotwica": "stopy", "kolor": "boski",
       "czesci": [ { "ark": "krag", "barwi": true, "swieci": true, "ziemia": true, "czas": 0.7, "krycie": 0.9 } ],
@@ -224,6 +230,7 @@
     "leczenie_druzyny":      { "kolor": "zloto",    "przebieg": "druzyna","efekt": "" },
     "status_wszystkich":     { "kolor": "lod",      "przebieg": "wrogowie", "efekt": "" },
     "salwa_wszystkich":      { "kolor": "stal",     "przebieg": "strzaly","efekt": "trafienie_strzala" },
+    "natarcie":              { "kolor": "krew",     "przebieg": "natarcie","efekt": "ciecie_szerokie", "dzwieki": ["miecz_ciezki_swist", "trafienie_ciezkie"] },
     "tarcza_druzyny":        { "kolor": "lod",      "przebieg": "druzyna","efekt": "swiatlo" }
   }
 }

@@ -137,6 +137,8 @@ func test_koszary_i_pierwsza_przygoda():
 	main.go("bitwa", {"przygoda": "piwnice_carroburga", "trudnosc": "normal"})
 	await wait_frames(2)
 	var b: BattleScene = main.current
+	b.rng.seed = 11                 # stałe ziarno: poziom 2 i 1 przegrywa tu raz na ok. 200 losowych walk
+	b._start(0)
 	assert_eq(b.heroes.size(), 2)
 	var korony := int(Game.state["korony"])
 	for i in 9000:

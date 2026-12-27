@@ -18,6 +18,7 @@ var strzalka: ZlotaStrzalka
 var herb: Control
 var _ok: Callable
 var _pomin: Callable
+var _wiek: float = 0.0
 var _gora: bool = false           # panel u góry ekranu, gdy na dole zasłaniałby wskazywany element albo postacie
 var _wjazd: float = 0.0           # 0..1 - animacja pojawienia się
 var _schodzi: bool = false
@@ -143,7 +144,8 @@ func schowaj() -> void:
 	tw.tween_property(self, "_wjazd", 0.0, 0.18).set_ease(Tween.EASE_IN)
 	tw.tween_callback(queue_free)
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
+	_wiek += d
 	_ustaw_polozenie()
 	if not _schodzi:
 		strzalka.cel = TutorialManager.rect_celu()
@@ -156,7 +158,7 @@ func _ustaw_polozenie() -> void:
 	var x := 20.0 if lewy else (1280.0 - szer) * 0.5
 	var dol := Rect2(Vector2(x, 720.0 - rozm.y - MARGINES), rozm)
 	var gora := Rect2(Vector2(x, 150.0), rozm)
-	if not _schodzi and _wjazd < 0.05:
+	if not _schodzi and (_wjazd < 0.05 or _wiek < 0.2):      # świeży ekran układa się przez 1-2 klatki, dopiero wtedy znamy miejsce celu
 		var chronione := TutorialManager.obszary_chronione()
 		var cel := TutorialManager.rect_celu()
 		var kara_dol := _zakrycie(dol, chronione) + (100000.0 if cel.has_area() and dol.grow(30).intersects(cel) else 0.0)

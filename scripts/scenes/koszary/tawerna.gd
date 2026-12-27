@@ -12,6 +12,22 @@ static func do_wynajecia() -> Array:
 			out.append(str(id))
 	return out
 
+## Niespełniony warunek werbunku słowami; pusty tekst = można werbować, gdy starczy koron.
+static func warunek(id: String) -> String:
+	var w := Game.werbunek_wymaga(id)
+	return "" if w == "" else "Najpierw ukończ misję „%s”." % str(Data.adventure(w).get("nazwa", w))
+
+## Znak i nazwa oddziału bohatera; null, gdy nie należy do żadnego.
+static func oddzial(id: String, rozmiar: float) -> Control:
+	var o := Rozkaz.oddzial_bohatera(id)
+	if o == "":
+		return null
+	var h := Gk.hb(6)
+	h.name = "oddzial_" + id
+	h.add_child(Gk.znak_oddzialu(o, rozmiar))
+	h.add_child(Gk.tekst(KDowodca.przynaleznosc(id), 14, Gk.TEKST, false))
+	return h
+
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	if w_sali(p):
 		_sala(k, c, p)
@@ -29,7 +45,9 @@ static func _sala(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		p["rozstawienie"] = Karczma.rozstaw(rng)
 	var roz: Dictionary = p["rozstawienie"]
 	for id in roz.keys():                         # zwerbowany z listy lub karty zwalnia miejsce, poległy wychodzi
-		if (not roz[id]["gosc"] and Game.ma(id)) or (roz[id]["gosc"] and not Karczma.moze_byc_gosciem(id)):
+		if Karczma.dane().get("zawsze", []).has(id):
+			roz[id]["gosc"] = Game.ma(id)
+		elif (not roz[id]["gosc"] and Game.ma(id)) or (roz[id]["gosc"] and not Karczma.moze_byc_gosciem(id)):
 			roz.erase(id)
 	var sala := SalaKarczmy.nowa(roz)
 	k.add_child(sala)
@@ -92,7 +110,10 @@ static func _panel(k: BarracksScene, panel: Control, sala: SalaKarczmy, p: Dicti
 	im.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gv.add_child(im)
 	gv.add_child(Gk.tekst(str(def.get("tytul", def.get("profesja", ""))), 15, Gk.SZKARLAT_J))
-	gv.add_child(Gk.tekst("Poziom %d" % (Game.poziom(id) if gosc else 1), 15, Gk.TEKST, false))
+	var ow := oddzial(id, 20.0)
+	if ow != null:
+		gv.add_child(ow)
+	gv.add_child(Gk.tekst("Poziom %d%s" % [Game.poziom(id) if gosc else 1, "  ·  może dowodzić" if Rozkaz.uprawniony(id) else ""], 15, Gk.TEKST, false))
 	gora.add_child(gv)
 	var x := Gk.przycisk("×", func(): _zamknij_panel(panel, sala, p), false, 34.0, 34.0)
 	x.name = "btn_zamknij_panel"
@@ -104,14 +125,16 @@ static func _panel(k: BarracksScene, panel: Control, sala: SalaKarczmy, p: Dicti
 		x.add_theme_stylebox_override(st, sb)
 	gora.add_child(x)
 	v.add_child(gora)
-	var rodzaj := "najemnik" if not gosc else ("ranny" if Game.ranny(id) else "gosc")
+	var rodzaj := "najemnik" if not gosc else ("ranny" if Game.ranny(id) or Game.polegly(id) else "gosc")
 	var kw := Gk.pergamin("„%s”" % Karczma.kwestia(id, rodzaj), 16)
 	kw.name = "wypowiedz"
 	v.add_child(kw)
 	if gosc:
 		var o := Gk.hb(8)
 		o.add_child(Gk.odznaka("W Szkarłatnej Gwardii", Gk.ZIELEN))
-		if Game.ranny(id):
+		if Game.polegly(id):
+			o.add_child(Gk.odznaka("W lazarecie", Gk.SZKARLAT_J))
+		elif Game.ranny(id):
 			o.add_child(Gk.odznaka("Ranny", Gk.SZKARLAT_J))
 		v.add_child(o)
 	else:
@@ -121,6 +144,14 @@ static func _panel(k: BarracksScene, panel: Control, sala: SalaKarczmy, p: Dicti
 		ch.add_child(Gk.waluta("korona", "%d koron" % koszt, Gk.ZLOTO_J if brak <= 0 else Gk.PRZYG, 19))
 		ch.add_child(Gk.tekst("stać cię" if brak <= 0 else "brakuje %d" % brak, 15, Gk.ZIELEN if brak <= 0 else Gk.SZKARLAT_J, false))
 		v.add_child(ch)
+		if warunek(id) != "":
+			var wa := Gk.tekst(warunek(id), 15, Gk.SZKARLAT_J)
+			wa.name = "warunek_werbunku"
+			v.add_child(wa)
+	if id == "mortimer":
+		var bz := Gk.przycisk("Zagraj w kości", func(): k.idz("kosci"), false, 0.0, 40.0, "korona")
+		bz.name = "btn_zagraj"
+		v.add_child(bz)
 	var ph := Gk.hb(8)
 	var bk := Gk.przycisk("Karta postaci", func(): k.idz("bohater" if gosc else "najemnik", {"id": id}), gosc, 0.0, 44.0)
 	bk.name = "btn_karta_postaci"
@@ -164,10 +195,14 @@ static func _werbuj(k: BarracksScene, panel: Control, sala: SalaKarczmy, p: Dict
 		Audio.play("ui_odmowa")
 		return
 	_zamknij_panel(panel, sala, p)
-	p["rozstawienie"].erase(id)
+	var zostaje: bool = Karczma.dane().get("zawsze", []).has(id)
+	if zostaje:
+		p["rozstawienie"][id]["gosc"] = true
+	else:
+		p["rozstawienie"].erase(id)
 	k.odswiez_korony()
 	Audio.play("coin")
-	sala.toast(id, Karczma.kwestia(id, "zwerbowany"))
+	sala.toast(id, Karczma.kwestia(id, "zwerbowany"), zostaje)
 	var bl := k.znajdz("btn_lista")
 	if bl != null:
 		bl.text = "Lista najemników  (%d)" % do_wynajecia().size()
@@ -232,6 +267,11 @@ static func _lista(k: BarracksScene, c: Control, p: Dictionary) -> void:
 		for r in def.get("role", []):
 			role.add_child(Gk.odznaka(str(r)))
 		w.add_child(role)
+		var ow := oddzial(id, 20.0)
+		if ow != null:
+			w.add_child(ow)
+		if warunek(id) != "":
+			w.add_child(Gk.tekst(warunek(id), 14, Gk.SZKARLAT_J))
 		var cena := Gk.hb(10)
 		cena.add_child(Gk.waluta("korona", "%d koron" % koszt, Gk.ZLOTO_J if stac else Gk.PRZYG, 18))
 		cena.add_child(Gk.tekst("stać cię" if stac else "brakuje %d" % (koszt - int(Game.state["korony"])), 15, Gk.ZIELEN if stac else Gk.SZKARLAT_J, false))

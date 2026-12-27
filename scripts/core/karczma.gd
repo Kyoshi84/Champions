@@ -7,6 +7,8 @@ static func dane() -> Dictionary:
 	return Data.karczma
 
 static func moze_byc_gosciem(id: String) -> bool:
+	if dane().get("zawsze", []).has(id):
+		return Game.ma(id)
 	return Game.ma(id) and not Game.polegly(id) and Game.hp_proc(id) >= float(dane().get("gosc_min_hp", 0.5))
 
 ## Rozstawienie na jedną wizytę: id -> {"x", "y", "lewo", "gosc"}. Stali bywalcy mają swoje miejsca, reszta losowe wolne.
@@ -21,7 +23,7 @@ static func rozstaw(rng: RandomNumberGenerator) -> Dictionary:
 	var goscie: Array = []
 	for id in Game.state["bohaterowie"]:
 		if moze_byc_gosciem(str(id)):
-			if dane().get("bywalcy", []).has(id):
+			if dane().get("bywalcy", []).has(id) or dane().get("zawsze", []).has(id):
 				kto.append([str(id), true])
 			else:
 				goscie.append(str(id))

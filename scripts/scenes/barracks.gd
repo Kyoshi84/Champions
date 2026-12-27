@@ -15,7 +15,7 @@ extends Control
 
 const EKRANY := {
 	"hub": "Carroburg", "koszary": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
-	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji",
+	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji", "dowodca": "Wybór dowódcy drużyny",
 	"tawerna": "Karczma „Tłusty Prosiak”", "kosci": "Kościany poker – stół hazardzisty", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
 	"arena": "Arena", "formacja_areny": "Drużyna areny"}
 
@@ -157,6 +157,7 @@ func _buduj() -> void:
 		"arena": KArena.buduj(self, _tresc, p)
 		"misje": KMisje.buduj(self, _tresc, p)
 		"misja": KMisja.buduj(self, _tresc, p)
+		"dowodca": KDowodca.buduj(self, _tresc, p)
 		"tawerna": KTawerna.buduj(self, _tresc, p)
 		"najemnik": KTawerna.najemnik(self, _tresc, p)
 		"kosci": StolKosci.buduj(self, _tresc, p)

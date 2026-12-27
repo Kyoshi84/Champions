@@ -1,0 +1,80 @@
+{
+  "_opis": "Rozkazy dowódców (aury dowódcze). 'dowodcy' = zamknięta lista uprawnionych bohaterów; każdy musi mieć w heroes.json dowodca = true i rozkaz = id. Rozkaz działa tylko dla bohatera wybranego przed misją jako dowódca, na całą drużynę niezależnie od pól, dopóki on żyje. stopnie[].poziom = wymagany poziom dowódcy (automatycznie, bez kosztu; CP nie zmienia wartości ani zasięgu). premie[].grupa: 'oddzial' = członkowie oddziału Rozkazu (także sam dowódca), 'pozostali' = reszta drużyny, 'misja' = premia ekonomiczna liczona raz dla drużyny. Efekty jak w aurach (obrazenia, redukcja, szybkosc), a w grupie 'misja': korony (ułamek). Limit redukcji 75% wspólny ze zwykłymi aurami (Formation.przelicz_aury).",
+  "dowodcy": ["ivo", "mortimer", "ciern"],
+  "bez_dowodcy": "Bez dowódcy – drużyna nie otrzymuje premii dowódczych.",
+  "zasada": "Rozkaz działa wyłącznie wtedy, gdy bohater został wybrany jako dowódca drużyny.",
+  "rozkazy": {
+    "rozkaz_kapitana": {
+      "dowodca": "ivo",
+      "nazwa": "Rozkaz Kapitana",
+      "ikona": "rozkaz_miecz",
+      "oddzial": "szkarlatna_gwardia",
+      "charakter": "Uniwersalny dowódca ofensywny: najmocniej wspiera Gwardię, ale wzmacnia też resztę drużyny.",
+      "opis": "Pod sztandarem Carroburga! Niech każdy cios przypomina naszym wrogom, z kim przyszło im się mierzyć!",
+      "aktywacja": "wybrany_dowodca",
+      "dezaktywacja": "smierc_dowodcy",
+      "stopnie": [
+        {
+          "poziom": 1,
+          "premie": [
+            {"grupa": "oddzial", "efekty": {"obrazenia": 0.12, "redukcja": 0.08}},
+            {"grupa": "pozostali", "efekty": {"obrazenia": 0.05}}
+          ]
+        },
+        {
+          "poziom": 8,
+          "premie": [
+            {"grupa": "oddzial", "efekty": {"obrazenia": 0.16, "redukcja": 0.11}},
+            {"grupa": "pozostali", "efekty": {"obrazenia": 0.07}}
+          ]
+        },
+        {
+          "poziom": 15,
+          "premie": [
+            {"grupa": "oddzial", "efekty": {"obrazenia": 0.2, "redukcja": 0.15, "szybkosc": 0.1}},
+            {"grupa": "pozostali", "efekty": {"obrazenia": 0.1}}
+          ]
+        }
+      ]
+    },
+    "trzymac_szereg": {
+      "dowodca": "mortimer",
+      "nazwa": "Trzymać szereg!",
+      "ikona": "rozkaz_tarcza",
+      "oddzial": "szkarlatna_gwardia",
+      "charakter": "Dowódca defensywny: utrzymuje formację, chroni Gwardzistów i pilnuje, żeby wyprawa się opłaciła.",
+      "opis": "Trzymać szereg! Żaden Gwardzista nie zostaje sam. A kiedy już skończymy, policzymy łupy!",
+      "aktywacja": "wybrany_dowodca",
+      "dezaktywacja": "smierc_dowodcy",
+      "stopnie": [
+        {
+          "poziom": 1,
+          "premie": [{"grupa": "oddzial", "efekty": {"redukcja": 0.1, "obrazenia": 0.06}}, {"grupa": "misja", "efekty": {"korony": 0.1}}]
+        },
+        {
+          "poziom": 8,
+          "premie": [{"grupa": "oddzial", "efekty": {"redukcja": 0.14, "obrazenia": 0.08}}, {"grupa": "misja", "efekty": {"korony": 0.15}}]
+        },
+        {
+          "poziom": 15,
+          "premie": [{"grupa": "oddzial", "efekty": {"redukcja": 0.18, "obrazenia": 0.1}}, {"grupa": "misja", "efekty": {"korony": 0.2}}]
+        }
+      ]
+    },
+    "znak_smoczego_cechu": {
+      "dowodca": "ciern",
+      "nazwa": "Znak Smoczego Cechu",
+      "ikona": "rozkaz_strzala",
+      "oddzial": "smoczy_cech",
+      "charakter": "Wyspecjalizowany dowódca Smoczego Cechu: duża ofensywa, ale tylko dla własnego oddziału.",
+      "opis": "Pod znakiem Smoka! Celnie, szybko i bez zbędnych słów!",
+      "aktywacja": "wybrany_dowodca",
+      "dezaktywacja": "smierc_dowodcy",
+      "stopnie": [
+        {"poziom": 1, "premie": [{"grupa": "oddzial", "efekty": {"obrazenia": 0.12, "szybkosc": 0.05}}]},
+        {"poziom": 8, "premie": [{"grupa": "oddzial", "efekty": {"obrazenia": 0.15, "szybkosc": 0.08}}]},
+        {"poziom": 15, "premie": [{"grupa": "oddzial", "efekty": {"obrazenia": 0.18, "szybkosc": 0.1}}]}
+      ]
+    }
+  }
+}
