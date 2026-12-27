@@ -31,7 +31,8 @@ static func frames(folder: String, anim: String, dir: String) -> Array:
 static var _animacje: Dictionary = {}     # "folder|kierunek" -> {anim: klatki}
 static var _meta: Dictionary = {}
 
-const ANIMACJE := ["idle", "walk", "attack", "hurt", "death", "catch", "attack_heavy", "ultimate"]
+## attack_2 = drugi zwykły cios (na przemian z attack), attack_heavy / ultimate = własne klipy umiejętności, order = gest Rozkazu
+const ANIMACJE := ["idle", "walk", "attack", "attack_2", "attack_heavy", "ultimate", "order", "hurt", "death", "catch"]
 
 ## Wszystkie animacje postaci naraz. Wynik zostaje w pamięci - kolejny taki sam wróg nie szuka plików od nowa.
 static func animacje(folder: String, dir: String) -> Dictionary:

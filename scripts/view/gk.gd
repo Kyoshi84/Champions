@@ -413,7 +413,7 @@ static func portret_z(def: Dictionary, rozmiar: Vector2, stan: String = "", cala
 	var obraz := Control.new()
 	obraz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	obraz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	obraz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	obraz.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS     # duży portret w małej ramce bez ziarna (gdy import ma mipmapy)
 	if stan == "polegly":
 		var m := ShaderMaterial.new()
 		m.shader = _shader_szary()
@@ -486,7 +486,7 @@ static func sylwetka(hero_id: String, rozmiar: Vector2, stan: String = "") -> Co
 	c.custom_minimum_size = rozmiar
 	c.clip_contents = true
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
+	c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if stan == "polegly":
 		var m := ShaderMaterial.new()
 		m.shader = _shader_szary()

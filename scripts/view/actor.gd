@@ -12,6 +12,9 @@ var boss: bool = false
 var anims: Dictionary = {}
 var fps: Dictionary = {}
 var czasy: Dictionary = {}           # anim -> czasy klatek w ms (sprite.json "czasy"); ma pierwszeństwo przed fps
+var trafienie: Dictionary = {}       # sprite.json "trafienie": anim -> indeks klatki trafienia; dalsze klatki to wyhamowanie
+var cialo_x: float = 0.0             # sprite.json "cialo_x": środek leżącego ciała względem stóp (bez pola: upadek na plecy, w tył)
+var _nr_ciosu: int = 0               # zwykłe ciosy na przemian: attack, attack_2
 var _piv: Vector2 = Vector2.ZERO
 var w_lewo: bool = false
 var patrzy_zachod: bool = false      # sprite.json "patrzy": "west" - rysunek zwrócony w lewo, odbicie odwrotne
@@ -69,6 +72,8 @@ func setup(folder_: String, dir_: String, placeholder: Dictionary, nazwa: String
 	var meta := Art.sprite_meta(folder)
 	fps = meta.get("fps", {})
 	czasy = meta.get("czasy", {})
+	trafienie = meta.get("trafienie", {})
+	cialo_x = float(meta.get("cialo_x", -wys * 0.42))
 	patrzy_zachod = str(meta.get("patrzy", "east")) == "west"
 	anims = Art.animacje(folder, dir)
 	for a in czasy:
@@ -122,18 +127,36 @@ func _dlugosc_petli(a: String) -> float:
 ## Ile trwa cios (s, przy tempie ×1). klip = "attack" albo własna animacja umiejętności (pole "animacja" w heroes.json).
 func czas_ciosu(klip: String = "attack") -> float:
 	var t := czas_animacji(klip)
+	if t > 0.0 and trafienie.has(klip):      # klip z wyhamowaniem: dłuższy, ale do trafienia tak samo szybko
+		return clampf(t, 0.36, 1.0)
 	return clampf(t, 0.36, 0.55 if klip == "attack" else 0.8) if t > 0.0 else 0.42
 
-## Trwa zwykły cios, cios specjalny albo Ultimate - chód i spoczynek ich nie przerywają.
-func w_ciosie() -> bool:
-	return anim in ["attack", "attack_heavy", "ultimate"]
+const CIOSY := ["attack", "attack_2", "attack_heavy", "ultimate", "order"]
 
-## W którym momencie ciosu (0..1) pada trafienie albo wylatuje pocisk: początek ostatniej klatki (docs: „ostatnia = trafienie”).
+## Trwa zwykły cios, cios specjalny, Ultimate albo gest Rozkazu - chód i spoczynek ich nie przerywają.
+func w_ciosie() -> bool:
+	return anim in CIOSY
+
+## Klip następnego zwykłego ciosu. Bohater z drugim ciosem uderza na przemian; cios specjalny zaczyna serię od nowa.
+func nastepny_cios() -> String:
+	var klip := "attack_2" if _nr_ciosu % 2 == 1 and ma_klatki("attack_2") else "attack"
+	_nr_ciosu += 1
+	return klip
+
+func nowa_seria() -> void:
+	_nr_ciosu = 0
+
+## Klatka, w której cios trafia: pole "trafienie" w sprite.json, a bez niego ostatnia (docs: „ostatnia = trafienie”).
+func klatka_trafienia(klip: String = "attack") -> int:
+	var n := (anims.get(klip, []) as Array).size()
+	return clampi(int(trafienie.get(klip, n - 1)), 1, maxi(n - 1, 1))
+
+## W którym momencie ciosu (0..1) pada trafienie albo wylatuje pocisk: początek klatki trafienia.
 func moment_trafienia(klip: String = "attack") -> float:
 	if not ma_klatki(klip):
 		return 0.5
 	if _progi.has(klip) and _progi[klip].size() > 1:
-		return _progi[klip][-2] / _progi[klip][-1]
+		return _progi[klip][klatka_trafienia(klip) - 1] / _progi[klip][-1]
 	var n := (anims[klip] as Array).size()
 	return float(n - 1) / n
 
@@ -308,6 +331,7 @@ func _nowy_tween() -> Tween:
 
 const DOSKOK_S := 0.17
 const POWROT_S := 0.15
+const PO_TRAFIENIU_S := 0.17         # tyle bohater stoi przy wrogu po trafieniu; reszta wyhamowania gra w odskoku
 
 ## Wizualizacja ataku wręcz: susem do celu, cios po wylądowaniu, powrót na pole. Zasad walki nie zmienia.
 ## Zamach zaczyna się w locie, więc trafienie wypada tuż po wylądowaniu. Zwraca czas do trafienia (s).
@@ -324,7 +348,8 @@ func doskok(cel: Vector2, dom: Vector2, klip: String = "attack") -> float:
 	tw.tween_property(self, "position", cel, DOSKOK_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_method(_ustaw_wznios.bind(26.0), 0.0, 1.0, DOSKOK_S * k)
 	tw.parallel().tween_callback(play.bind(klip, false, cios)).set_delay(start * k)
-	tw.tween_interval(maxf(start + cios - DOSKOK_S, 0.05) * k)
+	var odskok := minf(start + cios, do_trafienia + PO_TRAFIENIU_S) if trafienie.has(klip) else start + cios
+	tw.tween_interval(maxf(odskok - DOSKOK_S, 0.05) * k)
 	tw.tween_property(self, "position", dom, POWROT_S * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	tw.parallel().tween_method(_ustaw_wznios.bind(16.0), 0.0, 1.0, POWROT_S * k)
 	tw.tween_callback(func():

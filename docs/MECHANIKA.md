@@ -364,3 +364,13 @@ Ultimate „Wszystko na jedną kartę” to `salwa_wszystkich` z polem `rodzaj: 
 
 Animacje: rig w PixelWright (projekt „Porucznik Mortimer”), klatki renderuje `python3 tools/rig_bohatera.py --zapisz mortimer`
 z tych samych póz (`tools/rig_bohatera.json`, części `tools/rig/mortimer_czesci.png`). Rysunek bazowy jest odbity w poziomie: bohaterowie patrzą na wroga w prawo.
+
+## Ivo: seria ciosów i klatki
+
+Pełna analiza: `docs/ANALIZA_IVO.md`. Klatki renderuje `python3 tools/rig_ivo.py --zapisz` z rigu `tools/rig/ivo.json` (te same pozy co
+w PixelWright, projekt „Kapitan Ivo Eggert”).
+
+Klipy, które rozumie gra (`Art.ANIMACJE`): `idle`, `walk`, `attack`, `attack_2` (drugi zwykły cios, na przemian z `attack`), `attack_heavy`
+i `ultimate` (wskazane polem `animacja` umiejętności), `order` (gest dowódcy na początku planszy), `hurt`, `death`, `catch`.
+Po ciosie specjalnym seria wraca do `attack`. W `sprite.json` pole `trafienie` podaje indeks klatki trafienia; bez niego trafia ostatnia.
+Klatki po trafieniu to wyhamowanie i grają także w odskoku. `cialo_x` przesuwa kałużę krwi pod postać, która pada w przód.

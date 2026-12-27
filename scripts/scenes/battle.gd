@@ -231,7 +231,12 @@ func _pokaz_rozkaz() -> void:
 		panel_rozkazu.visible = d != null
 	if d == null:
 		return
-	aktorzy[d.uid].ustaw_sztandar(true)      # „Spróbuj ponownie” stawia dowódcę na nogi razem z drużyną
+	var dow: Actor = aktorzy[d.uid]
+	dow.ustaw_sztandar(true)      # „Spróbuj ponownie” stawia dowódcę na nogi razem z drużyną
+	if dow.ma_klatki("order"):    # gest dowódcy, jeśli ma na niego klatki; w marszu na kolejną planszę dopiero po dojściu
+		_za(maxf(_scroll_t, 0.0), func():
+			if is_instance_valid(dow) and not dow.martwy and not dow.w_ciosie() and not dow.w_doskoku:
+				dow.play("order", false, dow.czas_animacji("order")))
 	Game.dowodca_polegl(false)
 	var kol := "furia" if d.oddzial == "szkarlatna_gwardia" else "tempo"
 	var i := 0
@@ -522,7 +527,7 @@ func _polegl(uid: int, a: Actor) -> void:
 	Audio.play("death", 0.8)
 	var kal := Fx.Kaluza.new()
 	kal.dl = a.wys * 0.55
-	kal.position = a.position + Vector2(-a.wys * 0.42, 4.0)
+	kal.position = a.position + Vector2(a.cialo_x, 4.0)
 	kal.set_process(false)
 	podloze.add_child(kal)
 	polegli.append([a, kal])
@@ -667,16 +672,21 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 	var um := _umiejetnosc(atakujacy, str(ev.get("umiejetnosc", "")))
 	if atakujacy != null and not w_lewo:
 		vfx.puls_aury(atakujacy, heroes, dom)
+	# klip ciosu: własny umiejętności (Super Cios), a zwykłe ciosy na przemian - seria zaczyna się od nowa po ciosie specjalnym
+	var klip := str(um.get("animacja", ""))
+	if klip != "" and od.ma_klatki(klip):
+		od.nowa_seria()
+	else:
+		klip = od.nastepny_cios() if wrecz else "attack"
 	if wrecz and id_od < 1000 and a != null and not od.w_doskoku:
 		# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
 		var przy := a.position + Vector2(-52, 2)
 		Fx.smuga(self, od.position + Vector2(0, -od.wys * 0.5), przy + Vector2(0, -od.wys * 0.5))
-		var klip := str(um.get("animacja", ""))
-		trafi = od.doskok(przy, dom[id_od], klip if klip != "" and od.ma_klatki(klip) else "attack")
+		trafi = od.doskok(przy, dom[id_od], klip)
 	else:
-		var cios := od.czas_ciosu()
-		od.play("attack", false, cios)
-		trafi = cios * od.moment_trafienia() * k + (Actor.SKOK_S * k if od.w_skoku else 0.0)
+		var cios := od.czas_ciosu(klip)
+		od.play(klip, false, cios)
+		trafi = cios * od.moment_trafienia(klip) * k + (Actor.SKOK_S * k if od.w_skoku else 0.0)
 	if a != null and wrecz:
 		_za(maxf(0.0, trafi - 0.15 * k), func(): Audio.play(dz[0]))          # świst ostrza tuż przed klatką trafienia
 		_za(trafi, func():

@@ -145,13 +145,15 @@ assets/.../sprite.json      { "canvas": [szer, wys], "pivot": [x_stóp, y_stóp]
 ```
 
 Wszystkie klatki jednej postaci mają ten sam rozmiar płótna (`canvas`), a `pivot` to punkt stóp na tym płótnie.
-`fps = 0` przy `attack` oznacza: klatki rozłożone na czas ciosu (0,4 s), ostatnia = trafienie.
+`fps = 0` przy `attack` oznacza: klatki rozłożone na czas ciosu (0,4 s), ostatnia = trafienie. Czasy klatek w ms podaje pole `czasy`,
+a pole `trafienie` (np. `{ "attack": 3 }`) wskazuje klatkę trafienia, gdy po niej jest jeszcze wyhamowanie.
 Animacje: `idle`, `walk`, `attack`, `hurt`, `death`. Obowiązkowa jest tylko `idle` — brakujące animacje gra zastępuje.
 
 | Postać | Folder | Wysokość postaci | Płótno (propozycja) | Stan obecny |
 |---|---|---|---|---|
 | Borubar | `assets/characters/borubar` | ok. 105 px + beczka | 128×160 | 1 poza (z Hufduhofu). Potrzebne: `idle` 2 kl., `walk` 6–8 kl. (bieg z beczką na plecach), `attack` 3 kl. (cios beczką), `hurt`, `death` |
-| Ivo, Modraszka | `assets/characters/ivo`, `.../modraszka` | ok. 120 px | bez zmian | są animacje z Hufduhofu (kierunek east) |
+| Ivo | `assets/characters/ivo` | 118 px | 256×216 | komplet, 64 klatki (PixelWright „Kapitan Ivo Eggert”, `docs/ANALIZA_IVO.md`) |
+| Modraszka | `assets/characters/modraszka` | ok. 120 px | bez zmian | są animacje z Hufduhofu (kierunek east) |
 | Gerda von Zola | `assets/characters/ursa` | ok. 120 px | 96×128 | tylko `idle` |
 | Szczur | `assets/enemies/skaven_spear` | ok. 60 px | 96×112 | jest komplet (west) |
 | Szczur Strzelec | `assets/enemies/skaven_slinger` | ok. 60 px | 96×112 | jest komplet |
