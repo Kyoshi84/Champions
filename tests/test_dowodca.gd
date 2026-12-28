@@ -227,7 +227,7 @@ func test_17_stary_i_uszkodzony_zapis():
 		assert_eq(Game.dowodca(), "")
 		assert_eq(Game.state["dowodca"]["misja"], {})
 
-func test_arena_i_prolog_bez_dowodcy():
+func test_wybor_z_misji_nie_dziala_na_arenie_ani_w_prologu():
 	_szyk(["ivo", "pia"])
 	Game.wybierz_dowodce("ivo")
 	Game.arena_auto()

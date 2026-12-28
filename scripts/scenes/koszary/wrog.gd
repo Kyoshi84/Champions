@@ -42,7 +42,7 @@ static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
 	prawa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(Gk.przewijany(prawa))
 
-	var s0 := KKarta.sekcja(str(def.get("nazwa", id)), 6)
+	var s0 := KKarta.sekcja(str(p.get("nazwa", def.get("nazwa", id))), 6)
 	if bool(def.get("boss", false)):
 		s0[1].add_child(Gk.gruby("Boss", 16, Gk.SZKARLAT_J))
 	s0[1].add_child(Gk.tekst(str(def.get("opis", "Brak opisu.")), 16))

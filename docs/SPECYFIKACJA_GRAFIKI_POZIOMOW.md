@@ -177,6 +177,7 @@ Pociski (`assets/fx/`): `arrow.png` 30×7, `fireball.png` 24×24, `magic_bolt.pn
 |---|---|---|---|
 | Piwnice Carroburga | `assets/levels/piwnice` | `tlo.png` (0), `daleko.png` (0,15), `sciana.png` (0,6), `podloga.png` (1,0) | `przod.png` (1,4) |
 | Trakt do Hufduhofu | `assets/levels/trakt` | `niebo.png` (0), `daleko.png` (0,15), `las.png` (0,5), `droga.png` (1,0) | `przod.png` (1,4) |
+| Arena (nieruchoma) | `assets/levels/arena` | `niebo.png`, `ziemia.png`, `mury.png` (wszystkie 0; styk muru z ziemią na y = 318) | `przod.png` (0) |
 | Odbicie Hufduhofu | `assets/levels/hufduhof` | te same pliki co w prologu | — |
 
 Rozmiary i strefy jak w rozdziale 3 (horyzont y = 300, pas walki y 320–640).

@@ -143,13 +143,26 @@ static func bohater(id: String, poziom: int, spec_id: String, ekwipunek: Diction
 		u.ult = ults[0]
 	return u
 
-static func wrog(id: String, skala_hp: float, skala_obr: float) -> CUnit:
+## poziom i nadpisz: tylko drużyny areny. Każdy poziom ponad pierwszy dodaje HP i obrażenia (arena.json "wzrost_wroga");
+## nadpisz zmienia pola wroga na tę drużynę (np. nazwa, zachowanie), a data/enemies.json zostaje bez zmian.
+static func wrog(id: String, skala_hp: float, skala_obr: float, poziom: int = 1, nadpisz: Dictionary = {}) -> CUnit:
 	var def := Data.enemy(id)
+	if not nadpisz.is_empty():
+		def = def.duplicate()
+		def.merge(nadpisz, true)
+		skala_hp *= float(nadpisz.get("skala_hp", 1.0))
+		skala_obr *= float(nadpisz.get("skala_obrazen", 1.0))
+	if poziom > 1:
+		var wz: Dictionary = Data.arena.get("wzrost_wroga", {})
+		skala_hp *= 1.0 + float(wz.get("hp", 0.0)) * (poziom - 1)
+		skala_obr *= 1.0 + float(wz.get("obrazenia", 0.0)) * (poziom - 1)
 	var u := CUnit.new()
 	u.id = id
 	u.nazwa = str(def.get("nazwa", id))
 	u.team = 1
 	u.def = def
+	u.poziom = poziom
+	u.oddzial = str(def.get("oddzial", ""))
 	u.cechy = def.get("profil", {}).duplicate(true)
 	u.atak = def.get("atak", {}).duplicate(true)
 	u.skills = def.get("umiejetnosci", []).duplicate(true)

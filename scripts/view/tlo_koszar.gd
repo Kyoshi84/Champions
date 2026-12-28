@@ -29,6 +29,9 @@ static func dla(ekran: String) -> TloKoszar:
 		if ResourceLoader.exists(KSklep.TLO):        # kram z kupcem: jasny, bo kupiec ma być dobrze widoczny
 			t.przyciemnienie = 0.12
 			t.kotwica_x = 0.0
+	elif ekran in ["arena", "arena_przygotowanie"]:
+		kandydaci = ["res://assets/levels/arena/mury.png", "res://assets/ui/koszary/tlo.png"]
+		t.przyciemnienie = 0.66
 	elif ekran in ["misje", "misja"]:
 		kandydaci = ["res://assets/ui/koszary/misje.png", "res://assets/levels/hufduhof/wies.png"]
 		t.przyciemnienie = 0.7

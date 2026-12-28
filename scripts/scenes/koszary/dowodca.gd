@@ -4,7 +4,9 @@ extends RefCounted
 ## Zasady i dane: Rozkaz (data/rozkazy.json), wybór i jego sprawdzanie: Game (dowodca, dowodca_powod, wybierz_dowodce, sprawdz_dowodce).
 
 ## Bohaterowie z szyku, którzy naprawdę wyruszą (polegli zostają w lazarecie).
-static func druzyna() -> Array:
+static func druzyna(kl: String = "formacja") -> Array:
+	if kl == "arena":
+		return Game.w_formacji(kl)
 	return Game.w_formacji().filter(func(id): return Game.ma(str(id)) and not Game.polegly(str(id)))
 
 static func funkcja(id: String) -> String:
@@ -16,8 +18,8 @@ static func przynaleznosc(id: String) -> String:
 	return "" if o.is_empty() else "%s  ·  %s" % [funkcja(id), str(o.get("nazwa", ""))]
 
 ## Kto korzysta z Rozkazu: "5 z Gwardii, 2 pozostałych".
-static func ilu(r: Dictionary) -> String:
-	var kto := Rozkaz.objeci(r, druzyna())
+static func ilu(r: Dictionary, kl: String = "formacja") -> String:
+	var kto := Rozkaz.objeci(r, druzyna(kl))
 	var t := "%d %s %s" % [kto["oddzial"].size(), "ze" if str(Rozkaz.oddzial(str(r["oddzial"])).get("dopelniacz", "")).begins_with("Sm") else "z", str(Rozkaz.oddzial(str(r["oddzial"])).get("dopelniacz", ""))]
 	if not kto["pozostali"].is_empty():
 		t += ", pozostali: %d" % kto["pozostali"].size()
@@ -26,7 +28,7 @@ static func ilu(r: Dictionary) -> String:
 ## Wiersze premii Rozkazu: [nazwa grupy, premie, kolor].
 static func wiersze(r: Dictionary) -> Array:
 	var out: Array = []
-	for g in [["oddzial", Gk.TEKST], ["pozostali", Gk.PRZYG], ["misja", Gk.ZLOTO_J]]:
+	for g in [["oddzial", Gk.TEKST], ["podwladni", Gk.TEKST], ["pozostali", Gk.PRZYG], ["misja", Gk.ZLOTO_J]]:
 		var o := Rozkaz.opis_grupy(r, g[0])
 		if o != "":
 			out.append([Rozkaz.nazwa_grupy(r, g[0]), o, g[1]])
@@ -38,7 +40,7 @@ static func imie_z_funkcja(id: String) -> String:
 	return "%s %s" % [f, imie] if f in ["Kapitan", "Porucznik"] else imie
 
 # ---------------------------------------------------------------- sekcja na ekranie misji
-static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Control) -> Control:
+static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Control, kl: String = "formacja") -> Control:
 	var v := Gk.vb(6)
 	v.name = "dowodca"
 	var ng := Gk.hb(12)
@@ -47,7 +49,7 @@ static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Contr
 	ng.add_child(nn)
 	ng.add_child(info)
 	v.add_child(ng)
-	var id := Game.dowodca_misji(adv)
+	var id := Game.dowodca_misji(adv, kl)
 	var r := Rozkaz.aktywny(id, Game.poziom(id)) if id != "" else {}
 	var ram := Gk.rama(9.0)
 	ram.custom_minimum_size = Vector2(0, 132)          # ta sama wysokość z dowódcą i bez
@@ -64,7 +66,7 @@ static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Contr
 		t.name = "bez_dowodcy"
 		s.add_child(t)
 	else:
-		h.add_child(Gk.portret(id, Vector2(92, 92), Gk.stan_bohatera(id)))
+		h.add_child(Gk.portret(id, Vector2(92, 92), "" if kl == "arena" else Gk.stan_bohatera(id)))
 		var g := Gk.hb(8)
 		g.add_child(Gk.tytul(imie_z_funkcja(id), 22))
 		g.add_child(Gk.znak_oddzialu(str(r["oddzial"]), 24.0))
@@ -75,7 +77,7 @@ static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Contr
 		s.add_child(g2)
 		for w in wiersze(r):
 			s.add_child(Gk.tekst("%s: %s" % [w[0], w[1]], 14, w[2], false))
-		var il := Gk.tekst("Korzysta: " + ilu(r), 14, Gk.ZIELEN, false)
+		var il := Gk.tekst("Korzysta: " + ilu(r, kl), 14, Gk.ZIELEN, false)
 		il.name = "ilu_objetych"
 		s.add_child(il)
 	h.add_child(s)
@@ -85,7 +87,7 @@ static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Contr
 		u.name = "dowodca_info"
 		s.add_child(u)
 	var wymuszona: bool = not adv.get("druzyna_wymuszona", []).is_empty()
-	var b := Gk.przycisk("Zmień dowódcę", func(): k.idz("dowodca", {"misja": str(p.get("id", ""))}), false, 176.0, 46.0, "sztandar")
+	var b := Gk.przycisk("Zmień dowódcę", func(): k.idz("dowodca", {"misja": str(p.get("id", "")), "tryb": kl}), false, 176.0, 46.0, "sztandar")
 	b.name = "btn_dowodca"
 	b.disabled = wymuszona
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -95,24 +97,25 @@ static func sekcja(k: BarracksScene, p: Dictionary, adv: Dictionary, info: Contr
 
 # ---------------------------------------------------------------- ekran wyboru
 static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
+	var kl := str(p.get("tryb", "formacja"))
 	var adv := Data.adventure(str(p.get("misja", "")))
 	var v: VBoxContainer = k.pelny(Gk.vb(8), c)
-	v.add_child(Gk.pergamin("Rozkaz działa na całą drużynę, bez względu na pola w szyku, i obowiązuje do końca misji. Jeśli dowódca polegnie, Rozkaz gaśnie, a nikt nie przejmuje dowodzenia.", 16))
+	v.add_child(Gk.pergamin("Rozkaz działa na całą drużynę, bez względu na pola w szyku, i obowiązuje do końca walki. Jeśli dowódca polegnie, Rozkaz gaśnie, a nikt nie przejmuje dowodzenia.", 16))
 	var h := Gk.hb(10)
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(h)
-	h.add_child(_karta(k, "", adv))
+	h.add_child(_karta(k, "", adv, kl))
 	for id in Rozkaz.dowodcy():
-		h.add_child(_karta(k, str(id), adv))
+		h.add_child(_karta(k, str(id), adv, kl))
 
-static func _karta(k: BarracksScene, id: String, adv: Dictionary) -> Control:
-	var wybrany := Game.dowodca_misji(adv) == id
-	var powod := "" if id == "" else Game.dowodca_powod(id, adv)
+static func _karta(k: BarracksScene, id: String, adv: Dictionary, kl: String) -> Control:
+	var wybrany := Game.dowodca_misji(adv, kl) == id
+	var powod := "" if id == "" else Game.dowodca_powod(id, adv, kl)
 	var karta := Gk.karta(func():
 		if powod != "":
 			Audio.play("ui_odmowa")
 			return
-		Game.wybierz_dowodce(id)
+		Game.wybierz_dowodce(id, kl)
 		Audio.play("ui_ustaw")
 		k.wroc(), wybrany, 12.0)
 	var pan: PanelContainer = karta[0]
@@ -134,7 +137,7 @@ static func _karta(k: BarracksScene, id: String, adv: Dictionary) -> Control:
 		_srodek(v, Gk.tekst("Zwykłe umiejętności, talenty i aury bohaterów działają jak dotąd.", 15, Gk.PRZYG))
 	else:
 		var r := Rozkaz.aktywny(id, Game.poziom(id) if Game.ma(id) else 1)
-		srodek.add_child(Gk.portret(id, Vector2(176, 150), "polegly" if powod != "" else Gk.stan_bohatera(id)))
+		srodek.add_child(Gk.portret(id, Vector2(176, 150), "polegly" if powod != "" else ("" if kl == "arena" else Gk.stan_bohatera(id))))
 		_srodek(v, Gk.tytul(str(Data.hero(id).get("imie", id)), 24, Gk.ZLOTO_J if powod == "" else Gk.PRZYG))
 		var g := Gk.hb(7)
 		g.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -154,7 +157,7 @@ static func _karta(k: BarracksScene, id: String, adv: Dictionary) -> Control:
 			v.add_child(l)
 		if Rozkaz.opis_grupy(r, "pozostali") == "":
 			v.add_child(Gk.tekst("Pozostali: bez premii", 15, Gk.PRZYG))
-		var il := Gk.tekst("Skorzysta w szyku: " + ilu(r), 15, Gk.ZIELEN)
+		var il := Gk.tekst("Skorzysta w szyku: " + ilu(r, kl), 15, Gk.ZIELEN)
 		il.name = "ilu_" + id
 		v.add_child(il)
 	var dol := Control.new()

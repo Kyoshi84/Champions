@@ -330,11 +330,11 @@ func test_klik_w_interfejs_nie_uzywa_wsparcia():
 	_klik(Vector2(640, 420))
 	assert_gt(b.sim.wsparcie_cd, 0.0, "klik w pole bitwy działa")
 
-func test_arena_bez_wsparcia():
+func test_arena_ma_wybrane_wsparcie():
 	var c := Combat.new()
-	c.setup([Progression.bohater("ivo", 1, "", {}, 2)], {"arena": true, "plansze": [{"fale": []}]}, 0, Data.difficulty("normal"), 1, 0.0, "uleczenie")
-	assert_true(c.wsparcie.is_empty())
-	assert_false(c.uzyj_wsparcia(c.heroes[0].x, c.heroes[0].y, c.heroes[0]))
+	c.setup([Progression.bohater("ivo", 1, "", {}, 2)], Game.arena_przygoda("choragiew_skavenow"), 0, Data.difficulty("normal"), 1, 0.0, "uleczenie")
+	assert_eq(str(c.wsparcie["id"]), "uleczenie")
+	assert_true(c.uzyj_wsparcia(c.heroes[0].x, c.heroes[0].y, c.heroes[0]))
 
 # ---------------------------------------------------------------- Odetta
 func test_podpowiedzi_odetty():

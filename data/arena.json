@@ -1,29 +1,51 @@
 {
-  "_opis": "Arena: potyczki 10 na 10. Gracz nie strzela, walczą tylko bohaterowie (Ultimate odpalają się same). Przeciwnicy to drabinka - kolejny odblokowuje się po pokonaniu poprzedniego. sklad: 10 pól jak w formacji gracza (0-4 przedni rząd, 5-9 tylny, tor = pole % 5), \"\" = puste pole. skala_hp / skala_obrazen pozwalają wystawić tę samą drużynę ponownie, ale silniejszą. wkrotce: true = szczebel widoczny, ale wyszarzony (do zaprojektowania). Nagroda pełna za pierwsze zwycięstwo, przy powtórce 'powtorka_mnoznik' koron i bez klejnotów.",
+  "_opis": "Arena: pojedynki dwóch drużyn. Obie startują przy swoich krawędziach i idą na siebie (Combat._ruch_areny), gracz ma Wsparcie Taktyczne i dowódcę, Ultimate odpalają się same. Nowa drużyna = nowy wpis w 'przeciwnicy', bez zmian w kodzie: id, nazwa, opis, trudnosc (1-5, tylko opis), poziom (wszystkich jednostek), poziomy (id -> poziom, wyjątki), sklad (10 pól jak w formacji gracza: 0-4 przedni rząd, 5-9 tylny, tor = pole % 5, '' = puste), jednostki (nadpisania pól z data/enemies.json tylko w tej drużynie, np. nazwa, zachowanie 'wsparcie' = trzyma się za wojownikami), dowodca (id jednostki ze składu), rozkaz (id z data/rozkazy.json -> rozkazy_przeciwnikow), grafika (portret na karcie; bez pola: grafika dowódcy), poziom_grafiki (plansza z data/levels_art.json), skala_hp / skala_obrazen. wkrotce: true = widoczna, ale niedostępna. Nagrody (nagroda_korony, nagroda_klejnoty) działają, ale czekają na akceptację zasad - dziś 0. zasieg: z jakiej odległości strzelają łucznicy i magowie [px]; predkosc_na_sz: marsz bohaterów [px/s] za punkt Sz; wzrost_wroga: ile daje każdy poziom jednostki ponad pierwszy.",
   "wymagani_bohaterowie": 10,
-  "front_x": 850,
-  "tyl_x": 990,
+  "start_front_x": 270,
+  "start_tyl_x": 120,
+  "predkosc_na_sz": 16.0,
+  "odstep_wsparcia": 130,
+  "zasieg": {"dystans": 520, "magia": 640},
+  "wzrost_wroga": {"hp": 0.1, "obrazenia": 0.06},
   "powtorka_mnoznik": 0.25,
   "ult_ladowanie_start": 0.5,
   "przeciwnicy": [
     {
-      "id": "szczurza_banda",
-      "nazwa": "Szczurza Banda z Kanałów",
-      "opis": "Pięciu szczurów z włóczniami w pierwszym rzędzie, za nimi trzech procarzy i dwóch magów spaczenia. Na arenie nie ma ucieczki - ani dla nich, ani dla was.",
+      "id": "choragiew_skavenow",
+      "nazwa": "Chorągiew Skavenów",
+      "opis": "Pięciu wojowników w pierwszym szeregu, za nimi procarze i magowie spaczenia, a w środku postrzępiona chorągiew klanu. Dopóki stoi, stado walczy ponad siły. Dosięgnijcie Sztandarowego, a reszta szybko straci rezon.",
+      "trudnosc": 2,
       "poziom": 1,
+      "skala_hp": 8.0,
+      "skala_obrazen": 1.9,
       "sklad": ["szczur", "szczur", "szczur", "szczur", "szczur",
-                "szczur_strzelec", "szczur_mag", "szczur_strzelec", "szczur_mag", "szczur_strzelec"],
-      "skala_hp": 1.0,
-      "skala_obrazen": 1.0,
-      "nagroda_korony": 150,
-      "nagroda_klejnoty": 5,
-      "poziom_grafiki": "piwnice"
+                "szczur_mag", "szczur_strzelec", "szczur_sztandarowy", "szczur_strzelec", "szczur_mag"],
+      "jednostki": {
+        "szczur": {"nazwa": "Szczur Wojownik"},
+        "szczur_sztandarowy": {"zachowanie": "wsparcie"}
+      },
+      "dowodca": "szczur_sztandarowy",
+      "rozkaz": "pod_sztandarem",
+      "poziom_grafiki": "arena"
     },
     {
-      "id": "przeciwnik_2",
-      "nazwa": "???",
-      "opis": "Kolejny przeciwnik jeszcze nie przybył na arenę.",
-      "wkrotce": true
+      "id": "furia_szczuro_ogra",
+      "nazwa": "Furia Szczuro-Ogra",
+      "opis": "Ten sam potwór, który rządził w piwnicach Carroburga, teraz prowadzi stado przed pełnymi trybunami. Stoi w środku pierwszej linii, a szczury wokół niego boją się go bardziej niż was. Świeża drużyna tu nie wygra: wróćcie silniejsi.",
+      "trudnosc": 5,
+      "poziom": 1,
+      "skala_hp": 8.0,
+      "skala_obrazen": 1.9,
+      "sklad": ["szczur", "szczur", "szczurzy_herszt", "szczur", "szczur",
+                "szczur_mag", "szczur_strzelec", "szczur", "szczur_strzelec", "szczur_mag"],
+      "jednostki": {
+        "szczur": {"nazwa": "Szczur Wojownik"},
+        "szczurzy_herszt": {"nazwa": "Szczuro-Ogr", "skala_hp": 0.5, "skala_obrazen": 0.8}
+      },
+      "dowodca": "szczurzy_herszt",
+      "rozkaz": "furia_stada",
+      "muzyka": "boss",
+      "poziom_grafiki": "arena"
     }
   ]
 }

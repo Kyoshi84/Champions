@@ -1,217 +1,240 @@
 class_name KArena
 extends RefCounted
-## 12. Arena: drabinka przeciwników (od dołu najłatwiejszy, wyżej coraz trudniejsi) i szczegóły wybranego szczebla:
-## skład drużyny przeciwnika w szyku 2x5, nagrody, rekord, przejście do drużyny areny i start potyczki.
+## 12. Arena: karty drużyn przeciwników (buduj) i przygotowanie pojedynku (przygotowanie) - obie formacje naprzeciwko siebie,
+## dowódca, szyk, wsparcie taktyczne i start. Wszystkie dane: data/arena.json; premie Rozkazów pokazujemy w całości.
 
-const STATUS := {"pokonany": ["Pokonany", Gk.ZIELEN], "dostepny": ["Dostępny", Gk.ZLOTO_J], "zablokowany": ["Zablokowany", Gk.PRZYG], "wkrotce": ["Wkrótce", Gk.PRZYG]}
+const TRUDNOSC := ["", "Łatwa", "Wymagająca", "Trudna", "Bardzo trudna", "Zabójcza"]
+const KADR_WROGA := Rect2(380, 190, 900, 460)
+const KADR_OBU := Rect2(0, 200, 1280, 470)
 
-static func domyslny() -> String:
-	var lista := Data.arena_lista()
-	for p in lista:
-		if Game.arena_status(str(p["id"])) == "dostepny":
-			return str(p["id"])
-	return str(lista[0]["id"]) if not lista.is_empty() else ""
+## Drużyna przeciwnika jako jednostki bojowe, dokładnie tak, jak wystawi ją walka (skala, poziomy, dowódca, Rozkaz).
+static func wrogowie(id: String) -> Array:
+	var c := Combat.new()
+	c.setup([], Game.arena_przygoda(id), 0, Data.difficulty("normal"), 1)
+	return c.enemies
 
-static func buduj(k: BarracksScene, c: Control, p: Dictionary) -> void:
+static func dowodca_wroga(units: Array) -> CUnit:
+	return Rozkaz.dowodzacy(units)
+
+# ---------------------------------------------------------------- lista drużyn
+static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 	var v: VBoxContainer = k.pelny(Gk.vb(10), c)
 	if not Game.arena_odblokowana():
-		var r := Gk.rama(12.0)
-		var rh := Gk.hb(14)
-		r.add_child(rh)
-		rh.add_child(Ikona.nowa("klodka", 44.0, Gk.ZLOTO))
-		var rv := Gk.vb(4)
-		rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		rv.add_child(Gk.tytul("Arena jest zamknięta", 24))
-		var ile: int = Game.state["bohaterowie"].size()
-		rv.add_child(Gk.tekst("Na arenę wychodzi się drużyną dziesięciu. Otworzy się, gdy w Gwardii będzie co najmniej %d bohaterów — teraz jest ich %d." % [Game.arena_wymagani(), ile], 16))
-		var pp := Gk.pasek_postepu(float(ile) / float(Game.arena_wymagani()), Gk.ZLOTO, 10.0)
-		rv.add_child(pp)
-		rh.add_child(rv)
-		var bt := Gk.przycisk("Karczma", func(): k.idz("tawerna"), true, 170.0, 48.0, "kufel")
-		bt.name = "btn_do_tawerny"
-		bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		rh.add_child(bt)
-		v.add_child(r)
-	var h := Gk.hb(14)
-	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(h)
-	var sel := str(p.get("sel", ""))
-	if Data.arena_przeciwnik(sel).is_empty():
-		sel = domyslny()
-		p["sel"] = sel
-
-	# ---- drabinka
-	var lewa := Gk.rama(12.0)
-	lewa.custom_minimum_size = Vector2(340, 0)
-	var lv := Gk.vb(8)
-	lewa.add_child(lv)
-	lv.add_child(Gk.naglowek("Drabinka", 20))
-	var lista := Gk.vb(0)
-	lista.alignment = BoxContainer.ALIGNMENT_END
-	lv.add_child(Gk.przewijany(lista))
-	var przeciwnicy := Data.arena_lista()
-	for i in range(przeciwnicy.size() - 1, -1, -1):          # od góry najtrudniejszy
-		var op: Dictionary = przeciwnicy[i]
-		var oid := str(op["id"])
-		var st := Game.arena_status(oid)
-		if i < przeciwnicy.size() - 1:
-			var sz := Control.new()
-			sz.custom_minimum_size = Vector2(0, 16)
-			var aktywny := st in ["pokonany"]
-			sz.draw.connect(func():
-				for x in [sz.size.x * 0.3, sz.size.x * 0.7]:
-					sz.draw_line(Vector2(x, 0), Vector2(x, sz.size.y), Gk.ZLOTO if aktywny else Color(0.3, 0.26, 0.22), 3.0))
-			lista.add_child(sz)
-		var karta := Gk.karta(func():
-			p["sel"] = oid
-			k.odswiez(), sel == oid, 10.0)
-		karta[1].name = "szczebel_" + oid
-		if st == "wkrotce":
-			karta[0].modulate = Color(0.6, 0.58, 0.56)
-		var kh := Gk.hb(10)
-		var nr := Gk.tytul(str(i + 1), 30, Gk.ZLOTO_J if st != "wkrotce" else Gk.PRZYG)
-		nr.custom_minimum_size = Vector2(30, 0)
-		nr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		kh.add_child(nr)
-		var kv := Gk.vb(2)
-		kv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var n := Gk.gruby(str(op.get("nazwa", oid)), 17, Gk.PRZYG if st in ["wkrotce", "zablokowany"] else Gk.ZLOTO_J)
-		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		kv.add_child(n)
-		var g := Gk.hb(6)
-		g.add_child(Gk.odznaka(str(STATUS[st][0]), STATUS[st][1]))
-		if not bool(op.get("wkrotce", false)):
-			g.add_child(Gk.odznaka("poz. %d" % int(op.get("poziom", 1))))
-		kv.add_child(g)
-		kh.add_child(kv)
-		if st in ["wkrotce", "zablokowany"]:
-			kh.add_child(Ikona.nowa("klodka", 22.0, Gk.PRZYG))
-		elif st == "pokonany":
-			kh.add_child(Ikona.nowa("ptaszek", 22.0, Gk.ZIELEN))
-		Gk.do_karty(karta, kh)
-		lista.add_child(karta[0])
-	h.add_child(lewa)
-
-	# ---- szczegóły szczebla
-	var op := Data.arena_przeciwnik(sel)
-	var st := Game.arena_status(sel)
-	var prawa := Gk.vb(8)
-	prawa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(prawa)
-	var r2 := Gk.rama(14.0)
-	r2.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var pv := Gk.vb(8)
-	r2.add_child(Gk.przewijany(pv))
-	prawa.add_child(r2)
-	var g2 := Gk.hb(8)
-	var t := Gk.tytul(str(op.get("nazwa", "")), 28)
-	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	g2.add_child(t)
-	g2.add_child(Gk.odznaka(str(STATUS[st][0]), STATUS[st][1]))
-	pv.add_child(g2)
-	pv.add_child(Gk.pergamin(str(op.get("opis", ""))))
-	if st == "wkrotce":
-		pv.add_child(Gk.tekst("Ten szczebel jest jeszcze pusty. Kolejni przeciwnicy pojawią się w następnych wersjach gry.", 17, Gk.PRZYG))
-	else:
-		pv.add_child(Gk.naglowek("Skład przeciwnika", 20))
-		pv.add_child(_sklad(k, op))
-		var nag := Gk.hb(16)
-		var pierwszy := not Game.arena_pokonany(sel)
-		nag.add_child(Gk.gruby("Nagroda:", 16, Gk.ZLOTO))
-		var kor := roundi(float(op.get("nagroda_korony", 0)) * (1.0 if pierwszy else float(Data.arena.get("powtorka_mnoznik", 0.25))))
-		nag.add_child(Gk.waluta("korona", "%d%s" % [kor, "" if pierwszy else " (powtórka)"], Gk.ZLOTO_J, 16))
-		if pierwszy and int(op.get("nagroda_klejnoty", 0)) > 0:
-			nag.add_child(Gk.waluta("klejnot", "%d" % int(op["nagroda_klejnoty"]), Color(0.92, 0.36, 0.42), 16))
-		pv.add_child(nag)
-		var rek: Dictionary = Game.state["arena"]["rekordy"]
-		var rt := Gk.tekst("Rekord: %.1f s" % float(rek[sel]) if rek.has(sel) else "Rekord: brak — wygraj, żeby zapisać czas.", 16, Gk.TEKST if rek.has(sel) else Gk.PRZYG, false)
-		rt.name = "rekord_areny"
-		pv.add_child(rt)
-		pv.add_child(Gk.tekst("Na arenie nie strzelasz. Walczą tylko bohaterowie: ich aury, leczenie i czary działają same, Ultimate też odpalają się samoczynnie. Arena nie rani na stałe — nikt nie trafia do lazaretu.", 15, Gk.PRZYG))
-
-	var dol := Gk.hb(10)
-	var bd := Gk.przycisk("Drużyna areny  (%d/10)" % Game.w_formacji("arena").size(), func():
-		if Game.w_formacji("arena").is_empty():
-			Game.arena_auto()
-		k.idz("formacja_areny", {"tryb": "arena"}), false, 0.0, 56.0, "formacja")
-	bd.name = "btn_druzyna_areny"
-	bd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dol.add_child(bd)
-	var bw := Gk.przycisk("Do walki", func(): k.main.go("bitwa", {"arena": sel}), true, 260.0, 56.0, "miecze")
-	bw.name = "btn_arena_start"
-	bw.add_theme_font_override("font", Gk.f_tytul())
-	bw.add_theme_font_size_override("font_size", 26)
-	bw.disabled = not Game.arena_moze_walczyc(sel)
-	if not Game.arena_odblokowana():
-		bw.tooltip_text = "Arena jest zamknięta."
-	elif Game.w_formacji("arena").is_empty():
-		bw.tooltip_text = "Ustaw drużynę areny."
-	dol.add_child(bw)
-	prawa.add_child(dol)
-
-## Szyk przeciwnika 2x5 widziany od strony gracza: przedni rząd po lewej (bliżej was), tylny po prawej.
-static func _sklad(k: BarracksScene, op: Dictionary) -> Control:
-	var sklad: Array = op.get("sklad", [])
-	var v := Gk.vb(4)
-	var nag := Gk.hb(8)
-	for tt in ["←  PRZEDNI RZĄD", "TYLNY RZĄD"]:
-		var l := Gk.gruby(tt, 13, Gk.PRZYG)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nag.add_child(l)
-	v.add_child(nag)
+		v.add_child(_zamknieta(k))
 	var g := GridContainer.new()
 	g.columns = 2
-	g.add_theme_constant_override("h_separation", 8)
-	g.add_theme_constant_override("v_separation", 4)
-	for tor in Formation.RZAD:
-		for pole in [tor, Formation.RZAD + tor]:
-			var id := str(sklad[pole]) if pole < sklad.size() else ""
-			g.add_child(_wrog(k, id, float(op.get("skala_hp", 1.0)), float(op.get("skala_obrazen", 1.0))))
-	v.add_child(g)
-	return v
+	g.add_theme_constant_override("h_separation", 14)
+	g.add_theme_constant_override("v_separation", 14)
+	v.add_child(Gk.przewijany(g))
+	for op in Data.arena_lista():
+		g.add_child(_karta(k, op))
 
-## Pole szyku przeciwnika. Kliknięcie otwiera kartę wroga (cechy, umiejętności, wygląd).
-static func _wrog(k: BarracksScene, id: String, skala_hp: float, skala_obr: float) -> Control:
-	var p := PanelContainer.new()
-	if id != "":
-		p.name = "wrog_" + id
-		p.mouse_filter = Control.MOUSE_FILTER_STOP
-		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		p.tooltip_text = "Karta wroga"
-		p.gui_input.connect(func(ev: InputEvent):
-			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-				k.idz("wrog", {"id": id, "skala_hp": skala_hp, "skala_obr": skala_obr}))
-	p.add_theme_stylebox_override("panel", Gk.sb(Color(0, 0, 0, 0.4), Gk.ZLOTO_C, 1, 4.0, 2))
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.custom_minimum_size = Vector2(0, 44)
-	var h := Gk.hb(8)
-	p.add_child(h)
-	if id == "":
-		var l := Gk.tekst("puste pole", 14, Color(0.45, 0.4, 0.35), false)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		h.add_child(l)
-		return p
-	var def := Data.enemy(id)
+static func _zamknieta(k: BarracksScene) -> Control:
+	var r := Gk.rama(12.0)
+	var rh := Gk.hb(14)
+	r.add_child(rh)
+	rh.add_child(Ikona.nowa("klodka", 44.0, Gk.ZLOTO))
+	var rv := Gk.vb(4)
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.add_child(Gk.tytul("Arena jest zamknięta", 24))
+	var ile: int = Game.state["bohaterowie"].size()
+	rv.add_child(Gk.tekst("Na arenę wychodzi się drużyną dziesięciu. Otworzy się, gdy będzie was co najmniej %d. Teraz: %d." % [Game.arena_wymagani(), ile], 16))
+	rv.add_child(Gk.pasek_postepu(float(ile) / float(Game.arena_wymagani()), Gk.ZLOTO, 10.0))
+	rh.add_child(rv)
+	var bt := Gk.przycisk("Karczma", func(): k.idz("tawerna"), true, 170.0, 48.0, "kufel")
+	bt.name = "btn_do_tawerny"
+	bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rh.add_child(bt)
+	return r
+
+static func _karta(k: BarracksScene, op: Dictionary) -> Control:
+	var id := str(op.get("id", ""))
+	var r := Gk.rama(14.0)
+	r.name = "druzyna_" + id
+	r.custom_minimum_size = Vector2(604, 0)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.size_flags_vertical = Control.SIZE_FILL
+	var v := Gk.vb(8)
+	r.add_child(v)
+	var ng := Gk.hb(8)
+	var t := Gk.tytul(str(op.get("nazwa", id)), 28)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ng.add_child(t)
+	v.add_child(ng)
+	if bool(op.get("wkrotce", false)):
+		r.modulate = Color(0.65, 0.63, 0.6)
+		ng.add_child(Gk.odznaka("Wkrótce", Gk.PRZYG))
+		v.add_child(Gk.pergamin(str(op.get("opis", ""))))
+		return r
+	var tr := clampi(int(op.get("trudnosc", 1)), 1, 5)
+	ng.add_child(Gk.odznaka(TRUDNOSC[tr], [Gk.ZIELEN, Gk.ZIELEN, Gk.ZLOTO_J, Gk.ZLOTO_J, Gk.SZKARLAT_J, Gk.SZKARLAT_J][tr]))
+	v.add_child(Gk.tekst(str(op.get("opis", "")), 15, Gk.TEKST))
+	var units := wrogowie(id)
+	var dow := dowodca_wroga(units)
+	var h := Gk.hb(12)
+	h.add_child(_portret(op, dow))
+	var podglad := PodgladAreny.nowy(units, str(op.get("poziom_grafiki", "arena")), KADR_WROGA)
+	podglad.name = "formacja_" + id
+	podglad.custom_minimum_size = Vector2(0, 210)
+	podglad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(podglad)
+	v.add_child(h)
+	v.add_child(rozkaz_wroga(dow))
+	v.add_child(_sklad(k, units))
+	var dol := Gk.hb(12)
+	var hist := Gk.tekst(historia(id), 15, Gk.ZIELEN if Game.arena_pokonany(id) else Gk.PRZYG)
+	hist.name = "historia_" + id
+	hist.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dol.add_child(hist)
+	var b := Gk.przycisk("Podejmij wyzwanie", func():
+		if Game.w_formacji("arena").is_empty():
+			Game.arena_auto()
+		k.idz("arena_przygotowanie", {"id": id}), true, 250.0, 50.0, "miecze")
+	b.name = "btn_wyzwanie_" + id
+	b.disabled = not Game.arena_odblokowana()
+	if b.disabled:
+		b.tooltip_text = "Arena jest zamknięta."
+	dol.add_child(b)
+	v.add_child(dol)
+	return r
+
+static func historia(id: String) -> String:
+	var a: Dictionary = Game.state["arena"]
+	var walki := int(a["walki"].get(id, 0))
+	if walki == 0 and not Game.arena_pokonany(id):
+		return "Jeszcze z nimi nie walczyliście."
+	var t := "Zwycięstwa: %d z %d" % [Game.arena_wygrane(id), maxi(walki, Game.arena_wygrane(id))]
+	if a["rekordy"].has(id):
+		t += "  ·  najszybciej: %s s" % KW._liczba(float(a["rekordy"][id]))
+	return t
+
+## Portret na karcie: pole "grafika" drużyny albo sam dowódca (pierwsza klatka).
+static func _portret(op: Dictionary, dow: CUnit) -> Control:
+	var v := Gk.vb(2)
+	v.custom_minimum_size = Vector2(158, 0)
 	var ob := TextureRect.new()
-	ob.custom_minimum_size = Vector2(36, 36)
+	ob.name = "portret_dowodcy"
+	ob.custom_minimum_size = Vector2(158, 170)
 	ob.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ob.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ob.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var kl := Art.frames(str(def.get("grafika", "")), "idle", "west")
-	if not kl.is_empty():
-		ob.texture = kl[0]
-	h.add_child(ob)
-	var w := Gk.vb(0)
-	w.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	w.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var n := Gk.gruby(str(def.get("nazwa", id)), 15, Gk.TEKST)
-	n.clip_text = true
-	w.add_child(n)
-	var atak: Dictionary = def.get("atak", {})
-	var rodzaj := {"wrecz": "wręcz", "dystans": "dystans", "magia": "magia"}
-	w.add_child(Gk.tekst("HP %d  ·  %s  ·  obr. %s" % [roundi(Wfrp.max_hp(def.get("profil", {})) * skala_hp), str(rodzaj.get(str(atak.get("typ", "wrecz")), "")),
-		KW._liczba(float(atak.get("bron", 1.0)) * skala_obr)], 13, Gk.PRZYG, false))
-	h.add_child(w)
-	return p
+	ob.texture = Gk.tekstura(str(op.get("grafika", "")))
+	if ob.texture == null and dow != null:
+		var kl := Art.frames(str(dow.def.get("grafika", "")), "idle", "west")
+		if not kl.is_empty():
+			var a := AtlasTexture.new()
+			a.atlas = kl[0]
+			a.region = KFormacja.Figurki.obszar(str(dow.def.get("grafika", "")), kl[0])
+			ob.texture = a
+	v.add_child(ob)
+	if dow != null:
+		var n := Gk.gruby(dow.nazwa, 15, Gk.ZLOTO_J)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(n)
+		var d := Gk.tekst("Boss i dowódca" if dow.boss else "Dowódca", 13, Gk.PRZYG, false)
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(d)
+	return v
+
+## Rozkaz przeciwnika z pełnymi premiami - niczego nie ukrywamy.
+static func rozkaz_wroga(dow: CUnit) -> Control:
+	var h := Gk.hb(10)
+	h.name = "rozkaz_wroga"
+	if dow == null:
+		h.add_child(Gk.tekst("Bez dowódcy, żaden Rozkaz nie działa.", 15, Gk.PRZYG))
+		return h
+	var ik := Ikona.nowa(str(dow.rozkaz["ikona"]), 30.0, Art.col("#7fc24a"))
+	ik.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(ik)
+	var v := Gk.vb(0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(Gk.gruby("Rozkaz: " + str(dow.rozkaz["nazwa"]), 16, Gk.ZLOTO_J))
+	for w in KDowodca.wiersze(dow.rozkaz):
+		v.add_child(Gk.tekst("%s: %s" % [w[0], w[1]], 14, Gk.TEKST))
+	v.add_child(Gk.tekst("Gaśnie od razu, gdy dowódca padnie.", 13, Gk.PRZYG))
+	h.add_child(v)
+	return h
+
+## Skład: rodzaj jednostki, liczba i HP. Dotknięcie otwiera kartę wroga.
+static func _sklad(k: BarracksScene, units: Array) -> Control:
+	var ile := {}
+	var wzor := {}
+	for u in units:
+		ile[u.id] = int(ile.get(u.id, 0)) + 1
+		wzor[u.id] = u
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 6)
+	g.add_theme_constant_override("v_separation", 6)
+	for id in ile:
+		var u: CUnit = wzor[id]
+		var b := Gk.przycisk("%d × %s  ·  %d HP" % [ile[id], u.nazwa, roundi(u.max_hp)], func():
+			k.idz("wrog", {"id": id, "nazwa": u.nazwa, "skala_hp": u.max_hp / Wfrp.max_hp(u.cechy), "skala_obr": u.skala_obrazen}), false, 0.0, 34.0)
+		b.name = "wrog_" + id
+		b.tooltip_text = "Karta wroga"
+		b.add_theme_font_size_override("font_size", 14)
+		b.clip_text = true
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		g.add_child(b)
+	return g
+
+# ---------------------------------------------------------------- przygotowanie pojedynku
+static func przygotowanie(k: BarracksScene, c: Control, p: Dictionary) -> void:
+	var id := str(p.get("id", ""))
+	var op := Data.arena_przeciwnik(id)
+	if op.is_empty():
+		k.pelny(Gk.tekst("Nie ma takiej drużyny.", 20), c)
+		return
+	var zmiana := Game.sprawdz_dowodce({}, "arena")
+	if zmiana != "":
+		p["_dowodca_info"] = zmiana
+	elif Game.dowodca("arena") != "":
+		p.erase("_dowodca_info")
+	var h: HBoxContainer = k.pelny(Gk.hb(12), c)
+	var lewa := Gk.vb(8)
+	lewa.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lewa.size_flags_stretch_ratio = 1.55
+	h.add_child(lewa)
+
+	# ---- obie formacje naprzeciwko siebie
+	var nasi := Game.arena_druzyna()
+	for u in nasi:
+		var poz := Formation.pozycja_areny(u.slot, 0)
+		u.x = poz.x
+		u.y = poz.y
+	var oni := wrogowie(id)
+	var ng := Gk.hb(8)
+	ng.add_child(Gk.tytul("Wasza drużyna  (%d/10)" % nasi.size(), 20, Gk.ZLOTO_J))
+	ng.add_child(Gk.rozpor())
+	var bf := Gk.przycisk("Zmień skład i szyk", func(): k.idz("formacja_areny", {"tryb": "arena"}), false, 0.0, 40.0, "formacja")
+	bf.name = "btn_druzyna_areny"
+	ng.add_child(bf)
+	ng.add_child(Gk.rozpor())
+	ng.add_child(Gk.tytul(str(op.get("nazwa", id)), 20, Gk.SZKARLAT_J))
+	lewa.add_child(ng)
+	var podglad := PodgladAreny.nowy(nasi + oni, str(op.get("poziom_grafiki", "arena")), KADR_OBU)
+	podglad.name = "podglad_formacji"
+	podglad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	podglad.custom_minimum_size = Vector2(0, 220)
+	lewa.add_child(podglad)
+	var rw := Gk.rama(9.0)
+	rw.add_child(rozkaz_wroga(dowodca_wroga(oni)))
+	lewa.add_child(rw)
+	var powod := "" if Game.arena_odblokowana() else "Arena jest zamknięta."
+	if powod == "" and nasi.is_empty():
+		powod = "Drużyna areny jest pusta."
+	var info := Gk.tekst(powod if powod != "" else "Wszyscy startują z pełnym zdrowiem, a rany z areny nie zostają.", 14, Gk.SZKARLAT_J if powod != "" else Gk.PRZYG, false)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lewa.add_child(KDowodca.sekcja(k, p, {}, info, "arena"))
+
+	# ---- wsparcie taktyczne i start
+	var bok := Gk.vb(8)
+	bok.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(bok)
+	bok.add_child(KMisja._wsparcie(k, p, {"arena": true}))
+	var start := Gk.przycisk("Rozpocznij pojedynek", func(): k.main.go("bitwa", {"arena": id}), true, 320.0, 56.0, "miecze")
+	start.name = "btn_arena_start"
+	start.add_theme_font_override("font", Gk.f_tytul())
+	start.add_theme_font_size_override("font_size", 26)
+	start.disabled = not Game.arena_moze_walczyc(id)
+	bok.add_child(start)

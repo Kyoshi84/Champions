@@ -1,5 +1,5 @@
 {
-  "_opis": "Oddziały bohaterów. Przynależność: data/heroes.json -> oddzial (brak pola = bohater bez oddziału). herb = istniejąca grafika oddziału: Gwardia - oficjalny herb Carroburga, Smoczy Cech - tarcza wycięta z portretu Straty (assets/characters/artur/portrait.png). Nowych oddziałów ani przydziałów nie dodawać bez zgody autora gry.",
+  "_opis": "Oddziały bohaterów. Przynależność: data/heroes.json -> oddzial (brak pola = bohater bez oddziału). herb = istniejąca grafika oddziału: Gwardia - oficjalny herb Carroburga, Smoczy Cech - tarcza wycięta z portretu Straty (assets/characters/artur/portrait.png). oddzialy_wrogow = oddziały przeciwników (data/enemies.json -> oddzial), dla Rozkazów drużyn z areny. Nowych oddziałów ani przydziałów nie dodawać bez zgody autora gry.",
   "oddzialy": {
     "szkarlatna_gwardia": {
       "nazwa": "Szkarłatna Gwardia",
@@ -14,6 +14,15 @@
       "dopelniacz": "Smoczego Cechu",
       "herb": "res://assets/ui/crest/smoczy_cech.png",
       "kolor": "#5aa0e8"
+    }
+  },
+  "oddzialy_wrogow": {
+    "skaveni": {
+      "nazwa": "Skaveny",
+      "krotko": "Skaveny",
+      "podwladni": "Pozostałe Skaveny",
+      "dopelniacz": "Skavenów",
+      "kolor": "#8a9a32"
     }
   }
 }

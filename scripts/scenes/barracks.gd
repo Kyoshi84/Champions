@@ -11,16 +11,19 @@ extends Control
 ##      │                                                    └─ Kościany poker (stół hazardzisty)
 ##      ├─ Sklep (zamknięty)
 ##      ├─ Osiągnięcia
-##      └─ Arena ── Drużyna areny (osobny szyk 10 bohaterów) ── potyczka
+##      └─ Arena (karty drużyn) ── Przygotowanie pojedynku ─┬─ Drużyna areny (osobny szyk 10 bohaterów)
+##                                                          ├─ Wybór dowódcy
+##                                                          └─ pojedynek
 
 const EKRANY := {
 	"hub": "Carroburg", "koszary": "Koszary Szkarłatnej Gwardii", "bohater": "Bohater", "rozwoj": "Trening i umiejętności",
 	"ekwipunek": "Ekwipunek", "formacja": "Koszary Szkarłatnej Gwardii", "misje": "Misje i kampanie", "misja": "Szczegóły misji", "dowodca": "Wybór dowódcy drużyny",
 	"tawerna": "Karczma „Tłusty Prosiak”", "kosci": "Kościany poker – stół hazardzisty", "najemnik": "Najemnik", "sklep": "Sklep", "osiagniecia": "Osiągnięcia",
-	"arena": "Arena", "formacja_areny": "Drużyna areny", "wrog": "Karta wroga"}
+	"arena": "Arena", "arena_przygotowanie": "Przygotowanie pojedynku", "formacja_areny": "Drużyna areny", "wrog": "Karta wroga"}
 
 var main: Node
-var start: Dictionary = {}           # {"ekran": nazwa} - od razu otwórz ten ekran nad Hubem (np. powrót z areny);
+var start: Dictionary = {}           # "stos": [[ekran, parametry], ...] - cała ścieżka nad Hubem (powrót z areny do szyku)
+                                     # {"ekran": nazwa} - od razu otwórz ten ekran nad Hubem (np. powrót z areny);
                                      # "powrot": "menu" - Wróć z tego ekranu prowadzi do menu głównego (Osiągnięcia z menu)
 var stos: Array = [["hub", {}]]      # [nazwa ekranu, parametry]
 var komunikat: String = ""           # jednorazowa informacja pokazywana na bieżącym ekranie
@@ -36,6 +39,7 @@ func _ready() -> void:
 	var e := str(start.get("ekran", ""))
 	if EKRANY.has(e) and e != "hub":
 		stos.append([e, start.get("parametry", {})])
+	stos.append_array(start.get("stos", []))
 	_buduj()
 
 # ---------------------------------------------------------------- nawigacja
@@ -155,6 +159,7 @@ func _buduj() -> void:
 		"ekwipunek": KEkwipunek.buduj(self, _tresc, p)
 		"formacja", "formacja_areny": KFormacja.buduj(self, _tresc, p)
 		"arena": KArena.buduj(self, _tresc, p)
+		"arena_przygotowanie": KArena.przygotowanie(self, _tresc, p)
 		"wrog": KWrog.buduj(self, _tresc, p)
 		"misje": KMisje.buduj(self, _tresc, p)
 		"misja": KMisja.buduj(self, _tresc, p)
@@ -261,7 +266,7 @@ func tytul_ekranu(i: int) -> String:
 		"misja":
 			return str(Data.adventure(str(p.get("id", ""))).get("nazwa", EKRANY[nazwa]))
 		"wrog":
-			return str(Data.enemy(str(p.get("id", ""))).get("nazwa", EKRANY[nazwa]))
+			return str(p.get("nazwa", Data.enemy(str(p.get("id", ""))).get("nazwa", EKRANY[nazwa])))
 	return str(EKRANY.get(nazwa, nazwa))
 
 ## Do testów i skrótów: przycisk o podanej nazwie węzła.

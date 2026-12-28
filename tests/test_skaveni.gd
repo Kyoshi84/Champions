@@ -4,7 +4,8 @@ extends GutTest
 const ANIM := ["idle", "walk", "attack", "hurt", "death"]
 
 func _adv(sklad: Array) -> Dictionary:
-	var adv := Game.arena_przygoda("szczurza_banda")
+	var adv := Game.arena_przygoda("choragiew_skavenow")
+	adv["plansze"][0]["dowodca"] = ""          # tu sprawdzamy samą aurę sztandaru, bez Rozkazu
 	adv["plansze"][0]["sklad"] = sklad
 	return adv
 

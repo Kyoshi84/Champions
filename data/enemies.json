@@ -3,6 +3,7 @@
   "wrogowie": {
     "szczur": {
       "nazwa": "Szczur",
+      "oddzial": "skaveni",
       "zachowanie": "wrecz",
       "predkosc": 70,
       "zloto": 2,
@@ -39,6 +40,7 @@
     },
     "szczur_sztandarowy": {
       "nazwa": "Szczur Sztandarowy",
+      "oddzial": "skaveni",
       "_opis": "Dowódca szczurów: chorągiew klanu daje ochronę wojownikom (id 'szczur') na sąsiednich polach. Na arenie zasięg liczy się po polach szyku jak u bohaterów; poza areną (fale) - w promieniu 'promien' px.",
       "opis": "Najsilniejszy w bandzie niesie chorągiew klanu - postrzępioną płachtę z Rogatym Znakiem na drzewcu zwieńczonym kolczastym kręgiem. Dopóki sztandar powiewa, szczury wokół niego nie pierzchają i przyjmują ciosy, których normalnie by nie zniosły. Sam walczy szponami, ale zabij go pierwszego, a reszta bandy szybko straci rezon.",
       "zachowanie": "wrecz",
@@ -78,6 +80,7 @@
     },
     "szczur_truciciel": {
       "nazwa": "Szczur Truciciel",
+      "oddzial": "skaveni",
       "_opis": "Skaveński miotacz trującego wiatru. Na razie grafika Szczura Strzelca w zielonym odcieniu (pole 'odcien').",
       "zachowanie": "dystans",
       "dystans_x": 960,
@@ -110,6 +113,7 @@
     },
     "szczur_strzelec": {
       "nazwa": "Szczur Strzelec",
+      "oddzial": "skaveni",
       "zachowanie": "dystans",
       "dystans_x": 930,
       "predkosc": 60,
@@ -146,6 +150,7 @@
     },
     "szczur_mag": {
       "nazwa": "Szczur Mag",
+      "oddzial": "skaveni",
       "zachowanie": "magia",
       "dystans_x": 990,
       "predkosc": 50,
@@ -261,6 +266,7 @@
     },
     "szczurzy_herszt": {
       "nazwa": "Szczurzy Herszt",
+      "oddzial": "skaveni",
       "boss": true,
       "zachowanie": "wrecz",
       "predkosc": 60,

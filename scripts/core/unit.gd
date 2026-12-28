@@ -37,8 +37,8 @@ var licznik_atakow: int = 0
 var statusy: Array = []        # [{typ, czas, wartosc}]
 var aury: Dictionary = {}
 var aury_zrodla: Array = []
-var oddzial: String = ""        # id z data/oddzialy.json; pusty = bohater bez oddziału
-var rozkaz: Dictionary = {}     # Rozkaz.aktywny() - tylko u dowódcy wybranego na tę misję
+var oddzial: String = ""        # id z data/oddzialy.json; pusty = jednostka bez oddziału
+var rozkaz: Dictionary = {}     # Rozkaz.aktywny() u dowódcy gracza, Rozkaz.przeciwnika() u dowódcy drużyny z areny
 var ult: Dictionary = {}
 var ult_cd: float = 0.0
 var leczenie_cd: float = 0.0
@@ -48,6 +48,7 @@ var skok_wykonany: bool = false
 var cel: CUnit = null
 var odporny_t: float = 0.0     # po ogłuszeniu chwilowa odporność (żeby nie dało się ogłuszać bez końca)
 var w_kontakcie: bool = false
+var kierunek: int = 1           # arena: w którą stronę patrzy (1 = w prawo, -1 = w lewo)
 var pchniecie: Dictionary = {}   # trwający odrzut: {dystans, czas, t}; pusty = jednostka porusza się sama
 var pchniecia_seria: int = 0     # który z rzędu odrzut bossa (kolejne działają słabiej)
 var pchniecie_kiedy: float = -1000.0

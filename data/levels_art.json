@@ -31,6 +31,20 @@
       "horyzont_y": 300,
       "placeholder": { "typ": "wnetrze", "sciana": "#23242a", "sciana2": "#2d2f36", "podloga": "#3a3a3e", "podloga2": "#303034", "akcent": "#7fae4a" }
     },
+    "arena": {
+      "folder": "res://assets/levels/arena",
+      "_opis": "Plansza Areny: nieruchoma, warstwy z grafik autora (tools/arena_tlo.py).",
+      "tyl": [ { "plik": "niebo.png", "paralaksa": 0.0 }, { "plik": "ziemia.png", "paralaksa": 0.0 }, { "plik": "mury.png", "paralaksa": 0.0 } ],
+      "przod": [ { "plik": "przod.png", "paralaksa": 0.0 } ],
+      "horyzont_y": 318,
+      "swiatla": [
+        { "x": 515, "y": 205, "promien": 190, "kolor": "#ff8a2a", "sila": 0.42, "na_postaciach": 0.08, "migotanie": 0.18, "szybkosc": 1.1 },
+        { "x": 773, "y": 205, "promien": 190, "kolor": "#ff8a2a", "sila": 0.42, "na_postaciach": 0.08, "migotanie": 0.18, "szybkosc": 0.9 },
+        { "x": 46, "y": 170, "promien": 130, "kolor": "#ff8a2a", "sila": 0.35, "migotanie": 0.2, "szybkosc": 1.3 },
+        { "x": 1234, "y": 170, "promien": 130, "kolor": "#ff8a2a", "sila": 0.35, "migotanie": 0.2, "szybkosc": 1.2 }
+      ],
+      "placeholder": { "typ": "wnetrze", "sciana": "#4a1c16", "sciana2": "#5a241b", "podloga": "#6b4a30", "podloga2": "#5c3f29", "akcent": "#c8922e" }
+    },
     "trakt": {
       "folder": "res://assets/levels/trakt",
       "tyl": [ { "plik": "niebo.png", "paralaksa": 0.0 }, { "plik": "daleko.png", "paralaksa": 0.15 }, { "plik": "las.png", "paralaksa": 0.5 }, { "plik": "droga.png", "paralaksa": 1.0 } ],

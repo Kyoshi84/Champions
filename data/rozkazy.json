@@ -76,5 +76,26 @@
         {"poziom": 15, "premie": [{"grupa": "oddzial", "efekty": {"obrazenia": 0.18, "szybkosc": 0.1}}]}
       ]
     }
+  },
+  "_przeciwnicy": "Rozkazy dowódców przeciwników (Arena). Drużyna w data/arena.json wskazuje 'dowodca' i 'rozkaz'. Bez stopni. Grupa 'oddzial' = cały oddział razem z dowódcą, 'podwladni' = oddział bez dowódcy. Dodatkowy efekt: ruch (prędkość marszu). Wartości ustalone symulacją: tools/balans/arena.gd.",
+  "rozkazy_przeciwnikow": {
+    "pod_sztandarem": {
+      "nazwa": "Pod sztandarem Wielkiego Rogatego Szczura!",
+      "ikona": "sztandar",
+      "oddzial": "skaveni",
+      "kolor": "spaczen",
+      "opis": "Dopóki chorągiew powiewa, żaden szczur nie ucieka, a każdy bije szybciej i mocniej.",
+      "komunikat_smierci": "Sztandar Skavenów upadł!",
+      "premie": [{"grupa": "oddzial", "efekty": {"obrazenia": 0.25, "szybkosc": 0.15, "redukcja": 0.1, "ruch": 0.1}}]
+    },
+    "furia_stada": {
+      "nazwa": "Furia stada",
+      "ikona": "rozkaz_miecz",
+      "oddzial": "skaveni",
+      "kolor": "spaczen",
+      "opis": "Szczury boją się Szczuro-Ogra bardziej niż waszych mieczy, więc rzucają się do walki bez opamiętania.",
+      "komunikat_smierci": "Szczuro-Ogr padł! Stado traci swoją siłę!",
+      "premie": [{"grupa": "podwladni", "efekty": {"obrazenia": 0.45, "szybkosc": 0.25, "redukcja": 0.2, "ruch": 0.15}}]
+    }
   }
 }

@@ -25,7 +25,7 @@ func new_game(zapisz: bool = true) -> void:
 		"postep": {},             # id przygody -> {trudność: true}
 		"ranking": [],
 		"osiagniecia": {},        # id -> true (nagroda odebrana)
-		"arena": {"formacja": [], "pokonani": [], "rekordy": {}},  # osobny szyk 10 bohaterów, pokonani przeciwnicy, najlepsze czasy
+		"arena": {"formacja": [], "pokonani": [], "rekordy": {}, "walki": {}, "wygrane": {}, "dowodca": ""},  # osobny szyk i dowódca, historia starć
 		"sklep": {"oferta": [], "kupione": [], "dostawa": 0, "historia": [], "licznik": 0},  # towar kupca, co kupiono, nr dostawy, pamięć dostaw (rotacja), licznik id
 		"generowane": {},         # przedmioty z generatora kramu: id -> przedmiot (oferta, magazyn i ekwipunek)
 		"kody": [],               # użyte kody z menu (Kody)
@@ -72,9 +72,12 @@ func load_game() -> bool:
 	for i in state["pola"]:
 		pola_int.append(int(i))                            # JSON zwraca liczby jako float
 	state["pola"] = pola_int
-	for k in ["formacja", "pokonani", "rekordy"]:      # starszy zapis bez części danych areny
-		if not state["arena"].has(k):
-			state["arena"][k] = {} if k == "rekordy" else []
+	for k in ["formacja", "pokonani", "rekordy", "walki", "wygrane"]:      # starszy zapis bez części danych areny
+		var wzor = [] if k in ["formacja", "pokonani"] else {}
+		if typeof(state["arena"].get(k)) != typeof(wzor):
+			state["arena"][k] = wzor
+	if not state["arena"].get("dowodca") is String:
+		state["arena"]["dowodca"] = ""
 	while state["arena"]["formacja"].size() < Formation.POLA:
 		state["arena"]["formacja"].append("")
 	if not state.get("samouczek") is Dictionary:            # starszy zapis bez samouczka
@@ -508,21 +511,15 @@ func arena_odblokowana() -> bool:
 func arena_pokonany(id: String) -> bool:
 	return state["arena"]["pokonani"].has(id)
 
-## Szczebel drabinki: "pokonany" | "dostepny" | "zablokowany" | "wkrotce".
+## Stan drużyny przeciwników: "pokonany" | "dostepny" | "wkrotce". Kolejności nie ma - każde wyzwanie można podjąć od razu.
 func arena_status(id: String) -> String:
-	var lista := Data.arena_lista()
-	for i in lista.size():
-		var p: Dictionary = lista[i]
-		if str(p.get("id", "")) != id:
-			continue
-		if bool(p.get("wkrotce", false)):
-			return "wkrotce"
-		if arena_pokonany(id):
-			return "pokonany"
-		if i == 0 or arena_pokonany(str(lista[i - 1].get("id", ""))):
-			return "dostepny"
-		return "zablokowany"
-	return "zablokowany"
+	var p := Data.arena_przeciwnik(id)
+	if p.is_empty() or bool(p.get("wkrotce", false)):
+		return "wkrotce"
+	return "pokonany" if arena_pokonany(id) else "dostepny"
+
+func arena_wygrane(id: String) -> int:
+	return maxi(int(state["arena"]["wygrane"].get(id, 0)), 1 if arena_pokonany(id) else 0)
 
 func arena_moze_walczyc(id: String) -> bool:
 	return arena_odblokowana() and arena_status(id) in ["dostepny", "pokonany"] and not w_formacji("arena").is_empty()
@@ -544,6 +541,10 @@ func arena_druzyna() -> Array:
 		var id := str(f[pole])
 		if id != "" and ma(id):
 			out.append(Progression.bohater(id, poziom(id), spec(id), ekwipunek(id), pole))
+	var d := dowodca_misji({}, "arena")
+	for u in out:
+		if u.id == d:
+			u.rozkaz = Rozkaz.aktywny(d, u.poziom)
 	return out
 
 ## Przeciwnik areny jako przygoda z jedną planszą - silnik walki liczy ją jak każdą inną.
@@ -555,11 +556,20 @@ func arena_przygoda(id: String) -> Dictionary:
 		"auto_ult": true,
 		"ult_ladowanie_start": float(Data.arena.get("ult_ladowanie_start", 0.5)),
 		"poziom_grafiki": str(p.get("poziom_grafiki", "piwnice")),
-		"muzyka": "walka",
+		"muzyka": str(p.get("muzyka", "walka")),
 		"skala_hp": float(p.get("skala_hp", 1.0)),
 		"skala_obrazen": float(p.get("skala_obrazen", 1.0)),
 		"plansze": [{"cel": "pokonaj_wszystkich", "sklad": p.get("sklad", []), "bez_lupu": true,
-			"opis": "Arena: %s. Walczą tylko bohaterowie - umiejętności i Ultimate działają same." % str(p.get("nazwa", id))}]}
+			"poziom": int(p.get("poziom", 1)), "poziomy": p.get("poziomy", {}), "jednostki": p.get("jednostki", {}),
+			"dowodca": str(p.get("dowodca", "")), "rozkaz": str(p.get("rozkaz", "")),
+			"opis": "%s. Ultimate bohaterów odpalają się same, wsparcie należy do ciebie." % str(p.get("nazwa", id))}]}
+
+func _arena_licz(id: String, co: String) -> void:
+	state["arena"][co][id] = int(state["arena"][co].get(id, 0)) + 1
+
+func arena_porazka(id: String) -> void:
+	_arena_licz(id, "walki")
+	save()
 
 ## Zwycięstwo na arenie: pełna nagroda za pierwszy raz, przy powtórce część koron. Zapisuje rekord czasu.
 func arena_wygrana(id: String, czas: float) -> Dictionary:
@@ -568,6 +578,8 @@ func arena_wygrana(id: String, czas: float) -> Dictionary:
 	var n := {"pierwszy_raz": pierwszy, "korony": 0, "klejnoty": 0, "rekord": false}
 	n["korony"] = roundi(float(p.get("nagroda_korony", 0)) * (1.0 if pierwszy else float(Data.arena.get("powtorka_mnoznik", 0.25))))
 	n["klejnoty"] = int(p.get("nagroda_klejnoty", 0)) if pierwszy else 0
+	_arena_licz(id, "walki")
+	_arena_licz(id, "wygrane")
 	if pierwszy:
 		state["arena"]["pokonani"].append(id)
 	var rek: Dictionary = state["arena"]["rekordy"]
@@ -871,46 +883,52 @@ func _napraw_wsparcie() -> void:
 
 # ---------------------------------------------------------------- dowódca drużyny
 ## Zapamiętany dowódca: id bohatera albo "" (Bez dowódcy). Sama obecność uprawnionego w szyku nic nie włącza.
-func dowodca() -> String:
-	return str(state["dowodca"]["wybrany"])
+## klucz jak w szyku: "formacja" (misje) albo "arena" (osobny wybór, bo osobna drużyna).
+func dowodca(klucz: String = "formacja") -> String:
+	return str(state["arena"]["dowodca"] if klucz == "arena" else state["dowodca"]["wybrany"])
+
+func _ustaw_dowodce(id: String, klucz: String) -> void:
+	if klucz == "arena":
+		state["arena"]["dowodca"] = id
+	else:
+		state["dowodca"]["wybrany"] = id
+	save()
 
 ## Dlaczego bohater nie może teraz dowodzić w tej przygodzie. Pusty tekst = może.
-func dowodca_powod(id: String, adv: Dictionary = {}) -> String:
+func dowodca_powod(id: String, adv: Dictionary = {}, klucz: String = "formacja") -> String:
 	if not Rozkaz.uprawniony(id):
 		return "Nie ma prawa do dowodzenia."
 	if not ma(id):
 		return "Nie został jeszcze zwerbowany."
 	if not adv.get("druzyna_wymuszona", []).is_empty():        # skład narzuca przygoda (prolog)
 		return "Niedostępny w tej misji."
-	if polegly(id):
+	if klucz != "arena" and polegly(id):        # na arenę każdy wychodzi zdrowy
 		return "Poległ."
-	if pole_bohatera(id) == -1:
+	if pole_bohatera(id, klucz) == -1:
 		return "Nie znajduje się w szyku."
 	return ""
 
-func wybierz_dowodce(id: String) -> bool:
-	if id != "" and dowodca_powod(id) != "":
+func wybierz_dowodce(id: String, klucz: String = "formacja") -> bool:
+	if id != "" and dowodca_powod(id, {}, klucz) != "":
 		return false
-	if dowodca() != id:
-		state["dowodca"]["wybrany"] = id
-		save()
+	if dowodca(klucz) != id:
+		_ustaw_dowodce(id, klucz)
 	return true
 
 ## Kto poprowadzi tę przygodę: zapamiętany dowódca, o ile może; inaczej nikt.
-func dowodca_misji(adv: Dictionary = {}) -> String:
-	var id := dowodca()
-	return id if id != "" and dowodca_powod(id, adv) == "" else ""
+func dowodca_misji(adv: Dictionary = {}, klucz: String = "formacja") -> String:
+	var id := dowodca(klucz)
+	return id if id != "" and dowodca_powod(id, adv, klucz) == "" else ""
 
 ## Porządek przed misją: niedostępny dowódca ustępuje opcji „Bez dowódcy”. Zwraca wiadomość dla gracza ("" = bez zmian).
-func sprawdz_dowodce(adv: Dictionary = {}) -> String:
-	var id := dowodca()
+func sprawdz_dowodce(adv: Dictionary = {}, klucz: String = "formacja") -> String:
+	var id := dowodca(klucz)
 	if id == "":
 		return ""
-	var powod := dowodca_powod(id, adv)
+	var powod := dowodca_powod(id, adv, klucz)
 	if powod == "":
 		return ""
-	state["dowodca"]["wybrany"] = ""
-	save()
+	_ustaw_dowodce("", klucz)
 	return "%s: %s Ustawiono „Bez dowódcy”." % [str(Data.hero(id).get("imie", id)), powod.left(1).to_lower() + powod.substr(1)]
 
 ## Dowódca padł w trakcie misji - zapisane razem z misją, następcy nie ma.

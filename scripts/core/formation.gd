@@ -20,6 +20,12 @@ static func pozycja(slot: int) -> Vector2:
 	x += (tor(slot) % 2) * 46.0
 	return Vector2(x, float(tory[tor(slot)]))
 
+## Miejsce startu na arenie: gracz przy lewej krawędzi, przeciwnik (team 1) w lustrzanym odbiciu przy prawej.
+static func pozycja_areny(slot: int, team: int) -> Vector2:
+	var tory: Array = Data.walka().get("tory_y", [340, 410, 480, 550, 620])
+	var x := float(Data.arena.get("start_front_x" if rzad(slot) == 0 else "start_tyl_x", 150)) + (tor(slot) % 2) * 46.0
+	return Vector2(x if team == 0 else 1280.0 - x, float(tory[tor(slot)]))
+
 ## Czy pole 'cel' leży w zasięgu aury bohatera stojącego na polu 'zrodlo'.
 static func w_zasiegu(zrodlo: int, cel: int, zasieg: String) -> bool:
 	if zrodlo < 0 or cel < 0:
@@ -68,6 +74,7 @@ static func nazwa_efektu(klucz: String, w: float) -> String:
 	match klucz:
 		"obrazenia": return "+%d%% obrażeń" % roundi(w * 100.0)
 		"szybkosc": return "+%d%% szybkości ataku" % roundi(w * 100.0)
+		"ruch": return "+%d%% prędkości ruchu" % roundi(w * 100.0)
 		"redukcja": return "-%d%% otrzymywanych obrażeń" % roundi(w * 100.0)
 		"redukcja_magii": return "-%d%% obrażeń od czarów" % roundi(w * 100.0)
 		"zloto": return "+%d%% koron" % roundi(w * 100.0)
@@ -101,20 +108,23 @@ static func przelicz_aury(units: Array) -> void:
 				for k in ef:
 					h.aury[k] = float(h.aury.get(k, 0.0)) + float(ef[k])
 				h.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "rodzaj": rodzaj_aury(zasieg), "efekty": ef})
-	_dolicz_rozkaz(units)
+	dolicz_rozkaz(units)
 	for h in units:
 		h.aury["redukcja"] = minf(float(h.aury.get("redukcja", 0.0)), 0.75)
 		h.aury["redukcja_magii"] = minf(float(h.aury.get("redukcja_magii", 0.0)), 0.75)
 		h.aury["odp_trucizna"] = minf(float(h.aury.get("odp_trucizna", 0.0)), 1.0)
 
-## Aura dowódcza: odbiorców wybiera oddział (Rozkaz.w_grupie), pola i CP nie mają znaczenia.
-static func _dolicz_rozkaz(units: Array) -> void:
+## Aura dowódcza: odbiorców wybiera oddział (Rozkaz.w_grupie), pola i CP nie mają znaczenia. units = jedna strona pola bitwy,
+## więc Rozkaz nigdy nie sięga przeciwników. Grupa "podwladni" to oddział bez samego dowódcy.
+static func dolicz_rozkaz(units: Array) -> void:
 	var d := Rozkaz.dowodzacy(units)
 	if d == null:
 		return
 	for p in d.rozkaz.get("premie", []):
 		for h in units:
-			if not h.alive or not Rozkaz.w_grupie(str(p.get("grupa", "")), str(d.rozkaz.get("oddzial", "")), h.oddzial):
+			if not h.alive or (h == d and str(p.get("grupa", "")) == "podwladni"):
+				continue
+			if not Rozkaz.w_grupie(str(p.get("grupa", "")), str(d.rozkaz.get("oddzial", "")), h.oddzial):
 				continue
 			var ef: Dictionary = p.get("efekty", {})
 			for k in ef:

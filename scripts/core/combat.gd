@@ -35,6 +35,10 @@ var _furia_t: float = 0.0
 var _skala_hp: float = 1.0
 var _skala_obr: float = 1.0
 var _boss_pojawil_sie: bool = false
+var arena: bool = false        # potyczka dwóch drużyn: obie strony idą na siebie (_ruch_areny); w misjach drużyna stoi na polach
+## Podsumowanie starcia: [0] = drużyna gracza, [1] = przeciwnicy. Liczy naprawdę odebrane i przywrócone punkty życia.
+var statystyki: Dictionary = {"zadane": [0.0, 0.0], "leczenie": [0.0, 0.0], "polegli": [0, 0], "dowodca": ["", ""],
+	"dowodca_padl": [-1.0, -1.0], "wsparcie_uzycia": 0, "wsparcie_skutek": 0.0}
 
 func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty: Dictionary, seed_: int, favor_: float = 0.0, wsparcie_id: String = "piorun") -> void:
 	B = Data.walka()
@@ -45,7 +49,8 @@ func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty:
 	favor = favor_
 	rng.seed = seed_
 	strzal_mnoznik = float(adventure.get("strzal_mnoznik", 1.0))
-	wsparcie = {} if bool(adventure.get("arena", false)) else Data.wsparcie_def(str(adventure.get("wsparcie", wsparcie_id)), adventure.get("wsparcie_pola", {}))
+	arena = bool(adventure.get("arena", false))
+	wsparcie = Data.wsparcie_def(str(adventure.get("wsparcie", wsparcie_id)), adventure.get("wsparcie_pola", {}))
 	_skala_hp = float(adventure.get("skala_hp", 1.0)) * float(board.get("skala_hp", 1.0)) * float(diff.get("hp", 1.0))
 	_skala_obr = float(adventure.get("skala_obrazen", 1.0)) * float(board.get("skala_obrazen", 1.0)) * float(diff.get("obrazenia", 1.0))
 	_kolejka = []
@@ -66,8 +71,14 @@ func setup(hero_units: Array, adventure: Dictionary, board_idx: int, difficulty:
 		h.cel = null
 		h.statusy = []
 		i += 1
+	if arena:
+		_ustaw_druzyne_gracza()
 	Formation.przelicz_aury(heroes)
 	_przelicz_zloto()
+	_aury_wrogow()
+	for t in 2:
+		var d := Rozkaz.dowodzacy(heroes if t == 0 else enemies)
+		statystyki["dowodca"][t] = d.nazwa if d != null else ""
 
 func step(delta: float) -> void:
 	var tick: float = float(B.get("tick", 0.1))
@@ -79,6 +90,10 @@ func step(delta: float) -> void:
 		for e in enemies:
 			e.px = e.x
 			e.py = e.y
+		if arena:
+			for h in heroes:
+				h.px = h.x
+				h.py = h.y
 		_tick(tick)
 
 ## Ile bieżącego kroku już minęło (0..1). Widok rysuje wroga między pozycją z poprzedniego i ostatniego kroku.
@@ -95,12 +110,19 @@ func _tick(dt: float) -> void:
 		_tick_statusy(u, dt)
 	for u in enemies:
 		_tick_statusy(u, dt)
-	for h in heroes:
-		if h.alive:
-			_ruch_bohatera(h, dt)
-	for e in enemies:
-		if e.alive:
-			_ruch_wroga(e, dt)
+	if arena:
+		for u in heroes + enemies:
+			if u.alive:
+				_ruch_areny(u, dt)
+		_rozsun(heroes, dt)
+		_rozsun(enemies, dt)
+	else:
+		for h in heroes:
+			if h.alive:
+				_ruch_bohatera(h, dt)
+		for e in enemies:
+			if e.alive:
+				_ruch_wroga(e, dt)
 	_furia(dt)
 	_aury_wrogow()
 	if bool(adv.get("auto_ult", false)):
@@ -110,15 +132,17 @@ func _tick(dt: float) -> void:
 
 ## Aury wrogów (np. Sztandar Klanu Szczura Sztandarowego). Na arenie zasięg po polach szyku (jak u bohaterów),
 ## poza nią - po odległości ("promien" px), bo w falach wrogowie nie mają pól. "dla": tylko wrogowie o tych id.
-## Liczone co krok, bo wrogowie się ruszają i giną; bez aur wśród wrogów nic się nie dzieje.
+## Do nich dochodzi Rozkaz dowódcy przeciwników (ta sama zasada co u bohaterów: oddział, nie pole).
+## Liczone co krok, bo wrogowie się ruszają i giną; bez aur i dowódcy wśród wrogów nic się nie dzieje.
 func _aury_wrogow() -> void:
 	var zrodla: Array = []
 	for e in enemies:
 		if e.alive and not e.skills_of("aura").is_empty():
 			zrodla.append(e)
-	if zrodla.is_empty() and not _aury_wrogow_byly:
+	var dowodzi := Rozkaz.dowodzacy(enemies) != null
+	if zrodla.is_empty() and not dowodzi and not _aury_wrogow_byly:
 		return
-	_aury_wrogow_byly = not zrodla.is_empty()
+	_aury_wrogow_byly = dowodzi or not zrodla.is_empty()
 	for e in enemies:
 		e.aury = {}
 		e.aury_zrodla = []
@@ -137,6 +161,7 @@ func _aury_wrogow() -> void:
 				for k in ef:
 					t.aury[k] = float(t.aury.get(k, 0.0)) + float(ef[k])
 				t.aury_zrodla.append({"od": src.nazwa, "nazwa": str(s.get("nazwa", "")), "zasieg": zasieg, "rodzaj": "pozycja", "efekty": ef})
+	Formation.dolicz_rozkaz(enemies)
 	for e in enemies:
 		if e.aury.has("redukcja"):
 			e.aury["redukcja"] = minf(float(e.aury["redukcja"]), 0.75)
@@ -212,21 +237,39 @@ func _spawn() -> void:
 	if _kolejka.is_empty() and float(board.get("petla_fal", 0.0)) > 0.0:
 		_zbuduj_kolejke(time + _odstep() * 2.0 - float(board.get("fale", [{}])[0].get("t", 0.0)))
 
+## Arena: bohaterowie startują przy lewej krawędzi i dostają prędkość marszu (w misjach stoją na polach, więc jej nie mają).
+func _ustaw_druzyne_gracza() -> void:
+	for h in heroes:
+		var p := Formation.pozycja_areny(h.slot, 0)
+		h.x = p.x
+		h.y = p.y
+		h.px = h.x
+		h.py = h.y
+		h.kierunek = 1
+		h.w_kontakcie = false
+		h.pchniecie = {}
+		h.zachowanie = str(h.atak.get("typ", "wrecz"))
+		h.predkosc = float(Data.arena.get("predkosc_na_sz", 16.0)) * float(h.cechy.get("Sz", 4))
+
 ## Arena: cała drużyna przeciwnika stoi od początku w szyku 2x5, lustrzanym do szyku gracza.
+## Konfiguracja planszy: sklad (10 pól), jednostki (nadpisania id -> pola), poziomy (id -> poziom), poziom, dowodca, rozkaz.
 func _ustaw_druzyne_przeciwnika() -> void:
-	var tory: Array = B.get("tory_y", [340, 410, 480, 550, 620])
 	var sklad: Array = board.get("sklad", [])
 	for pole in mini(sklad.size(), Formation.POLA):
 		var id := str(sklad[pole])
 		if id == "" or Data.enemy(id).is_empty():
 			continue
-		var e := Progression.wrog(id, _skala_hp, _skala_obr)
+		var e := Progression.wrog(id, _skala_hp, _skala_obr, int(board.get("poziomy", {}).get(id, board.get("poziom", 1))), board.get("jednostki", {}).get(id, {}))
 		_uid += 1
 		e.uid = _uid
+		if id == str(board.get("dowodca", "")) and Rozkaz.dowodzacy(enemies) == null:      # najwyżej jeden dowódca na drużynę
+			e.rozkaz = Rozkaz.przeciwnika(str(board.get("rozkaz", "")), id)
 		e.slot = pole
 		e.tor = Formation.tor(pole)
-		e.x = float(Data.arena.get("front_x" if Formation.rzad(pole) == 0 else "tyl_x", 900))
-		e.y = float(tory[e.tor])
+		var p := Formation.pozycja_areny(pole, 1)
+		e.x = p.x
+		e.y = p.y
+		e.kierunek = -1
 		e.px = e.x
 		e.py = e.y
 		e.cd = float(e.atak.get("czas", 3.0)) * rng.randf_range(0.4, 0.9)
@@ -306,15 +349,7 @@ func _ruch_bohatera(h: CUnit, dt: float) -> void:
 	h.ult_cd = maxf(0.0, h.ult_cd - dt)
 	if h.ma_status("ogluszenie"):
 		return
-	for s in h.skills_of("leczenie"):
-		h.leczenie_cd -= dt
-		if h.leczenie_cd <= 0.0:
-			var ranny := _najbardziej_ranny()
-			if ranny != null:
-				h.leczenie_cd = float(s.get("co_s", 8.0))
-				_ulecz(ranny, Wfrp.leczenie(float(s.get("moc", 5.0)), h.cechy), h)
-			else:
-				h.leczenie_cd = 0.0
+	_lecz_swoich(h, dt)
 	var tempo := (1.0 + float(h.aury.get("szybkosc", 0.0))) * (1.0 - h.status("spowolnienie"))
 	h.cd -= dt * tempo
 	if h.cd > 0.0:
@@ -326,6 +361,18 @@ func _ruch_bohatera(h: CUnit, dt: float) -> void:
 	_atak(h, cel)
 	h.cd = Wfrp.czas_ataku(float(h.atak.get("czas", 5.0)), h.cechy)
 	h.cd_max = h.cd
+
+## Umiejętność typu "leczenie": co kilka sekund najbardziej ranny z własnej drużyny.
+func _lecz_swoich(h: CUnit, dt: float) -> void:
+	for s in h.skills_of("leczenie"):
+		h.leczenie_cd -= dt
+		if h.leczenie_cd <= 0.0:
+			var ranny := _najbardziej_ranny(heroes if h.team == 0 else enemies)
+			if ranny != null:
+				h.leczenie_cd = float(s.get("co_s", 8.0))
+				_ulecz(ranny, Wfrp.leczenie(float(s.get("moc", 5.0)), h.cechy), h)
+			else:
+				h.leczenie_cd = 0.0
 
 func _cel_bohatera(h: CUnit) -> CUnit:
 	var kand: Array = []
@@ -343,7 +390,10 @@ func _cel_bohatera(h: CUnit) -> CUnit:
 	var wybor := str(h.atak.get("cel", "najblizszy"))
 	if wybor == "losowy":
 		return kand[rng.randi_range(0, kand.size() - 1)]
-	# jeden przebieg zamiast sortowania; remis rozstrzyga niższy uid
+	return _najlepszy(h, kand, wybor)
+
+## Jeden przebieg zamiast sortowania; remis rozstrzyga niższy uid.
+func _najlepszy(h: CUnit, kand: Array, wybor: String) -> CUnit:
 	var best: CUnit = null
 	var best_w := INF
 	for e in kand:
@@ -357,9 +407,9 @@ func _cel_bohatera(h: CUnit) -> CUnit:
 			best_w = w
 	return best
 
-func _najbardziej_ranny() -> CUnit:
+func _najbardziej_ranny(kto: Array) -> CUnit:
 	var best: CUnit = null
-	for h in heroes:
+	for h in kto:
 		if h.alive and h.hp < h.max_hp - 0.5:
 			if best == null or h.hp_ulamek() < best.hp_ulamek():
 				best = h
@@ -368,6 +418,9 @@ func _najbardziej_ranny() -> CUnit:
 func _ulecz(t: CUnit, ile: float, src: CUnit) -> void:
 	var przed := t.hp
 	t.hp = minf(t.max_hp, t.hp + ile)
+	statystyki["leczenie"][t.team] += t.hp - przed
+	if src == null:
+		statystyki["wsparcie_skutek"] += t.hp - przed
 	events.append({"typ": "leczenie", "uid": t.uid, "ile": t.hp - przed, "od": src.uid if src != null else 0})      # 0 = wsparcie gracza
 
 # ---------------------------------------------------------------- wrogowie
@@ -477,6 +530,143 @@ func _podejdz(e: CUnit, v: float, kontakt: float) -> bool:
 	e.y += clampf(dy, -v * 0.7, v * 0.7)
 	return e.x <= dest_x + 0.5 and absf(dy) < 30.0
 
+# ---------------------------------------------------------------- arena: dwie drużyny idą na siebie
+## Jedna zasada ruchu i walki dla obu stron. Walczący wręcz idą do zwarcia z najbliższym przeciwnikiem, strzelcy i magowie
+## podchodzą na zasięg strzału (arena.json "zasieg"), a jednostka "wsparcie" (sztandarowy) trzyma się za własną pierwszą linią.
+func _ruch_areny(u: CUnit, dt: float) -> void:
+	u.ult_cd = maxf(0.0, u.ult_cd - dt)
+	if not u.pchniecie.is_empty():
+		_lot(u, dt)
+		return
+	if u.ma_status("ogluszenie"):
+		return
+	_lecz_swoich(u, dt)
+	var slow := 1.0 - u.status("spowolnienie")
+	var v := u.predkosc * slow * (1.0 + float(u.aury.get("ruch", 0.0))) * dt
+	var tempo := slow * (1.0 + float(u.aury.get("szybkosc", 0.0)))
+	tempo *= 1.0 + u.furia * float(Data.balance.get("boss", {}).get("furia_szybkosc", 0.06))
+	u.cd = maxf(0.0, u.cd - dt * tempo)
+	var wrogowie: Array = (enemies if u.team == 0 else heroes).filter(func(o): return o.alive)
+	if wrogowie.is_empty():
+		return
+	var gotowy := false
+	match u.zachowanie:
+		"dystans", "magia":
+			gotowy = _strzelec_areny(u, wrogowie, v)
+		"wsparcie":
+			gotowy = _wsparcie_areny(u, wrogowie, v)
+		_:
+			gotowy = _wrecz_areny(u, wrogowie, v)
+	u.w_kontakcie = gotowy
+	if u.cel != null and absf(u.cel.x - u.x) > 6.0:
+		u.kierunek = 1 if u.cel.x > u.x else -1
+	if gotowy and u.cd <= 0.0 and u.cel != null:
+		_atak(u, u.cel)
+		u.cd = Wfrp.czas_ataku(float(u.atak.get("czas", 4.0)), u.cechy)
+		u.cd_max = u.cd
+
+func _w_zwarciu(u: CUnit, o: CUnit) -> bool:
+	return absf(o.x - u.x) <= float(B.get("kontakt_wrecz", 78)) + 0.5 and absf(o.y - u.y) < 30.0
+
+## Najbliższy przeciwnik; własny tor ma pierwszeństwo, a prowokacja (Borubar) przyciąga tak jak w misjach.
+func _cel_areny(u: CUnit, wrogowie: Array) -> CUnit:
+	var best: CUnit = null
+	var best_w := INF
+	for o in wrogowie:
+		var w := absf(o.x - u.x) + 2.0 * absf(o.y - u.y)
+		for p in o.skills_of("prowokacja"):
+			if absi(o.tor - u.tor) <= int(p.get("zasieg_torow", 1)):
+				w -= 250.0
+		if w < best_w:
+			best_w = w
+			best = o
+	return best
+
+func _wrecz_areny(u: CUnit, wrogowie: Array, v: float) -> bool:
+	if u.zachowanie == "skok" and not u.skok_wykonany:
+		_skok_areny(u, wrogowie)
+	if u.cel == null or not u.cel.alive:
+		u.cel = _cel_areny(u, wrogowie)
+	if not _w_zwarciu(u, u.cel):          # nie mija kogoś, kto już stoi na wyciągnięcie miecza
+		for o in wrogowie:
+			if _w_zwarciu(u, o):
+				u.cel = o
+				break
+	return _podejdz_areny(u, u.cel, v)
+
+func _podejdz_areny(u: CUnit, cel: CUnit, v: float) -> bool:
+	var dx := cel.x - u.x
+	var brak := absf(dx) - float(B.get("kontakt_wrecz", 78))
+	if brak > 0.0:
+		u.x += signf(dx) * minf(v, brak)
+	var dy := cel.y - u.y
+	if absf(dy) > 24.0:                    # kilku na jednego: każdy staje trochę wyżej albo niżej, a nie w tym samym punkcie
+		u.y += signf(dy) * minf(v * 0.7, absf(dy) - 23.0)
+	return _w_zwarciu(u, cel)
+
+func _strzelec_areny(u: CUnit, wrogowie: Array, v: float) -> bool:
+	var zasieg := float(Data.arena.get("zasieg", {}).get(u.zachowanie, 520.0))
+	var w_zasiegu: Array = wrogowie.filter(func(o): return Vector2(o.x - u.x, (o.y - u.y) * 0.5).length() <= zasieg)
+	if w_zasiegu.is_empty():
+		u.cel = _cel_areny(u, wrogowie)
+		u.x += signf(u.cel.x - u.x) * v
+		return false
+	if u.cd <= 0.0 or u.cel == null or not w_zasiegu.has(u.cel):      # przed każdym strzałem nowy wybór, jak w misjach
+		var wybor := str(u.atak.get("cel", "najblizszy"))
+		if wybor == "tyl":
+			var tyl := w_zasiegu.filter(func(o): return Formation.rzad(o.slot) == 1)
+			if not tyl.is_empty():
+				w_zasiegu = tyl
+			wybor = "losowy"
+		u.cel = w_zasiegu[rng.randi_range(0, w_zasiegu.size() - 1)] if wybor == "losowy" else _najlepszy(u, w_zasiegu, wybor)
+	return true
+
+## Sztandarowy: idzie za swoimi wojownikami i bije tylko tych, którzy do niego dotrą. Bez wojowników walczy jak każdy.
+func _wsparcie_areny(u: CUnit, wrogowie: Array, v: float) -> bool:
+	for o in wrogowie:
+		if _w_zwarciu(u, o):
+			u.cel = o
+			return true
+	var linia: Array = (heroes if u.team == 0 else enemies).filter(func(o): return o.alive and o != u and o.zachowanie in ["wrecz", "skok"])
+	if linia.is_empty():
+		return _wrecz_areny(u, wrogowie, v)
+	var przod := 1.0 if u.team == 0 else -1.0
+	var srodek := 0.0
+	for o in linia:
+		srodek += o.x / linia.size()
+	u.cel = _cel_areny(u, wrogowie)
+	u.x += clampf(srodek - przod * float(Data.arena.get("odstep_wsparcia", 130.0)) - u.x, -v, v)
+	return false
+
+func _skok_areny(u: CUnit, wrogowie: Array) -> void:
+	var kontakt := float(B.get("kontakt_wrecz", 78))
+	var najblizej := _cel_areny(u, wrogowie)
+	if absf(najblizej.x - u.x) > kontakt + 60.0:
+		return
+	u.skok_wykonany = true
+	var tyl := wrogowie.filter(func(o): return Formation.rzad(o.slot) == 1)
+	if not tyl.is_empty():
+		u.cel = tyl[rng.randi_range(0, tyl.size() - 1)]
+		u.x = u.cel.x + (kontakt if u.team == 1 else -kontakt)
+		u.y = u.cel.y + 6.0
+		events.append({"typ": "skok", "uid": u.uid})
+
+## Swoi nie stoją jeden w drugim: zbyt bliskie postacie powoli rozchodzą się w pionie.
+func _rozsun(druzyna: Array, dt: float) -> void:
+	var tory: Array = B.get("tory_y", [340, 410, 480, 550, 620])
+	for i in druzyna.size():
+		var a: CUnit = druzyna[i]
+		if not a.alive:
+			continue
+		for j in range(i + 1, druzyna.size()):
+			var b: CUnit = druzyna[j]
+			if b.alive and absf(a.x - b.x) < 34.0 and absf(a.y - b.y) < 22.0:
+				var s := (1.0 if a.y > b.y or (a.y == b.y and a.tor > b.tor) else -1.0) * 24.0 * dt
+				a.y += s
+				b.y -= s
+		a.x = clampf(a.x, 40.0, 1240.0)
+		a.y = clampf(a.y, float(tory[0]) - 8.0, float(tory[-1]) + 8.0)
+
 func _furia(dt: float) -> void:
 	var b: Dictionary = Data.balance.get("boss", {})
 	var jest := false
@@ -555,6 +745,9 @@ func _trafienie(att: CUnit, t: CUnit, typ: String, mnoznik: float, specjalny: Di
 func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
 	if not t.alive:
 		return
+	statystyki["zadane"][1 - t.team] += minf(dmg, t.hp)
+	if rodzaj == "strzal":
+		statystyki["wsparcie_skutek"] += minf(dmg, t.hp)
 	t.hp -= dmg
 	events.append({"typ": "obrazenia", "uid": t.uid, "ile": dmg, "rodzaj": rodzaj, "krytyk": kryt, "seria": _akt_seria})
 	if t.hp > 0.0:
@@ -564,7 +757,13 @@ func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
 		return
 	t.hp = 0.0
 	t.alive = false
+	statystyki["polegli"][t.team] += 1
 	events.append({"typ": "smierc", "uid": t.uid, "team": t.team})
+	if not t.rozkaz.is_empty():                 # dowódca padł: Rozkaz gaśnie od razu, nikt go nie przejmuje (po obu stronach)
+		statystyki["dowodca_padl"][t.team] = time
+		events.append({"typ": "rozkaz_koniec", "uid": t.uid, "team": t.team, "komunikat": str(t.rozkaz.get("komunikat_smierci", ""))})
+		if t.team == 1:
+			_aury_wrogow()
 	if t.team == 1 and bool(board.get("bez_lupu", false)):
 		zabici += 1
 	elif t.team == 1:
@@ -574,8 +773,6 @@ func _zadaj(t: CUnit, dmg: float, rodzaj: String, kryt: bool = false) -> void:
 		zloto += z
 		events.append({"typ": "zloto", "uid": t.uid, "ile": z, "x": t.x, "y": t.y})
 	else:
-		if not t.rozkaz.is_empty():             # dowódca padł: Rozkaz gaśnie od razu, nikt go nie przejmuje
-			events.append({"typ": "rozkaz_koniec", "uid": t.uid})
 		Formation.przelicz_aury(heroes)
 		_przelicz_zloto()
 
@@ -621,6 +818,7 @@ func uzyj_wsparcia(px: float, py: float, cel: CUnit = null) -> bool:
 			if Vector2(px, py).distance_to(Vector2(u.x, u.y - h * 0.5)) <= float(s.get("promien", 64)) + h * 0.3:
 				cele.append(u)
 	wsparcie_cd = float(s.get("odnowienie", 1.0))
+	statystyki["wsparcie_uzycia"] += 1
 	events.append({"typ": "wsparcie", "id": str(s.get("id", "")), "x": px, "y": py, "trafieni": cele.size(),
 		"cel": cel.uid if cel != null and cele.has(cel) else 0})
 	for u in cele:
@@ -688,7 +886,8 @@ func uzyj_ult(h: CUnit) -> bool:
 			for e in enemies.duplicate():
 				if e.alive and e.x <= float(B.get("ekran_x", 1260)):
 					var kryt := rng.randf() < Wfrp.szansa_krytyka("magia", h.cechy)
-					_zadaj(e, Wfrp.obrazenia("magia", float(u.get("moc", 10.0)), h.cechy, e.cechy, e.pancerz, 1.0, kryt), "magia", kryt)
+					var czar := Wfrp.obrazenia("magia", float(u.get("moc", 10.0)), h.cechy, e.cechy, e.pancerz, 1.0, kryt)
+					_zadaj(e, czar * (1.0 - float(e.aury.get("redukcja", 0.0))), "magia", kryt)
 		"tarcza_druzyny":
 			for o in heroes:
 				_status(o, "tarcza", float(u.get("moc", 0.5)), float(u.get("czas", 5.0)))

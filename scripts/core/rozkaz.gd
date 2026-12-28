@@ -7,7 +7,7 @@ extends RefCounted
 const RZYMSKIE := ["I", "II", "III", "IV", "V"]
 
 static func oddzial(id: String) -> Dictionary:
-	return Data.oddzialy.get("oddzialy", {}).get(id, {})
+	return Data.oddzialy.get("oddzialy", {}).get(id, Data.oddzialy.get("oddzialy_wrogow", {}).get(id, {}))
 
 static func oddzial_bohatera(id: String) -> String:
 	return str(Data.hero(id).get("oddzial", ""))
@@ -35,6 +35,8 @@ static func stopien(r: Dictionary, poziom: int) -> int:
 	return out
 
 static func rzymska(i: int) -> String:
+	if i < 0:
+		return ""
 	return RZYMSKIE[clampi(i, 0, RZYMSKIE.size() - 1)]
 
 ## Gotowy Rozkaz do położenia na jednostce dowódcy (CUnit.rozkaz). Pusty słownik = bohater nie może dowodzić.
@@ -48,10 +50,19 @@ static func aktywny(id: String, poziom: int) -> Dictionary:
 	return {"id": str(Data.hero(id)["rozkaz"]), "dowodca": id, "nazwa": str(r.get("nazwa", "")), "ikona": str(r.get("ikona", "sztandar")),
 		"oddzial": str(r.get("oddzial", "")), "stopien": i, "premie": r["stopnie"][i].get("premie", [])}
 
+## Rozkaz dowódcy przeciwników (data/rozkazy.json -> rozkazy_przeciwnikow): bez stopni i bez listy uprawnionych.
+static func przeciwnika(rozkaz_id: String, dowodca: String) -> Dictionary:
+	var r: Dictionary = Data.rozkazy.get("rozkazy_przeciwnikow", {}).get(rozkaz_id, {})
+	if r.is_empty():
+		return {}
+	return {"id": rozkaz_id, "dowodca": dowodca, "nazwa": str(r.get("nazwa", "")), "ikona": str(r.get("ikona", "sztandar")),
+		"oddzial": str(r.get("oddzial", "")), "stopien": -1, "premie": r.get("premie", []), "kolor": str(r.get("kolor", "")),
+		"komunikat_smierci": str(r.get("komunikat_smierci", ""))}
+
 ## Filtr odbiorców: czy bohater z oddziału 'jego' należy do grupy premii Rozkazu oddziału 'oddzial_r'.
 static func w_grupie(grupa: String, oddzial_r: String, jego: String) -> bool:
 	match grupa:
-		"oddzial":
+		"oddzial", "podwladni":
 			return jego != "" and jego == oddzial_r
 		"pozostali":
 			return jego != oddzial_r
@@ -101,4 +112,5 @@ static func nazwa_grupy(r: Dictionary, grupa: String) -> String:
 	match grupa:
 		"oddzial": return str(oddzial(str(r.get("oddzial", ""))).get("krotko", "Oddział"))
 		"pozostali": return "Pozostali"
+		"podwladni": return str(oddzial(str(r.get("oddzial", ""))).get("podwladni", "Podwładni"))
 	return "Misja"

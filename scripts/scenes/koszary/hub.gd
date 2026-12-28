@@ -55,7 +55,7 @@ static func buduj(k: BarracksScene, c: Control, _p: Dictionary) -> void:
 			nast_arena = str(op.get("nazwa", ""))
 			break
 	_miejsce(k, plac, "arena", "Arena",
-		(("Następny: " + nast_arena) if nast_arena != "" else "Drabinka ukończona") if arena_otw
+		(("Wyzwanie: " + nast_arena) if nast_arena != "" else "Wszystkie drużyny pokonane") if arena_otw
 			else "Bohaterowie: %d z %d" % [Game.state["bohaterowie"].size(), Game.arena_wymagani()],
 		Gk.ZLOTO_J if arena_otw else Gk.PRZYG, not arena_otw)
 

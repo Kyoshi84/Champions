@@ -463,7 +463,7 @@ func _rysuj_sztandar(x: float, y: float) -> void:
 	var plat := PackedVector2Array([Vector2(x + 1, y - 27), Vector2(x + 23, y - 27), Vector2(x + 18, y - 20), Vector2(x + 23, y - 13), Vector2(x + 1, y - 13)])
 	nakladka.draw_rect(Rect2(x - 3, y - 31, 5, 40), Color(0.03, 0.02, 0.02))
 	nakladka.draw_colored_polygon(PackedVector2Array([plat[0] + Vector2(0, -2), plat[1] + Vector2(4, -2), plat[2] + Vector2(3, 0), plat[3] + Vector2(4, 2), plat[4] + Vector2(0, 2)]), Color(0.03, 0.02, 0.02))
-	nakladka.draw_colored_polygon(plat, Color(0.86, 0.13, 0.1))
+	nakladka.draw_colored_polygon(plat, Color(0.34, 0.62, 0.16) if wrog else Color(0.86, 0.13, 0.1))      # przeciwnik: barwa spaczenia
 	nakladka.draw_rect(Rect2(x + 5, y - 22, 9, 4), Color(1.0, 0.83, 0.36))
 	nakladka.draw_rect(Rect2(x - 2, y - 30, 3, 38), Color(0.98, 0.78, 0.32))
 

@@ -192,17 +192,31 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 
 ## 14. Arena (`data/arena.json`, `scripts/scenes/koszary/arena.gd`)
 
-- Otwiera się, gdy w Gwardii jest co najmniej `wymagani_bohaterowie` (10) bohaterów. Wcześniej ekran jest widoczny, ale walka zablokowana.
-- Potyczka 10 na 10: gracz nie strzela; walczą tylko bohaterowie. Aury, leczenie i ataki działają jak w kampanii,
-  a Ultimate odpalają się same (zaczynają naładowane w `ult_ladowanie_start`, domyślnie w połowie).
-- Drużyna areny to osobny szyk 10 miejsc, niezależny od szyku kampanii i bez limitu miejsc. Pierwsze wejście układa go z szyku kampanii.
-- Arena nie rani na stałe: wszyscy startują z pełnym HP, nikt nie trafia do lazaretu. Z wrogów nie wypadają monety - nagroda jest za zwycięstwo.
-- Drabinka: przeciwnicy w kolejności z pliku, kolejny otwiera się po pokonaniu poprzedniego. `wkrotce: true` = szczebel widoczny, ale wyszarzony.
-  Ta sama drużyna może wrócić wyżej z `skala_hp` / `skala_obrazen` i wyższym `poziom`.
-- Skład przeciwnika: 10 pól jak w formacji gracza (0-4 przedni rząd, 5-9 tylny). Wrogowie stoją od początku w szyku po prawej.
-- Uwaga taktyczna: bohaterowie wręcz sięgają tylko wrogów, którzy podejdą. Strzelców i magów w tylnym rzędzie przeciwnika
-  pokonają tylko strzelcy i magowie - drużyna z samych wojowników przegra.
-- Nagroda pełna za pierwsze zwycięstwo, przy powtórce `powtorka_mnoznik` koron i bez klejnotów. Zapisuje się najlepszy czas.
+- Otwiera się, gdy gracz ma co najmniej `wymagani_bohaterowie` (10) bohaterów. Wszystkie drużyny przeciwników są dostępne od razu, bez kolejności i progów poziomu.
+- Droga: miasto → Arena (karty drużyn) → Przygotowanie pojedynku (obie formacje, dowódca, szyk, wsparcie) → walka → podsumowanie (`PodsumowanieAreny`).
+- Drużyna areny ma osobny szyk 10 pól i osobnego dowódcę (`state.arena.formacja`, `state.arena.dowodca`). Wsparcie Taktyczne jest wspólne z misjami. Ultimate odpalają się same
+  (na starcie naładowane w `ult_ladowanie_start`). Arena nie rani na stałe i nie daje monet.
+- Historia: `state.arena.walki`, `wygrane`, `pokonani`, `rekordy`. Starsze zapisy dostają brakujące pola przy wczytaniu.
+- Nagrody (`nagroda_korony`, `nagroda_klejnoty`) działają w kodzie, ale obie drużyny mają 0 do czasu akceptacji zasad.
+
+**Ruch** (`Combat._ruch_areny`, tylko gdy przygoda ma `arena: true`). Jedna zasada dla obu stron: walczący wręcz idą do najbliższego przeciwnika
+(własny tor ma pierwszeństwo, prowokacja przyciąga), strzelcy i magowie podchodzą na `zasieg` i dopiero wtedy strzelają, wybierając cel jak w misjach.
+Zachowanie `wsparcie` (Sztandarowy) trzyma się `odstep_wsparcia` px za własnymi wojownikami i bije tylko tych, którzy do niego dotrą. Start: `Formation.pozycja_areny`, lustrzany.
+Aury pozycyjne liczą się po polach szyku, jak w misjach. W misjach nic się nie zmienia: tam działają `_ruch_bohatera` i `_ruch_wroga`.
+
+**Dowódcy przeciwników.** Drużyna wskazuje `dowodca` (id jednostki ze składu) i `rozkaz` (`data/rozkazy.json` → `rozkazy_przeciwnikow`).
+Odbiorców wybiera `oddzial` z `data/enemies.json`; grupa `oddzial` to cały oddział, `podwladni` to oddział bez dowódcy. Liczy to ta sama funkcja co u bohaterów
+(`Formation.dolicz_rozkaz`), osobno dla każdej strony. Śmierć dowódcy zdejmuje premie w tej samej chwili i zgłasza `rozkaz_koniec` z tekstem `komunikat_smierci`.
+
+| Drużyna | Skala HP / obrażeń | Dowódca | Rozkaz |
+|---|---|---|---|
+| Chorągiew Skavenów | ×8 / ×1,9 | Szczur Sztandarowy | wszyscy: obrażenia +25%, tempo +15%, redukcja 10%, ruch +10% |
+| Furia Szczuro-Ogra | ×8 / ×1,9, Ogr dodatkowo ×0,5 / ×0,8 | Szczuro-Ogr (`szczurzy_herszt`) | bez Ogra: obrażenia +45%, tempo +25%, redukcja 20%, ruch +15% |
+
+**Nowa drużyna** to wpis w `przeciwnicy` (opis pól w `_opis`) i ewentualnie nowy Rozkaz. `jednostki` nadpisuje pola wroga tylko w tej drużynie, `poziomy` podnosi wybrane jednostki.
+
+**Balans:** `godot --headless -s tools/balans/arena.gd -- macierz|wsparcia|szyk|progi|kapitan|siatka|proba [ile_ziaren] [id drużyny]`.
+**Plansza:** `assets/levels/arena/`, warstwy składa `tools/arena_tlo.py` z dwóch grafik autora.
 
 ## 15. Samouczek (`scripts/autoload/tutorial_manager.gd`, `scripts/view/tutorial_panel.gd`, `data/tutorial.json`)
 
@@ -337,7 +351,7 @@ Gerda, Zygfryd i Shaily nie mają oddziału. Zapis gry nie przechowuje przynale�
 - `Game.wybierz_dowodce(id)` zapamiętuje wybór (`""` = Bez dowódcy). `Game.dowodca_powod(id, adv)` zwraca powód niedostępności:
   niezwerbowany, skład narzucony przez przygodę, poległy, poza szykiem. `Game.sprawdz_dowodce(adv)` na ekranie misji zamienia
   niedostępnego na „Bez dowódcy” i oddaje tekst dla gracza. Nikogo nie wybiera sam.
-- W misji Rozkaz niesie jednostka dowódcy (`CUnit.rozkaz`, nakłada `Game.druzyna`). Prolog i arena nie mają dowódcy.
+- W misji Rozkaz niesie jednostka dowódcy (`CUnit.rozkaz`, nakłada `Game.druzyna`). Prolog nie ma dowódcy, a arena ma osobny wybór (funkcje `Game.dowodca*` z kluczem `"arena"`).
 - Śmierć: `Combat` od razu przelicza aury i zgłasza `rozkaz_koniec`; następcy nie ma. Zapis: `state.dowodca.misja = {id, polegl}`.
   „Spróbuj ponownie” stawia na nogi całą drużynę, więc i dowódcę z Rozkazem.
 

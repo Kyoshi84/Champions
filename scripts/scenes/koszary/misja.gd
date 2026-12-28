@@ -192,7 +192,7 @@ static func _wsparcie(k: BarracksScene, p: Dictionary, adv: Dictionary) -> Contr
 	for id in Data.wsparcie_ids():
 		v.add_child(_karta_wsparcia(k, p, str(id)))
 	var uwaga := _brak_dystansu(adv)
-	var dop := Gk.tekst(uwaga if uwaga != "" else "Wybór obowiązuje do końca misji.", 14, Gk.ZLOTO if uwaga != "" else Gk.PRZYG)
+	var dop := Gk.tekst(uwaga if uwaga != "" else ("Wybór obowiązuje do końca pojedynku." if bool(adv.get("arena", false)) else "Wybór obowiązuje do końca misji."), 14, Gk.ZLOTO if uwaga != "" else Gk.PRZYG)
 	dop.name = "uwaga_wsparcia"
 	v.add_child(dop)
 	return v

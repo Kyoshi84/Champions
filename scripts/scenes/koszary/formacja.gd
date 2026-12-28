@@ -146,7 +146,7 @@ static func _karta_bohatera(k: BarracksScene, p: Dictionary, id: String, kl: Str
 	var oddz := Rozkaz.oddzial_bohatera(id)
 	if oddz != "":
 		g.add_child(Gk.znak_oddzialu(oddz, 22.0))
-	if kl != "arena" and Game.dowodca() == id:
+	if Game.dowodca_misji({}, "arena") == id if kl == "arena" else Game.dowodca() == id:
 		var szt := Ikona.nowa("sztandar", 20.0, Gk.SZKARLAT_J)
 		szt.name = "sztandar_" + id
 		szt.tooltip_text = "Dowódca drużyny"
@@ -204,7 +204,7 @@ static func _jednostki(kl: String) -> Array:
 		var id := str(Game.szyk(kl)[pole])
 		if id != "" and Game.ma(id):
 			out.append(Progression.bohater(id, Game.poziom(id), Game.spec(id), Game.ekwipunek(id), pole))
-	var d := Game.dowodca_misji() if kl != "arena" else ""       # arena nie ma dowódcy
+	var d := Game.dowodca_misji({}, kl)
 	for u in out:
 		if u.id == d:
 			u.rozkaz = Rozkaz.aktywny(d, u.poziom)
@@ -643,8 +643,8 @@ class StolTaktyczny extends Control:
 			var tl := Gk.tekst("%s (stopień %s): %s" % [str(u.rozkaz["nazwa"]), Rozkaz.rzymska(int(u.rozkaz["stopien"])), "; ".join(tr)], 14, Gk.ZLOTO_J)
 			tl.name = "opis_rozkazu"
 			v.add_child(tl)
-		elif kl != "arena" and Rozkaz.uprawniony(id):
-			v.add_child(Gk.tekst("Może dowodzić (%s). Dowódcę wybierasz przed misją." % str(Rozkaz.bohatera(id)["nazwa"]), 14, Gk.ZLOTO))
+		elif Rozkaz.uprawniony(id):
+			v.add_child(Gk.tekst("Może dowodzić (%s). Dowódcę wybierasz przed walką." % str(Rozkaz.bohatera(id)["nazwa"]), 14, Gk.ZLOTO))
 		v.add_child(Gk.tekst("Daje: " + ("; ".join(daje) if not daje.is_empty() else "brak aur"), 14, Gk.TEKST))
 		var otrz: Array = []
 		for z in u.aury_zrodla:

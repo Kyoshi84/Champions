@@ -5,7 +5,7 @@ extends Node2D
 
 var main: Node
 var adv_id: String = "piwnice_carroburga"
-var arena_id: String = ""         # niepusty = potyczka na arenie (bez wsparcia gracza, Ultimate same, bez lazaretu)
+var arena_id: String = ""         # niepusty = pojedynek na arenie (obie drużyny idą na siebie, Ultimate same, bez lazaretu)
 var trudnosc: String = "normal"
 var adv: Dictionary = {}
 var diff: Dictionary = {}
@@ -41,6 +41,7 @@ var wsparcie_id: String = ""      # Wsparcie Taktyczne: ustalone na starcie misj
 var panel_ws: PanelWsparcia = null
 var dowodca_uid: int = 0         # kto dowodzi tą misją (0 = nikt); po jego śmierci sztandar i ikona Rozkazu znikają
 var panel_rozkazu: PanelRozkazu = null
+var panel_rozkazu_wroga: PanelRozkazu = null      # arena: Rozkaz dowódcy przeciwników
 var _wskazany: Actor = null       # postać pod kursorem (obrys, gdy wsparcie celuje w jednostkę)
 var _kursor: String = ""          # jaki kursor jest teraz ustawiony ("" = zwykły)
 var _kursor_t: float = 0.0
@@ -103,7 +104,9 @@ func _ready() -> void:
 		k.position = a.position + Vector2(0, 4)
 		podloze.add_child(k)
 		kregi[h.uid] = k
-	if arena_id == "":
+	if arena_id != "":
+		wsparcie_id = Game.wsparcie()
+	else:
 		wsparcie_id = str(adv.get("wsparcie", Game.wsparcie()))      # prolog narzuca Piorun, dalej wybór z ekranu misji
 		if not heroes.is_empty():
 			Game.rozpocznij_misje(adv_id, trudnosc, wsparcie_id, Game.dowodca_misji(adv))
@@ -204,6 +207,10 @@ func _start(idx: int) -> void:
 	sim.setup(heroes, adv, idx, diff, int(rng.randi()), float(Game.state.get("favor", 0.0)), wsparcie_id)
 	# odnowienie wsparcia trwa dalej: na kolejnej planszy, po „Spróbuj ponownie” i po wczytaniu gry
 	sim.wsparcie_cd = cd if cd >= 0.0 else Game.wsparcie_pozostalo(float(sim.wsparcie.get("odnowienie", 0.0)))
+	if sim.arena:                # drużyna stoi na linii startu areny, a nie na polach z misji
+		for h in heroes:
+			aktorzy[h.uid].position = Vector2(h.x, h.y)
+			dom[h.uid] = aktorzy[h.uid].position
 	var b: Dictionary = sim.board
 	Audio.play_track("boss" if bool(b.get("boss", false)) else str(adv.get("muzyka", "walka")))
 	Audio.play_ambient(str(adv.get("poziom_grafiki", "")))
@@ -222,6 +229,7 @@ func _start(idx: int) -> void:
 		aktorzy[h.uid].play("idle")
 		kregi[h.uid].visible = true
 	_pokaz_rozkaz()
+	_pokaz_rozkaz_wroga()
 	faza = "walka"
 	_samouczek("STAGE_STARTED", {"cel": str(b.get("cel", ""))})
 
@@ -238,7 +246,8 @@ func _pokaz_rozkaz() -> void:
 		_za(maxf(_scroll_t, 0.0), func():
 			if is_instance_valid(dow) and not dow.martwy and not dow.w_ciosie() and not dow.w_doskoku:
 				dow.play("order", false, dow.czas_animacji("order")))
-	Game.dowodca_polegl(false)
+	if arena_id == "":
+		Game.dowodca_polegl(false)
 	var kol := "furia" if d.oddzial == "szkarlatna_gwardia" else "tempo"
 	var i := 0
 	for h in heroes:
@@ -251,9 +260,37 @@ func _pokaz_rozkaz() -> void:
 	Fx.tekst(self, aktorzy[d.uid].position + Vector2(0, -aktorzy[d.uid].wys - 34), str(d.rozkaz["nazwa"]), UiKit.GOLD, 20)
 	Audio.play("blogoslawienstwo", 0.85, -8.0)
 
+## Rozkaz przeciwników na początku pojedynku: znak dowódcy, aura w barwach spaczenia na całym oddziale i panel po prawej.
+func _pokaz_rozkaz_wroga() -> void:
+	var d := Rozkaz.dowodzacy(sim.enemies)
+	if d == null:
+		return
+	if panel_rozkazu_wroga == null:
+		panel_rozkazu_wroga = PanelRozkazu.nowy(d.rozkaz, "Dowódca: " + d.nazwa, true)
+		hud.add_child(panel_rozkazu_wroga)
+	var kol := str(d.rozkaz.get("kolor", "spaczen"))
+	var i := 0
+	for e in sim.enemies:
+		var a := _aktor_wroga(e)
+		if e == d:
+			a.ustaw_sztandar(true)
+			vfx.odtworz("rozkaz", a, {"kolor": kol, "skala": 1.4, "opoznienie": 0.5})
+		elif e.aury_zrodla.any(func(z): return str(z.get("rodzaj", "")) == "rozkaz"):
+			vfx.odtworz("puls_aury", a, {"kolor": kol, "opoznienie": 0.7 + 0.07 * i})
+			i += 1
+	Fx.tekst(self, Vector2(minf(d.x, 1000.0), d.y - float(d.def.get("placeholder", {}).get("h", 90)) - 34), str(d.rozkaz["nazwa"]), VfxLib.kolor(kol), 20)
+
+## Dowódca przeciwników padł: znak i panel gasną, premie zdjęła już symulacja.
+func _koniec_rozkazu_wroga(komunikat: String) -> void:
+	if panel_rozkazu_wroga != null:
+		panel_rozkazu_wroga.visible = false
+	_podpowiedz(komunikat if komunikat != "" else "Dowódca przeciwników padł!", 4.0)
+	Audio.play("klatwa", 1.15, -4.0)
+
 ## Dowódca padł: sztandar i ikona Rozkazu znikają od razu, premie zdjęła już symulacja. Następcy nie ma.
 func _koniec_rozkazu(uid: int) -> void:
-	Game.dowodca_polegl()
+	if arena_id == "":
+		Game.dowodca_polegl()
 	if panel_rozkazu != null:
 		panel_rozkazu.visible = false
 	var a: Actor = aktorzy.get(uid)
@@ -382,7 +419,7 @@ func _process(delta: float) -> void:
 	_odswiez_kursor(delta)
 
 func _unhandled_input(ev: InputEvent) -> void:
-	if faza != "walka" or arena_id != "":     # na arenie gracz nie strzela
+	if faza != "walka":
 		return
 	if TutorialManager.blokuje_klik():        # „OK” na panelu samouczka to nie użycie wsparcia
 		return
@@ -546,28 +583,29 @@ func _wskrzes_widok() -> void:
 		(aktorzy[h.uid] as Actor).wstan(dom[h.uid])
 
 func _koniec_areny() -> void:
+	_wykonaj_plan(INF)           # ostatni cios i komunikaty nie mogą wyskoczyć zza ekranu wyników
+	_synchronizuj()
+	panel_podp.visible = false
 	var op := Data.arena_przeciwnik(arena_id)
-	var do_areny := func(): main.go("koszary", {"ekran": "arena"})
-	if sim.result == "wygrana":
-		Audio.play("levelup")
+	var wygrana := sim.result == "wygrana"
+	var dopisek := "Arena nie rani na stałe: nikt nie trafia do lazaretu."
+	Audio.play("levelup" if wygrana else "death")
+	if wygrana:
 		var n := Game.arena_wygrana(arena_id, sim.time)
-		var opis := "%s pokonana w %.1f s%s" % [str(op.get("nazwa", "")), sim.time, "  —  nowy rekord!" if bool(n["rekord"]) else ""]
-		opis += "\nNagroda: %d koron" % int(n["korony"])
-		if int(n["klejnoty"]) > 0:
-			opis += ", klejnoty +%d" % int(n["klejnoty"])
-		if bool(n["pierwszy_raz"]):
-			var lista := Data.arena_lista()
-			var i := lista.find(op)
-			if i >= 0 and i + 1 < lista.size() and not bool(lista[i + 1].get("wkrotce", false)):
-				opis += "\nOdblokowano kolejny szczebel drabinki."
-			else:
-				opis += "\nKolejny przeciwnik jeszcze nie przybył na arenę."
-		_nakladka("Zwycięstwo na arenie!", opis, [["Do areny", do_areny]])
-		return
-	Audio.play("death")
-	_nakladka("Porażka na arenie", "Cała drużyna padła. Arena nie rani na stałe — nikt nie trafia do lazaretu.\nZmień skład albo ustawienie drużyny areny, potrenuj bohaterów i wróć.", [
-		["Spróbuj ponownie", func(): main.go("bitwa", {"arena": arena_id})],
-		["Do areny", do_areny]])
+		dopisek = "Najszybsze zwycięstwo z tą drużyną!" if bool(n["rekord"]) else ""
+		if int(n["korony"]) > 0 or int(n["klejnoty"]) > 0:
+			dopisek += "  Nagroda: %d koron, klejnoty: %d." % [int(n["korony"]), int(n["klejnoty"])]
+	else:
+		Game.arena_porazka(arena_id)
+	var droga: Array = [["arena", {}], ["arena_przygotowanie", {"id": arena_id}]]
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	add_child(layer)
+	layer.add_child(PodsumowanieAreny.nowy(wygrana, str(op.get("nazwa", "")), dopisek, PodsumowanieAreny.wiersze(sim, sim.wsparcie), [
+		["btn_ponownie", "Podejmij wyzwanie ponownie", func(): main.go("bitwa", {"arena": arena_id}), true],
+		["btn_formacja", "Zmień formację", func(): main.go("koszary", {"stos": droga + [["formacja_areny", {"tryb": "arena"}]]}), false],
+		["btn_arena", "Wróć do Areny", func(): main.go("koszary", {"ekran": "arena"}), false],
+		["btn_miasto", "Wróć do miasta", func(): main.go("koszary"), false]]))
 
 ## Koniec prologu: chwila na upadek bohatera (i słowa Odetty), potem dotychczasowe zakończenie i Koszary.
 func _koniec_prologu() -> void:
@@ -600,6 +638,16 @@ func _jednostka(uid: int) -> CUnit:
 			return e
 	return null
 
+func _chod(j: CUnit, a: Actor) -> void:
+	var ruch: bool = absf(j.x - j.px) + absf(j.y - j.py) > 0.05
+	a.play("walk" if ruch and not j.ma_status("ogluszenie") and j.pchniecie.is_empty() else "idle")
+
+## Na arenie bohater naprawdę idzie, więc pozycję aktora prowadzi symulacja - tak samo jak u wrogów.
+func _ruch_na_arenie(h: CUnit, a: Actor, u: float) -> void:
+	a.position = Vector2(lerpf(h.px, h.x, u), lerpf(h.py, h.y, u))
+	if not a.w_ciosie() and a.anim != "hurt":
+		_chod(h, a)
+
 const BEZ_STATUSOW: Array = []
 
 func _typy_statusow(u: CUnit) -> Array:
@@ -617,9 +665,10 @@ func _synchronizuj() -> void:
 		a.tempo = tempo
 		a.dryf = Vector2(e.x - e.px, e.y - e.py) / float(sim.B.get("tick", 0.1)) * tempo
 		a.tempo_chodu = tempo * maxf(0.3, 1.0 - e.status("spowolnienie"))
+		if sim.arena:
+			a.zwrot(e.kierunek > 0)
 		if a.anim != "attack" and a.anim != "hurt":
-			var ruch: bool = absf(e.x - e.px) + absf(e.y - e.py) > 0.05
-			a.play("walk" if ruch and not e.ma_status("ogluszenie") and e.pchniecie.is_empty() else "idle")
+			_chod(e, a)
 		if not e.pchniecie.is_empty():      # wleczony po drodze wzbija pył
 			vfx.czastki.dodaj("kurz", a.position + Vector2(randf_range(-22, 10), randf_range(-6, 4)), Vector2(randf_range(20, 90), randf_range(-60, -10)), VfxLib.kolor("kurz"))
 		if _zegar >= float(_czeka.get(e.uid, 0.0)):
@@ -631,6 +680,11 @@ func _synchronizuj() -> void:
 		var a: Actor = aktorzy[h.uid]
 		a.tempo = tempo
 		a.tempo_chodu = 1.3 if _scroll_t > 0.0 else tempo
+		if sim.arena and h.alive:
+			_ruch_na_arenie(h, a, u)
+			a.zwrot(h.kierunek < 0)
+			a.tempo_chodu = tempo * maxf(0.3, 1.0 - h.status("spowolnienie"))
+			kregi[h.uid].position = a.position + Vector2(0, 4)
 		if h.alive and _zegar >= float(_czeka.get(h.uid, 0.0)):
 			a.ustaw(h.hp_ulamek(), _typy_statusow(h))
 		kregi[h.uid].ustaw(_napis_kregu(h), 1.0 - clampf(h.cd / maxf(h.cd_max, 0.1), 0.0, 1.0), h.alive)
@@ -679,7 +733,7 @@ func _pokaz_atak(ev: Dictionary, a: Actor) -> float:
 		od.nowa_seria()
 	else:
 		klip = od.nastepny_cios() if wrecz else "attack"
-	if wrecz and id_od < 1000 and a != null and not od.w_doskoku:
+	if wrecz and id_od < 1000 and a != null and not od.w_doskoku and not sim.arena:
 		# doskok bohatera do celu i powrót na pole - sama wizualizacja ciosu
 		var przy := a.position + Vector2(-52, 2)
 		Fx.smuga(self, od.position + Vector2(0, -od.wys * 0.5), przy + Vector2(0, -od.wys * 0.5))
@@ -854,7 +908,10 @@ func _zdarzenia() -> void:
 						a.skazany = true
 					_za(opoznienie, _pokaz_smierc.bind(uid, a, team))
 			"rozkaz_koniec":
-				_za(opoznienie, _koniec_rozkazu.bind(uid))
+				if int(ev.get("team", 0)) == 1:
+					_za(opoznienie, _koniec_rozkazu_wroga.bind(str(ev.get("komunikat", ""))))
+				else:
+					_za(opoznienie, _koniec_rozkazu.bind(uid))
 			"zloto":
 				# monety wypadają z wroga i po chwili same lecą do licznika; licznik rośnie, gdy dolecą
 				var ile := float(ev["ile"])
@@ -940,21 +997,22 @@ func _buduj_hud() -> void:
 	lbl_cel = panel_celu.lbl_cel
 	pasek_celu = panel_celu.pasek
 	tor_plansz = panel_celu.tor
+	tor_plansz.visible = arena_id == ""      # pojedynek to jedna plansza
 	hud.add_child(panel_celu)
 	panel_celu.mouse_filter = Control.MOUSE_FILTER_STOP      # dotknięcie paneli to nie użycie wsparcia
-	if arena_id == "":
-		panel_ws = PanelWsparcia.nowy(Data.wsparcie_def(wsparcie_id, adv.get("wsparcie_pola", {})))
-		hud.add_child(panel_ws)
-		var d := Rozkaz.dowodzacy(heroes)
-		if d != null:
-			panel_rozkazu = PanelRozkazu.nowy(d.rozkaz, d.nazwa)
-			hud.add_child(panel_rozkazu)
+	panel_ws = PanelWsparcia.nowy(Data.wsparcie_def(wsparcie_id, adv.get("wsparcie_pola", {})))
+	hud.add_child(panel_ws)
+	var d := Rozkaz.dowodzacy(heroes)
+	if d != null:
+		panel_rozkazu = PanelRozkazu.nowy(d.rozkaz, d.nazwa)
+		hud.add_child(panel_rozkazu)
 	btn_tempo = UiKit.button("Tempo x1", _zmien_tempo, 130.0, 44.0)
 	btn_tempo.position = Vector2(1000, 664)
 	hud.add_child(btn_tempo)
 	if arena_id != "":
 		var wa := UiKit.button("Poddaj się", func(): main.go("koszary", {"ekran": "arena"}), 130.0, 44.0)
-		wa.position = Vector2(1138, 664)
+		wa.position = Vector2(1120, 664)
+		btn_tempo.position.x = 970.0
 		hud.add_child(wa)
 	elif not bool(adv.get("prolog", false)):
 		var w := UiKit.button("Koszary", func():
@@ -972,6 +1030,9 @@ func _buduj_hud() -> void:
 	lbl_podp = UiKit.label("", 22)
 	lbl_podp.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl_podp.custom_minimum_size = Vector2(670, 0)
+	if arena_id != "":           # miejsce na panel Rozkazu przeciwników po prawej
+		panel_podp.custom_minimum_size.x = 640.0
+		lbl_podp.custom_minimum_size.x = 610.0
 	panel_podp.add_child(lbl_podp)
 	lbl_boss = UiKit.outlined(UiKit.label("", 22, UiKit.RED))
 	lbl_boss.position = Vector2(400, 8)
