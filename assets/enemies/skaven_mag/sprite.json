@@ -1,0 +1,52 @@
+{
+ "canvas": [
+  160,
+  184
+ ],
+ "pivot": [
+  71,
+  180
+ ],
+ "czasy": {
+  "idle": [
+   400,
+   300,
+   400,
+   300
+  ],
+  "walk": [
+   130,
+   130,
+   130,
+   130,
+   130,
+   130
+  ],
+  "attack": [
+   140,
+   180,
+   80,
+   160
+  ],
+  "hurt": [
+   120,
+   160
+  ],
+  "death": [
+   110,
+   110,
+   110,
+   120,
+   140,
+   400
+  ]
+ },
+ "fps": {
+  "idle": 3,
+  "walk": 8,
+  "attack": 0,
+  "hurt": 6,
+  "death": 6
+ },
+ "_opis": "Szczur Mag: model od Kyoshiego (rogaty hełm, laska z krukiem). Animacje z PixelWright (projekt „Skaveni – Wojownicy”, postać „Szczur Mag”); attack = rzucenie zaklęcia, ostatnia klatka = wypuszczenie pocisku."
+}

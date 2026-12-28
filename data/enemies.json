@@ -150,11 +150,12 @@
       "dystans_x": 990,
       "predkosc": 50,
       "zloto": 5,
-      "grafika": "res://assets/enemies/skaven_warlock",
+      "opis": "Czarownik klanu w rogatym hełmie i postrzępionej czarnej szacie. Na lasce z kości i drewna siedzi kruk, u pasa dzwonią fiolki ze spaczeniem. Z tylnego szeregu ciska zielone pociski i rzuca klątwę, która odbiera siłę ciosom.",
+      "grafika": "res://assets/enemies/skaven_mag",
       "placeholder": {
         "kolor": "#3f7a4a",
-        "w": 36,
-        "h": 66
+        "w": 44,
+        "h": 118
       },
       "profil": {
         "WW": 18,

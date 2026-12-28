@@ -158,7 +158,7 @@ Animacje: `idle`, `walk`, `attack`, `hurt`, `death`. Obowiązkowa jest tylko `id
 | Szczur (2 wyglądy) | `assets/enemies/skaven_miecz`, `assets/enemies/skaven_buzdygan` | ok. 83 px | 192×120 | komplet (west, PixelWright „Skaveni – Wojownicy”); każdy szczur losuje jeden wygląd (`grafiki` w `enemies.json`). Stary `skaven_spear` nieużywany |
 | Szczur Sztandarowy | `assets/enemies/skaven_sztandarowy` | ok. 95 px + sztandar (199 px) | 180×208 | komplet (west, PixelWright „Skaveni – Wojownicy”) |
 | Szczur Strzelec | `assets/enemies/skaven_slinger` | ok. 60 px | 96×112 | jest komplet |
-| Szczur Mag | `assets/enemies/skaven_warlock` | ok. 65 px | 96×112 | jest komplet |
+| Szczur Mag | `assets/enemies/skaven_mag` | ok. 130 px (z rogami), laska 176 px | 160×184 | komplet (west, PixelWright „Skaveni – Wojownicy”, postać „Szczur Mag”). Stary `skaven_warlock` nieużywany |
 | Pies Chaosu | `assets/enemies/pies_chaosu` | ok. 59 px, długość ok. 96 px (+ ogon) | 128×96 | jest komplet (west, PixelWright „Carroburg – Pies Chaosu”) |
 | Zwierzoczłek | `assets/enemies/zwierzoczlek` | ok. 124 px | 160×176 | **brak** — placeholder |
 | Champion Chaosu | `assets/enemies/czempion_chaosu` | ok. 170 px | 224×224 | jest komplet (west, PixelWright „Carroburg – Champion Chaosu”) |

@@ -15,7 +15,7 @@ func test_szczur_ma_dwa_wyglady_z_kompletem_animacji():
 	var def := Data.enemy("szczur")
 	var g := Data.grafiki_wroga(def)
 	assert_eq(g.size(), 2, "ostrze z tarczą i buzdygan z tarczą")
-	for folder in g + [str(Data.enemy("szczur_sztandarowy").get("grafika", ""))]:
+	for folder in g + [str(Data.enemy("szczur_sztandarowy").get("grafika", "")), str(Data.enemy("szczur_mag").get("grafika", ""))]:
 		for a in ANIM:
 			assert_gt(Art.frames(str(folder), a, "west").size(), 1, "%s: %s" % [folder, a])
 	assert_ne(Data.grafika_wroga(def, 1), Data.grafika_wroga(def, 2), "sąsiedzi wyglądają różnie")
