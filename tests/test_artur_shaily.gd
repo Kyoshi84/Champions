@@ -111,3 +111,15 @@ func test_animacje_w_grze():
 		assert_true(ResourceLoader.exists(str(Data.hero(id)["sylwetka"])), "%s: pełna sylwetka" % id)
 		for s in Data.hero(id)["umiejetnosci"]:
 			assert_gt(KOpisUm.wiersze(s, Progression.zbuduj(Data.hero(id), 20, "", {}), Data.hero(id)).size(), 0, "%s: opis %s" % [id, s["id"]])
+
+## Zasięg 0 oznaczał, że bohater wręcz nigdy nie dosięgał wroga (Strata stał bezczynnie w misjach).
+func test_kazdy_walczacy_wrecz_dosiega_wroga_w_misji():
+	for id in Data.hero_ids():
+		if str(Data.hero(id)["atak"]["typ"]) != "wrecz":
+			continue
+		var h := Progression.bohater(id, 8, "", {}, 2)
+		var c := Combat.new()
+		c.setup([h], Data.adventure("piwnice_carroburga"), 0, Data.difficulty("normal"), 5)
+		for i in 300:
+			c.step(0.1)
+		assert_gt(h.licznik_atakow, 0, id)

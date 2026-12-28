@@ -84,8 +84,12 @@ static func _karta(k: BarracksScene, op: Dictionary) -> Control:
 	var dol := Gk.hb(12)
 	var hist := Gk.tekst(historia(id), 15, Gk.ZIELEN if Game.arena_pokonany(id) else Gk.PRZYG)
 	hist.name = "historia_" + id
-	hist.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dol.add_child(hist)
+	var info := Gk.vb(0)
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_child(_nagroda(op))
+	info.add_child(hist)
+	dol.add_child(info)
 	var b := Gk.przycisk("Podejmij wyzwanie", func():
 		if Game.w_formacji("arena").is_empty():
 			Game.arena_auto()
@@ -97,6 +101,18 @@ static func _karta(k: BarracksScene, op: Dictionary) -> Control:
 	dol.add_child(b)
 	v.add_child(dol)
 	return r
+
+## Ile da następne zwycięstwo: pełna nagroda za pierwsze, potem część koron.
+static func _nagroda(op: Dictionary) -> Control:
+	var id := str(op.get("id", ""))
+	var n := Game.arena_nagroda(id)
+	var h := Gk.hb(10)
+	h.name = "nagroda_" + id
+	h.add_child(Gk.gruby("Powtórka:" if Game.arena_pokonany(id) else "Nagroda:", 15, Gk.ZLOTO))
+	h.add_child(Gk.waluta("korona", str(n[0]), Gk.ZLOTO_J, 15))
+	if n[1] > 0:
+		h.add_child(Gk.waluta("klejnot", str(n[1]), Color(0.92, 0.36, 0.42), 15))
+	return h
 
 static func historia(id: String) -> String:
 	var a: Dictionary = Game.state["arena"]

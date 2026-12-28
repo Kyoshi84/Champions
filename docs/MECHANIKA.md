@@ -197,7 +197,7 @@ Gotowe logo jako obraz (ekran startowy, materiały poza grą): `assets/ui/logo/l
 - Drużyna areny ma osobny szyk 10 pól i osobnego dowódcę (`state.arena.formacja`, `state.arena.dowodca`). Wsparcie Taktyczne jest wspólne z misjami. Ultimate odpalają się same
   (na starcie naładowane w `ult_ladowanie_start`). Arena nie rani na stałe i nie daje monet.
 - Historia: `state.arena.walki`, `wygrane`, `pokonani`, `rekordy`. Starsze zapisy dostają brakujące pola przy wczytaniu.
-- Nagrody (`nagroda_korony`, `nagroda_klejnoty`) działają w kodzie, ale obie drużyny mają 0 do czasu akceptacji zasad.
+- Nagroda za pierwsze zwycięstwo: Chorągiew 150 koron i 5 klejnotów, Furia 400 i 15. Powtórka: `powtorka_mnoznik` (25%) koron, bez klejnotów (`Game.arena_nagroda`).
 
 **Ruch** (`Combat._ruch_areny`, tylko gdy przygoda ma `arena: true`). Jedna zasada dla obu stron: walczący wręcz idą do najbliższego przeciwnika
 (własny tor ma pierwszeństwo, prowokacja przyciąga), strzelcy i magowie podchodzą na `zasieg` i dopiero wtedy strzelają, wybierając cel jak w misjach.

@@ -564,6 +564,13 @@ func arena_przygoda(id: String) -> Dictionary:
 			"dowodca": str(p.get("dowodca", "")), "rozkaz": str(p.get("rozkaz", "")),
 			"opis": "%s. Ultimate bohaterów odpalają się same, wsparcie należy do ciebie." % str(p.get("nazwa", id))}]}
 
+## [korony, klejnoty] za najbliższe zwycięstwo z tą drużyną.
+func arena_nagroda(id: String) -> Array:
+	var p := Data.arena_przeciwnik(id)
+	var pierwszy := not arena_pokonany(id)
+	return [roundi(float(p.get("nagroda_korony", 0)) * (1.0 if pierwszy else float(Data.arena.get("powtorka_mnoznik", 0.25)))),
+		int(p.get("nagroda_klejnoty", 0)) if pierwszy else 0]
+
 func _arena_licz(id: String, co: String) -> void:
 	state["arena"][co][id] = int(state["arena"][co].get(id, 0)) + 1
 
@@ -573,11 +580,11 @@ func arena_porazka(id: String) -> void:
 
 ## Zwycięstwo na arenie: pełna nagroda za pierwszy raz, przy powtórce część koron. Zapisuje rekord czasu.
 func arena_wygrana(id: String, czas: float) -> Dictionary:
-	var p := Data.arena_przeciwnik(id)
 	var pierwszy := not arena_pokonany(id)
 	var n := {"pierwszy_raz": pierwszy, "korony": 0, "klejnoty": 0, "rekord": false}
-	n["korony"] = roundi(float(p.get("nagroda_korony", 0)) * (1.0 if pierwszy else float(Data.arena.get("powtorka_mnoznik", 0.25))))
-	n["klejnoty"] = int(p.get("nagroda_klejnoty", 0)) if pierwszy else 0
+	var nagroda := arena_nagroda(id)
+	n["korony"] = nagroda[0]
+	n["klejnoty"] = nagroda[1]
 	_arena_licz(id, "walki")
 	_arena_licz(id, "wygrane")
 	if pierwszy:

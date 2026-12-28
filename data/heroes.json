@@ -1720,7 +1720,7 @@
         "typ": "wrecz",
         "bron": 4.5,
         "czas": 5.0,
-        "zasieg": 0,
+        "zasieg": 200,
         "cel": "najblizszy",
         "dzwiek": "swing"
       },

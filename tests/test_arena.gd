@@ -306,14 +306,16 @@ func test_ultimate_na_arenie_sam_sie_odpala():
 	assert_true(uzyty, "bohater sam użył Ultimate")
 
 # ---------------------------------------------------------------- historia, ekrany, wyniki
-func test_historia_i_brak_nagrod():
+func test_historia_i_nagrody():
 	var kor := int(Game.state["korony"])
 	Game.arena_porazka(CH)
 	assert_false(Game.arena_pokonany(CH))
 	var n := Game.arena_wygrana(CH, 30.0)
 	assert_true(bool(n["pierwszy_raz"]))
-	assert_eq([int(n["korony"]), int(n["klejnoty"])], [0, 0], "nagrody czekają na akceptację")
-	assert_eq(int(Game.state["korony"]), kor)
+	assert_eq([int(n["korony"]), int(n["klejnoty"])], [150, 5])
+	assert_eq([int(Game.state["korony"]), int(Game.state["klejnoty"])], [kor + 150, 5])
+	assert_eq(Game.arena_nagroda(CH), [38, 0], "powtórka: 25% koron, bez klejnotów")
+	assert_eq(Game.arena_nagroda(FU), [400, 15])
 	assert_eq(Game.arena_status(CH), "pokonany")
 	assert_false(bool(Game.arena_wygrana(CH, 40.0)["rekord"]))
 	assert_eq([Game.arena_wygrane(CH), int(Game.state["arena"]["walki"][CH])], [2, 3])

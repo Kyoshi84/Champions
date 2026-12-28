@@ -1,5 +1,5 @@
 {
-  "_opis": "Arena: pojedynki dwóch drużyn. Obie startują przy swoich krawędziach i idą na siebie (Combat._ruch_areny), gracz ma Wsparcie Taktyczne i dowódcę, Ultimate odpalają się same. Nowa drużyna = nowy wpis w 'przeciwnicy', bez zmian w kodzie: id, nazwa, opis, trudnosc (1-5, tylko opis), poziom (wszystkich jednostek), poziomy (id -> poziom, wyjątki), sklad (10 pól jak w formacji gracza: 0-4 przedni rząd, 5-9 tylny, tor = pole % 5, '' = puste), jednostki (nadpisania pól z data/enemies.json tylko w tej drużynie, np. nazwa, zachowanie 'wsparcie' = trzyma się za wojownikami), dowodca (id jednostki ze składu), rozkaz (id z data/rozkazy.json -> rozkazy_przeciwnikow), grafika (portret na karcie; bez pola: grafika dowódcy), poziom_grafiki (plansza z data/levels_art.json), skala_hp / skala_obrazen. wkrotce: true = widoczna, ale niedostępna. Nagrody (nagroda_korony, nagroda_klejnoty) działają, ale czekają na akceptację zasad - dziś 0. zasieg: z jakiej odległości strzelają łucznicy i magowie [px]; predkosc_na_sz: marsz bohaterów [px/s] za punkt Sz; wzrost_wroga: ile daje każdy poziom jednostki ponad pierwszy.",
+  "_opis": "Arena: pojedynki dwóch drużyn. Obie startują przy swoich krawędziach i idą na siebie (Combat._ruch_areny), gracz ma Wsparcie Taktyczne i dowódcę, Ultimate odpalają się same. Nowa drużyna = nowy wpis w 'przeciwnicy', bez zmian w kodzie: id, nazwa, opis, trudnosc (1-5, tylko opis), poziom (wszystkich jednostek), poziomy (id -> poziom, wyjątki), sklad (10 pól jak w formacji gracza: 0-4 przedni rząd, 5-9 tylny, tor = pole % 5, '' = puste), jednostki (nadpisania pól z data/enemies.json tylko w tej drużynie, np. nazwa, zachowanie 'wsparcie' = trzyma się za wojownikami), dowodca (id jednostki ze składu), rozkaz (id z data/rozkazy.json -> rozkazy_przeciwnikow), grafika (portret na karcie; bez pola: grafika dowódcy), poziom_grafiki (plansza z data/levels_art.json), skala_hp / skala_obrazen. wkrotce: true = widoczna, ale niedostępna. nagroda_korony i nagroda_klejnoty: za pierwsze zwycięstwo; powtórka daje 'powtorka_mnoznik' koron i zero klejnotów. zasieg: z jakiej odległości strzelają łucznicy i magowie [px]; predkosc_na_sz: marsz bohaterów [px/s] za punkt Sz; wzrost_wroga: ile daje każdy poziom jednostki ponad pierwszy.",
   "wymagani_bohaterowie": 10,
   "start_front_x": 270,
   "start_tyl_x": 120,
@@ -26,6 +26,8 @@
       },
       "dowodca": "szczur_sztandarowy",
       "rozkaz": "pod_sztandarem",
+      "nagroda_korony": 150,
+      "nagroda_klejnoty": 5,
       "poziom_grafiki": "arena"
     },
     {
@@ -44,6 +46,8 @@
       },
       "dowodca": "szczurzy_herszt",
       "rozkaz": "furia_stada",
+      "nagroda_korony": 400,
+      "nagroda_klejnoty": 15,
       "muzyka": "boss",
       "poziom_grafiki": "arena"
     }
