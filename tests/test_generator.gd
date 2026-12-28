@@ -57,7 +57,8 @@ func test_motyw_ikony_daje_patrona_w_nazwie():
 func test_bron_dla_rodzaju_ataku():
 	assert_false(GeneratorPrzedmiotow.tylko("miecz").has("modraszka"), "łuczniczka nie dostaje miecza")
 	assert_true(GeneratorPrzedmiotow.tylko("kusza").has("modraszka"))
-	assert_true(GeneratorPrzedmiotow.typy_slotu("bron", ["ursa"]).is_empty(), "dla Gerdy von Zola broń ze stałej puli (kostury)")
+	assert_true(GeneratorPrzedmiotow.typy_slotu("bron", ["ursa"]).has("kostur"), "magini dostaje kostury z generatora")
+	assert_false(GeneratorPrzedmiotow.typy_slotu("bron", ["ursa"]).has("miecz"))
 
 func test_dostawa_z_generatora_i_rotacja_ikon():
 	var o1: Array = Game.sklep_oferta().duplicate()
@@ -118,3 +119,13 @@ func test_legendarny_za_zadanie():
 	assert_false(Game.daj_legendarny("test_legenda"), "tylko raz")
 	assert_true(Game.state["magazyn"].has("test_legenda"))
 	Data.items["legendarne"]["przedmioty"].erase("test_legenda")
+
+func test_stale_przedmioty_maja_ikony():
+	var bez: Array = []
+	for id in Data.items["przedmioty"]:
+		var p := str(Data.items["przedmioty"][id].get("ikona", ""))
+		if p == "":
+			bez.append(id)
+		else:
+			assert_true(ResourceLoader.exists(p), "ikona %s" % p)
+	assert_lte(bez.size(), 6, "bez grafiki tylko czekające na nowe ikony: %s" % str(bez))

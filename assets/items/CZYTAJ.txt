@@ -16,3 +16,9 @@ pieczęcie, zwoje, księga, medaliony, dzwonek) oraz kapliczka z postacią świ�
 pistolety, naramienniki, buty, latarnia, kadzielnica (generator.rezerwa).
 
 legendarne/ - osobne ikony przedmiotów legendarnych (nagrody za zadania), data/items.json -> legendarne.
+
+gen/ (druga plansza, 28.12.2026) - 84 kolejne ikony: łuki, kostury, różdżka, puklerz, beczka, szaty, opończa, fartuch,
+nowe hełmy, zbroje, rękawice, medaliony, pieczęcie (Myrmidia, Verena, piwowarzy), zwoje, relikwiarze, pierścienie,
+kamień runiczny, kamea, klepsydra, kompas, kości i drobiazgi w rezerwie. Pominięte pola z krzyżem: topór i młot z krzyżem,
+tarcza, tabard, beret, pasy, plecak, księgi, wszystkie eliksiry, amulet z czaszką, wstęga, pieczęć, zwój i kapliczka ze świętym.
+Stałe przedmioty (data/items.json -> przedmioty) mają teraz "ikona" z tego folderu - widać je na karcie postaci i w Zbrojowni.
