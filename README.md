@@ -2,7 +2,7 @@
 
 Taktyczny auto-battler / idle RPG w świecie Warhammer Fantasy. Godot 4.3, GDScript, ekran 1280×720 (poziomo, Android).
 
-Stan: **szkielet mechaniki** — grywalny przepływ od prologu do pierwszych przygód, na grafikach tymczasowych.
+Stan: wersja 0.5.0 — grywalne od prologu przez trzy przygody po arenę; część grafik jest jeszcze tymczasowa.
 
 ## Co już działa
 
@@ -16,10 +16,9 @@ Stan: **szkielet mechaniki** — grywalny przepływ od prologu do pierwszych prz
    (zawsze broń, pancerz i wstęga ochronna + losowe okazje).
 4. **Walka automatyczna** na kolejnych planszach, boss co piątą, trzy przygody, trudności Normal / Hard / Hardcore.
 5. **Zapis gry** po każdej zmianie.
+6. Arena, karczma z kościanym pokerem, dowódcy i Rozkazy, wsparcie taktyczne, osiągnięcia, samouczek.
 
-Bohaterowie: Ivo Eggert (DPS wręcz), Borubar (tank, złoto, leczenie), Modraszka (łuczniczka Smoczego Cechu, spowolnienie, szybkość),
-Gerda von Zola (magia ognia — omija pancerz), Cierń (łucznik Smoczego Cechu — najmocniejszy strzelec, najemnik z tawerny),
-Zygfryd (Najwyższy Kapłan Ulryka — aury wzmacniające i chroniące przed czarami; czeka w Koszarach).
+13 bohaterów (lista i dane: `data/heroes.json`).
 
 ## Jak uruchomić
 
@@ -37,6 +36,10 @@ Zygfryd (Najwyższy Kapłan Ulryka — aury wzmacniające i chroniące przed cza
 | `scripts/view/` | rysowanie: tła warstwowe, postacie, efekty, wygląd interfejsu |
 | `assets/` | grafika i muzyka (muzyka i postacie przeniesione z projektu Hufduhof) |
 | `tests/` | testy automatyczne (GUT) |
-| `docs/` | `SPECYFIKACJA_GRAFIKI_POZIOMOW.md`, `MECHANIKA.md` |
+| `docs/` | dokumentacja — zacznij od [docs/INDEX.md](docs/INDEX.md); dla Claude Code: [CLAUDE.md](CLAUDE.md) |
 
-Testy: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json`
+Testy (po świeżym klonie najpierw `godot --headless --path . --import`):
+
+```bash
+godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
+```

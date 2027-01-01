@@ -17,7 +17,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  testy:
+    uses: ./.github/workflows/testy.yml
+
   build:
+    needs: testy
     runs-on: ubuntu-22.04
     container:
       image: barichello/godot-ci:4.3

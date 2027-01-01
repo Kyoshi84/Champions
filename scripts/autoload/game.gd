@@ -871,6 +871,13 @@ func zakoncz_misje() -> void:
 	state["wsparcie"]["misja"] = {}
 	state["dowodca"]["misja"] = {}
 
+## Wyjście w trakcie misji rozlicza ją jak rozegraną: inaczej jednorazowy eliksir działałby bez końca.
+func opusc_misje(heroes: Array, rng: RandomNumberGenerator = null) -> void:
+	zakoncz_misje()
+	zapisz_zdrowie(heroes)
+	zuzyj_eliksiry()
+	sklep_nowa_dostawa(rng)      # zapisuje grę już bez wypitych eliksirów
+
 ## Czas odnowienia trzymamy jako godzinę gotowości, więc wczytanie gry ani wyjście i nowa misja go nie zerują.
 func wsparcie_uzyte(za_ile: float) -> void:
 	state["wsparcie"]["gotowe_o"] = teraz() + za_ile

@@ -49,6 +49,8 @@ func test_motyw_ikony_daje_patrona_w_nazwie():
 		rng.seed = proba
 		var it := GeneratorPrzedmiotow.generuj(rng, "pieczec", "x")
 		var m := GeneratorPrzedmiotow.motyw(str(it["plik_ikony"]))
+		if m == "":
+			continue      # ikona bez motywu (np. pieczęć z kuflem) nie ma patrona
 		var imie := str(Data.items["generator"]["patroni"][m]["imie"])
 		assert_true(str(it["nazwa"]).ends_with(imie), "%s kończy się na %s" % [it["nazwa"], imie])
 		widziane[m] = true

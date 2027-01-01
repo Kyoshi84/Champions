@@ -1,0 +1,23 @@
+# Testy GUT: na każdym pull requeście oraz jako warunek publikacji Web i budowy APK.
+name: Testy
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gut:
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    env:
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import zasobów
+        run: godot --headless --path . --import || true
+      - name: Testy GUT
+        run: sh tools/testy.sh

@@ -102,7 +102,7 @@ Pola szyku: na start otwarte trzy środkowe pola przedniego rzędu (1, 2, 3) i �
 
 ## 8. Czego jeszcze nie ma
 
-Sklep za klejnoty i skrzynie (ekran jest, zamknięty), osobny ekran rankingu, role „Healer" jako osobny bohater, animacje gości w karczmie,
+Sklep za klejnoty i skrzynie, przedmioty legendarne (mechanizm jest, lista pusta), osobny ekran rankingu, role „Healer" jako osobny bohater,
 sprite'y Zwierzoczłeka i Wodza Zwierzoludzi (rysowane jako szara sylwetka), animacje Gerdy von Zola (id `ursa`), Ciernia i Zygfryda,
 pełne sylwetki Borubara, Odetty von Lagershoff (id `pia`), Ignacego, Thomasa i Slavka.
 
@@ -118,7 +118,7 @@ Hub „Carroburg” ─┬─ Koszary: zakładki Drużyna (lista + stół taktyc
      ├─ Misje ── Szczegóły misji (trudność, nagrody, rekord Hardcore) ── start
      ├─ Karczma „Tłusty Prosiak” (żywa sala / lista) ─┬─ Najemnik (pełna karta postaci) ── werbunek
      │                                                └─ Kościany poker (stół hazardzisty)
-     ├─ Sklep (zamknięty)
+     ├─ Sklep (kram Avera Soda)
      └─ Osiągnięcia
 ```
 

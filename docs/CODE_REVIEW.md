@@ -1,0 +1,73 @@
+# Code review — 2027-01-01
+
+Zakres: rdzeń, autoloady, bitwa, Koszary (częściowo wyrywkowo), widok, CI, eksport. Pominięte: `addons/`, zasoby,
+szczegóły `tools/*.py`, większość kodu układu UI. Status: **P** = potwierdzony (próbą lub jednoznacznie w kodzie), **A** = do analizy.
+Numery linii z commita `7a50e59`. Liczby w tabeli dotyczą otwartych pozycji.
+
+| Priorytet | Liczba |
+|---|---|
+| Critical | 0 |
+| High | 0 (1 naprawiony) |
+| Medium | 5 (3 naprawione) |
+| Low | 10 |
+
+## High
+Brak otwartych.
+
+### CR-02 · Eliksir nie zużywał się po wyjściu z misji · **naprawione 2027-01-01**
+Przycisk „Koszary” woła teraz `Game.opusc_misje` (test w `test_scenes`). Zostaje: arena nie zużywa eliksirów
+(otwarta decyzja), a zamknięcie gry w trakcie misji nadal je oszczędza (CR-08).
+
+## Medium
+### CR-01 · Widok nie znajdował zabitego wroga · **naprawione 2027-01-01**
+`BattleScene._wrogowie` pamięta wrogów po uid (test w `test_scenes`). Dźwięku nie sprawdzono na słuch.
+
+### CR-03 · Zagnieżdżone pola zapisu bez walidacji · M · średnie · P (próba dla `postep`)
+- **Gdzie:** `game.gd:53` `load_game`, `:111` `_napraw_zapis`, `:776` `ukonczona`.
+- **Opis:** np. `postep: {"piwnice_carroburga": 5}` przechodzi wczytanie i daje błąd skryptu przy odczycie. Analogicznie podejrzane: `arena.*`, `ranking`, HP. Brak migracji po `state.wersja`.
+- **Skutek:** uszkodzony lub stary zapis psuje ekrany.
+- **Rozwiązanie:** sanityzacja wnętrz + test; migracje po numerze wersji.
+
+### CR-04 · CI publikowało Web bez testów · **naprawione 2027-01-01**
+`testy.yml` działa na PR i jest warunkiem (`needs`) publikacji Web oraz APK. Przebieg na GitHub Actions jeszcze niesprawdzony.
+
+### CR-05 · Wersjonowanie Androida · S · niskie · P
+- **Gdzie:** `export_presets.cfg:45` `version/code=1`; `project.godot` `config/version="0.1.0"` przy `VERSION` 0.5.0; APK debug.
+- **Skutek:** brak rosnącego kodu wersji blokuje aktualizacje w sklepie; mylące numery. Stałość klucza debug między buildami — **A**.
+- **Rozwiązanie:** ustawiać `version/code` w `wersja.sh`, ujednolicić wersję, przed wydaniem build release z własnym kluczem (w sekretach CI).
+
+### CR-06 · Test zaliczony mimo błędu skryptu · **naprawione 2027-01-01**
+Test pomija ikony bez motywu; `tools/testy.sh` uznaje `SCRIPT ERROR` za porażkę.
+
+### CR-09 · Cicha utrata postępu przy dwóch uszkodzonych plikach · S · niskie · P (kod)
+- **Gdzie:** `menu.gd:302` `_kontynuuj`.
+- **Opis:** gdy zapis i `.bak` są nieczytelne, „Kontynuuj” zaczyna nową grę bez komunikatu (stary plik trafia do `.uszkodzony`).
+- **Rozwiązanie:** komunikat i potwierdzenie przed `new_game`.
+
+### CR-10 · Zbyt duże klasy i zmieszane role · XL · wysokie · P
+- **Gdzie:** `battle.gd` (1211: widok, HUD, samouczek, rozliczenie misji), `combat.gd` (979), `game.gd` (953), `bohater.gd`, `gk.gd`.
+- **Skutek:** trudne zmiany, powielane reguły (przyczyna CR-02).
+- **Rozwiązanie:** etapami, z testami: rozliczenie misji → `Game`; HUD i odtwarzanie zdarzeń → osobne węzły; ekonomia/lazaret/sklep → klasy pomocnicze.
+
+### CR-11 · Dane i stan jako nietypowane słowniki · L · średnie · P
+- **Gdzie:** `data.gd`, `Game.state`, cały projekt.
+- **Skutek:** literówka w JSON lub kluczu ujawnia się w grze (`.get` z domyślną ją maskuje).
+- **Rozwiązanie:** test spójności referencji i wymaganych pól dla wszystkich `data/*.json`.
+
+## Low
+| ID | Problem · gdzie | Skutek → rozwiązanie | Zł. / ryzyko / status |
+|---|---|---|---|
+| CR-07 | porażka → „Spróbuj ponownie” daje kolejną dostawę kramu, a jednostki zachowują statystyki zużytego eliksiru (`battle.gd:544`) | darmowe przelosowanie → decyzja projektowa | S / niskie / P |
+| CR-08 | HP nie jest zapisywane w trakcie misji; `wsparcie.misja` nie służy wznowieniu; eliksir też się nie zużywa | zamknięcie gry omija lazaret i zużycie eliksiru (korony zostają) → zapis stanu misji po planszy | S / niskie / P |
+| CR-12 | duplikaty: aury wrogów vs `przelicz_aury`; 3× tasowanie; `UiKit` i `Gk`; kolory statusów w `Actor` i `vfx.json` | rozjazd zachowań → scalać przy okazji | M / średnie / P |
+| CR-13 | martwy kod: `menu._muzyka`, `_muzyka_txt`, `Game.przelacz_przedmiot`, `KW.karta_bohatera`, `KW.przycisk_lazaretu`, `Actor.ma_sprite`, `UiKit.icon` (brak odwołań w `.gd`/`.tscn`) | szum → usunąć po zgodzie | S / niskie / P |
+| CR-14 | wartości w kodzie: współrzędne 1280/1260/1180/1200, czasy animacji; domyślne różne od danych (`combat.gd:703` 0.15 vs 0.1) | niespójność → stałe / balance.json | M / średnie / P |
+| CR-15 | nieaktualne komentarze (`barracks.gd` „Sklep zamknięty”, `ekwipunek.gd` „sześć slotów”, `data.gd` „kod nie zawiera liczb”) | mylą czytelnika → poprawić. README i MECHANIKA poprawione w audycie | S / brak / P |
+| CR-16 | testy: osierocone węzły (do 664 w `test_wsparcie`), 11 zasobów przy wyjściu | możliwe wycieki; źródło (testy czy gra) nieustalone | M / niskie / **A** |
+| CR-17 | brak listy zależności narzędzi Python | trudne odtworzenie zasobów → `tools/requirements.txt` | S / brak / P |
+| CR-18 | kod testera (+5000 koron) jawny w publicznym buildzie (`data/kody.json`) | oszustwo w grze → wyłączyć w release | S / niskie / P |
+| CR-19 | `LICENSE` CC0 na całe repo, a są w nim zasoby OFL/MIT i świat Warhammera | możliwe ryzyko prawne → rozdzielić licencje; ocena prawna poza audytem | S / brak / **A** |
+
+## Bezpieczeństwo, wydajność, zasoby
+Nie znaleziono sekretów ani komunikacji sieciowej; zapis lokalny jest jawny i edytowalny (akceptowalne w grze offline).
+Wydajności nie mierzono; z przeglądu kodu nie wynika problem przy obecnej skali (≤ 20 jednostek).

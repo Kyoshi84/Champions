@@ -62,6 +62,7 @@ const KOLOR_RODZAJU := {"wrecz": Color(1.0, 0.93, 0.62), "dystans": Color(1.0, 0
 var rng := RandomNumberGenerator.new()
 var _plan: Array = []             # [[pozostały czas, Callable]] - skutki ciosów czekające na klatkę trafienia
 var _umierajacy: Dictionary = {}  # uid -> Actor wroga, który nie żyje już w symulacji, a na ekranie czeka na cios albo pada
+var _wrogowie: Dictionary = {}    # uid -> CUnit każdego pokazanego wroga: zabity znika z sim.enemies przed odczytem zdarzeń
 var _czeka: Dictionary = {}       # uid -> czas, do którego pasek HP czeka na zadany cios
 var _zegar: float = 0.0
 var _hud_t: float = 0.0
@@ -627,16 +628,14 @@ func _aktor_wroga(e: CUnit) -> Actor:
 	if e.def.has("odcien") and a.spr != null:      # wariant wroga na tej samej grafice (np. Szczur Truciciel)
 		a.spr.modulate = Art.col(str(e.def["odcien"]))
 	aktorzy[e.uid] = a
+	_wrogowie[e.uid] = e
 	return a
 
 func _jednostka(uid: int) -> CUnit:
 	for h in heroes:
 		if h.uid == uid:
 			return h
-	for e in sim.enemies:
-		if e.uid == uid:
-			return e
-	return null
+	return _wrogowie.get(uid)
 
 func _chod(j: CUnit, a: Actor) -> void:
 	var ruch: bool = absf(j.x - j.px) + absf(j.y - j.py) > 0.05
@@ -1016,9 +1015,10 @@ func _buduj_hud() -> void:
 		hud.add_child(wa)
 	elif not bool(adv.get("prolog", false)):
 		var w := UiKit.button("Koszary", func():
-			Game.zakoncz_misje()
 			if sim != null:
-				Game.zapisz_zdrowie(heroes)
+				Game.opusc_misje(heroes, rng)
+			else:
+				Game.zakoncz_misje()
 			main.go("koszary"), 130.0, 44.0)
 		w.position = Vector2(1138, 664)
 		hud.add_child(w)
