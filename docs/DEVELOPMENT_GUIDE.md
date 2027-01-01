@@ -33,7 +33,7 @@ operacje na stanie jako metody `Game` zwracające `bool` i zapisujące grę.
 - Brak `is_instance_valid` w callbackach `_za()` i tweenach.
 - Nowa magistrala audio tylko w kodzie (cisza w Web).
 - `int` z JSON wraca jako `float`.
-- Nowa ścieżka wyjścia z misji bez rozliczenia (HP, eliksiry, kram).
+- Nowa ścieżka wyjścia z misji bez rozliczenia (HP, eliksiry, kram) — użyj `Game.opusc_misje`.
 
 ## Debugowanie
 `Game.czas_testowy` podmienia zegar (lazaret); `Combat` z tym samym ziarnem daje ten sam przebieg;

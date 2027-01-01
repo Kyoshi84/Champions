@@ -228,3 +228,21 @@ func test_liczby_i_smierc_bohatera_w_bitwie():
 	assert_false(h.alive, "poległy nie wraca na kolejną planszę")
 	assert_true(cel.martwy, "ciało nie wstaje")
 	assert_false(b.kregi[h.uid].visible, "krąg pod poległym ukryty")
+
+func test_wyjscie_z_misji_zuzywa_eliksir_i_przywozi_dostawe():
+	Game.ukoncz_prolog()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	Game.state["generowane"]["gen_test_eliksir"] = GeneratorPrzedmiotow.generuj(rng, "eliksir", "gen_test_eliksir")
+	Game.state["magazyn"].append("gen_test_eliksir")
+	assert_true(Game.zaloz("ivo", "gen_test_eliksir"))
+	var dostawa := int(Game.state["sklep"]["dostawa"])
+	main.go("bitwa", {"przygoda": "piwnice_carroburga", "trudnosc": "normal"})
+	await wait_frames(2)
+	var przyciski: Array = main.current.hud.find_children("*", "Button", true, false).filter(func(x): return x.text == "Koszary")
+	assert_eq(przyciski.size(), 1)
+	przyciski[0].pressed.emit()
+	await wait_frames(2)
+	assert_true(main.current is BarracksScene)
+	assert_false(Game.ekwipunek("ivo").has("eliksir"), "eliksir wypity mimo wyjścia w połowie")
+	assert_eq(int(Game.state["sklep"]["dostawa"]), dostawa + 1, "misja rozegrana - nowa dostawa")

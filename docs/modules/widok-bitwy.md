@@ -13,10 +13,10 @@ Parametry z `main.go("bitwa", …)`: `przygoda`, `trudnosc`, `arena`, `plansza`.
 
 ## Ograniczenia
 - Callbacki opóźnione muszą sprawdzać `is_instance_valid`.
-- Rozliczenie misji jest tutaj (przycisk „Koszary”, `_koniec_planszy`, `_koniec_areny`, `_koniec_prologu`) — nowe wyjście musi rozliczyć HP, eliksiry i kram.
+- Rozliczenie misji jest tutaj (przycisk „Koszary” → `Game.opusc_misje`, `_koniec_planszy`, `_koniec_areny`, `_koniec_prologu`) — nowe wyjście musi rozliczyć HP, eliksiry i kram.
 
 ## Problemy
-CR-01, CR-02, CR-07, CR-10.
+CR-01, CR-07, CR-10.
 
 ## Testy
 `test_scenes`, `test_vfx`, `test_rewizja`, `test_ivo`. Ręcznie: tempo ×3, śmierć wroga i bohatera, „Spróbuj ponownie”.

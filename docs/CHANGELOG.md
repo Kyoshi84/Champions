@@ -3,6 +3,7 @@
 Starsza historia: `git log`.
 
 ## Niewydane
+- Poprawka: wyjście z misji przyciskiem „Koszary” zużywa eliksiry i przywozi nową dostawę do kramu (CR-02).
 - Dokumentacja projektowa (`CLAUDE.md`, `docs/`, `.claude/rules/`) i wyniki code review; poprawione nieaktualne miejsca w README i MECHANIKA. Bez zmian w kodzie.
 
 ## 0.5.0 (stan na 2026-12-28, z historii commitów)

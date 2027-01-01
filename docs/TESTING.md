@@ -2,7 +2,7 @@
 
 GUT 9.3.0, 21 skryptów w `tests/`. Polecenia: [CLAUDE.md](../CLAUDE.md). Hook `tests/hooks/przed_testami.gd` wyłącza samouczek.
 
-**Ostatni wynik (2027-01-01, Godot 4.3, Linux headless):** 239/239 zaliczonych, 9230 asercji, ok. 63 s.
+**Ostatni wynik (2027-01-01, Godot 4.3, Linux headless):** 240/240 zaliczonych, 9237 asercji, ok. 63 s.
 Zastrzeżenia: 1 `SCRIPT ERROR` w zaliczonym teście (CR-06), osierocone węzły i zasoby przy wyjściu (CR-16).
 Nie ma lintera ani osobnej kontroli typów.
 
@@ -12,7 +12,6 @@ Ekonomia: generator, kosci, kody, pakiet_aktualizacji · Ekrany: scenes, koszary
 
 ## Braki
 - dźwięki i efekt trafienia przy zabiciu wroga (CR-01),
-- rozliczenie przy wyjściu z misji (CR-02),
 - zepsute pola zagnieżdżone zapisu (CR-03),
 - spójność referencji w JSON (id wrogów, przedmiotów, umiejętności, pliki grafik),
 - eksport Android / Web i uruchomienie wyeksportowanej gry.

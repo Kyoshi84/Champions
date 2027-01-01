@@ -17,7 +17,7 @@ Ekonomia i lazaret: MECHANIKA §6, §10; liczby w `balance.json`, `items.json`. 
 Nowe pole: `new_game` → `load_game`/`_napraw_zapis` → DATA_MODEL → test starego zapisu.
 
 ## Problemy
-CR-02, CR-03, CR-08, CR-09, CR-10.
+CR-03, CR-08, CR-09, CR-10.
 
 ## Testy
 `test_rewizja`, `test_generator`, `test_core`, `test_koszary`, `test_pakiet_aktualizacji`.

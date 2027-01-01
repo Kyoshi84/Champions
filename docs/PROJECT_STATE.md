@@ -2,9 +2,9 @@
 
 **Aktualizacja:** 2027-01-01 · **Etap:** 0.5.0, grywalne; przed pierwszym wydaniem.
 
-- **Ostatnio:** audyt i dokumentacja (kod gry bez zmian). Wcześniej: arena, ataki Straty w misjach.
+- **Ostatnio:** naprawiony CR-02 (eliksir przy wyjściu z misji); audyt i dokumentacja. Wcześniej: arena, ataki Straty w misjach.
 - **W trakcie:** nic.
-- **Znane błędy:** CR-02 (High), CR-01, CR-03, CR-06, CR-09 — [CODE_REVIEW](CODE_REVIEW.md).
+- **Znane błędy:** CR-01, CR-03, CR-06, CR-09 — [CODE_REVIEW](CODE_REVIEW.md).
 - **Otwarte decyzje:** [DECISIONS → Otwarte](DECISIONS.md).
-- **Następne:** BACKLOG 1–4.
-- **Ostatnia weryfikacja:** Godot 4.3 headless, 239/239 testów (1 `SCRIPT ERROR`, CR-06). Nie sprawdzono: eksportu, urządzeń, przeglądarki, wyglądu.
+- **Następne:** BACKLOG 2–4.
+- **Ostatnia weryfikacja:** Godot 4.3 headless, 240/240 testów (1 `SCRIPT ERROR`, CR-06). Nie sprawdzono: eksportu, urządzeń, przeglądarki, wyglądu.

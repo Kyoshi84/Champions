@@ -1016,9 +1016,10 @@ func _buduj_hud() -> void:
 		hud.add_child(wa)
 	elif not bool(adv.get("prolog", false)):
 		var w := UiKit.button("Koszary", func():
-			Game.zakoncz_misje()
 			if sim != null:
-				Game.zapisz_zdrowie(heroes)
+				Game.opusc_misje(heroes, rng)
+			else:
+				Game.zakoncz_misje()
 			main.go("koszary"), 130.0, 44.0)
 		w.position = Vector2(1138, 664)
 		hud.add_child(w)

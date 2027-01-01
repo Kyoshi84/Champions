@@ -2,21 +2,21 @@
 
 Zakres: rdzeń, autoloady, bitwa, Koszary (częściowo wyrywkowo), widok, CI, eksport. Pominięte: `addons/`, zasoby,
 szczegóły `tools/*.py`, większość kodu układu UI. Status: **P** = potwierdzony (próbą lub jednoznacznie w kodzie), **A** = do analizy.
-Numery linii z commita `7a50e59`.
+Numery linii z commita `7a50e59`. Liczby w tabeli dotyczą otwartych pozycji.
 
 | Priorytet | Liczba |
 |---|---|
 | Critical | 0 |
-| High | 1 |
+| High | 0 (1 naprawiony) |
 | Medium | 8 |
 | Low | 10 |
 
 ## High
-### CR-02 · Eliksir nie zużywa się po wyjściu z misji · S · ryzyko niskie · P
-- **Gdzie:** `scenes/battle.gd:1018` (przycisk „Koszary”), porównaj `:521`, `:544`; `game.gd:537` `arena_druzyna`.
-- **Opis:** wyjście w trakcie misji woła tylko `zakoncz_misje` i `zapisz_zdrowie`; brak `zuzyj_eliksiry` i `sklep_nowa_dostawa`. Na arenie eliksir działa bez zużycia.
-- **Skutek:** jednorazowy przedmiot staje się stały: wygraj 4 plansze, wyjdź, powtórz.
-- **Rozwiązanie:** jedna funkcja rozliczenia opuszczonej misji w `Game`, użyta we wszystkich wyjściach; decyzja, czy arena ma ignorować eliksiry.
+Brak otwartych.
+
+### CR-02 · Eliksir nie zużywał się po wyjściu z misji · **naprawione 2027-01-01**
+Przycisk „Koszary” woła teraz `Game.opusc_misje` (test w `test_scenes`). Zostaje: arena nie zużywa eliksirów
+(otwarta decyzja), a zamknięcie gry w trakcie misji nadal je oszczędza (CR-08).
 
 ## Medium
 ### CR-01 · Widok nie znajduje zabitego wroga · S · niskie · P (próba)
@@ -66,7 +66,7 @@ Numery linii z commita `7a50e59`.
 | ID | Problem · gdzie | Skutek → rozwiązanie | Zł. / ryzyko / status |
 |---|---|---|---|
 | CR-07 | porażka → „Spróbuj ponownie” daje kolejną dostawę kramu, a jednostki zachowują statystyki zużytego eliksiru (`battle.gd:544`) | darmowe przelosowanie → decyzja projektowa | S / niskie / P |
-| CR-08 | HP nie jest zapisywane w trakcie misji; `wsparcie.misja` nie służy wznowieniu | zamknięcie gry omija lazaret → zapis HP po planszy | S / niskie / P |
+| CR-08 | HP nie jest zapisywane w trakcie misji; `wsparcie.misja` nie służy wznowieniu; eliksir też się nie zużywa | zamknięcie gry omija lazaret i zużycie eliksiru (korony zostają) → zapis stanu misji po planszy | S / niskie / P |
 | CR-12 | duplikaty: aury wrogów vs `przelicz_aury`; 3× tasowanie; `UiKit` i `Gk`; kolory statusów w `Actor` i `vfx.json` | rozjazd zachowań → scalać przy okazji | M / średnie / P |
 | CR-13 | martwy kod: `menu._muzyka`, `_muzyka_txt`, `Game.przelacz_przedmiot`, `KW.karta_bohatera`, `KW.przycisk_lazaretu`, `Actor.ma_sprite`, `UiKit.icon` (brak odwołań w `.gd`/`.tscn`) | szum → usunąć po zgodzie | S / niskie / P |
 | CR-14 | wartości w kodzie: współrzędne 1280/1260/1180/1200, czasy animacji; domyślne różne od danych (`combat.gd:703` 0.15 vs 0.1) | niespójność → stałe / balance.json | M / średnie / P |

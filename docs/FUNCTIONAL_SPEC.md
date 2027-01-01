@@ -15,8 +15,8 @@ Reguły i liczby opisuje [MECHANIKA](MECHANIKA.md) — tu tylko zakres, scenariu
 - Nagroda za przygodę: pełna za pierwszym razem, potem 25%; łup z bossa przy każdym ukończeniu.
 - Trudność wymaga ukończenia poprzedniej; przygody wymagają się łańcuchowo.
 - Porażka w kampanii: eliksiry zużyte, nowa dostawa w kramie, możliwe „Spróbuj ponownie” z pełnym HP.
-- Wyjście z misji przyciskiem „Koszary”: HP zapisane, korony z ukończonych plansz zostają; eliksiry i kram bez zmian (błąd CR-02).
-- Zamknięcie gry w trakcie misji: misja przepada, HP bohaterów nie jest zapisane (CR-08).
+- Wyjście z misji przyciskiem „Koszary”: HP zapisane, korony z ukończonych plansz zostają, eliksiry zużyte, nowa dostawa w kramie.
+- Zamknięcie gry w trakcie misji: misja przepada, HP bohaterów nie jest zapisane, a eliksir nie zużyty (CR-08).
 - Arena nie rani i nie daje monet z wrogów; ma własny szyk i dowódcę.
 
 ## Status funkcji
