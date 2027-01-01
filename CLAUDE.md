@@ -18,14 +18,14 @@ Cele wydania: Android (APK) i Web (GitHub Pages). Jeden gracz, offline, jeden sl
 ## Polecenia
 ```bash
 godot --headless --path . --import                 # po świeżym klonie, przed testami
-godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
+sh tools/testy.sh                                  # wszystkie testy, jak w CI (GODOT=… inny silnik)
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json -gselect=test_combat
 godot --headless --path . -s tools/balans/arena.gd -- macierz      # także wsparcie.gd, dowodca.gd
 sh tools/wersja.sh                                 # UWAGA: zmienia export_presets.cfg
 godot --headless --path . --export-debug "Android" build/champions.apk
 godot --headless --path . --export-release "Web" build/web/index.html
 ```
-Uruchomienie gry: otworzyć folder w Godot 4.3, F5. CI: `.github/workflows/apk.yml` (testy + APK), `web.yml` (publikacja) — tylko `main`.
+Uruchomienie gry: otworzyć folder w Godot 4.3, F5. CI: `testy.yml` (każdy PR i jako warunek pozostałych), `apk.yml` i `web.yml` (publikacja) na `main`.
 
 ## Krytyczne ograniczenia
 - **Zgodność zapisów.** Nie zmieniaj znaczenia ani typu pól `Game.state` bez migracji w `load_game`/`_napraw_zapis`.

@@ -8,7 +8,7 @@ Numery linii z commita `7a50e59`. Liczby w tabeli dotyczą otwartych pozycji.
 |---|---|
 | Critical | 0 |
 | High | 0 (1 naprawiony) |
-| Medium | 7 (1 naprawiony) |
+| Medium | 5 (3 naprawione) |
 | Low | 10 |
 
 ## High
@@ -28,21 +28,16 @@ Przycisk „Koszary” woła teraz `Game.opusc_misje` (test w `test_scenes`). Zo
 - **Skutek:** uszkodzony lub stary zapis psuje ekrany.
 - **Rozwiązanie:** sanityzacja wnętrz + test; migracje po numerze wersji.
 
-### CR-04 · CI publikuje Web bez testów · S · niskie · P
-- **Gdzie:** `.github/workflows/web.yml`, `apk.yml` (`--import || true`, brak wyzwalacza PR).
-- **Skutek:** wersja z czerwonymi testami trafia na Pages; regresje widać dopiero na `main`.
-- **Rozwiązanie:** job testów jako `needs` publikacji, uruchamiany także dla PR.
+### CR-04 · CI publikowało Web bez testów · **naprawione 2027-01-01**
+`testy.yml` działa na PR i jest warunkiem (`needs`) publikacji Web oraz APK. Przebieg na GitHub Actions jeszcze niesprawdzony.
 
 ### CR-05 · Wersjonowanie Androida · S · niskie · P
 - **Gdzie:** `export_presets.cfg:45` `version/code=1`; `project.godot` `config/version="0.1.0"` przy `VERSION` 0.5.0; APK debug.
 - **Skutek:** brak rosnącego kodu wersji blokuje aktualizacje w sklepie; mylące numery. Stałość klucza debug między buildami — **A**.
 - **Rozwiązanie:** ustawiać `version/code` w `wersja.sh`, ujednolicić wersję, przed wydaniem build release z własnym kluczem (w sekretach CI).
 
-### CR-06 · Test zaliczony mimo błędu skryptu · S · niskie · P
-- **Gdzie:** `tests/test_generator.gd:46-55`.
-- **Opis:** część ikon pieczęci nie ma patrona (`pieczec_kufel_1` itd.), `patroni[""]` przerywa test przed asercją.
-- **Skutek:** test „czterech patronów” nic nie sprawdza.
-- **Rozwiązanie:** pominąć puste motywy; w CI traktować `SCRIPT ERROR` jako porażkę.
+### CR-06 · Test zaliczony mimo błędu skryptu · **naprawione 2027-01-01**
+Test pomija ikony bez motywu; `tools/testy.sh` uznaje `SCRIPT ERROR` za porażkę.
 
 ### CR-09 · Cicha utrata postępu przy dwóch uszkodzonych plikach · S · niskie · P (kod)
 - **Gdzie:** `menu.gd:302` `_kontynuuj`.

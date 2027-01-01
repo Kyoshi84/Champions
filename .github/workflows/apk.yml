@@ -8,7 +8,11 @@ on:
   workflow_dispatch:
 
 jobs:
+  testy:
+    uses: ./.github/workflows/testy.yml
+
   apk:
+    needs: testy
     runs-on: ubuntu-22.04
     container:
       image: barichello/godot-ci:4.3
@@ -25,8 +29,6 @@ jobs:
         run: sh tools/wersja.sh
       - name: Import zasobów
         run: godot --headless --path . --import || true
-      - name: Testy GUT
-        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gconfig=res://.gutconfig.json
       - name: Eksport APK (debug)
         run: |
           mkdir -p build

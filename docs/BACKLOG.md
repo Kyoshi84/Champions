@@ -10,8 +10,8 @@ Priorytet P1 (najpierw) – P3. Kolejność = numer. Status: do zrobienia, jeśl
 | 5 | P2 | CR-09: komunikat przy nieczytelnym zapisie | — |
 | 7 | P2 | CR-03: walidacja zapisu | — |
 | | | **Testy i dokumentacja** | |
-| 3 | P1 | CR-06: naprawa testu; `SCRIPT ERROR` = porażka w CI | — |
-| 4 | P1 | CR-04: testy przed publikacją Web i na PR | 3 |
+| 3 | — | CR-06: naprawa testu; `SCRIPT ERROR` = porażka w CI — **zrobione** | — |
+| 4 | — | CR-04: testy przed publikacją Web i na PR — **zrobione** | — |
 | 6 | P2 | CR-11: test spójności `data/*.json` | — |
 | 13 | P3 | CR-16: źródło osieroconych węzłów | — |
 | | | **Bezpieczeństwo i wydanie** | |

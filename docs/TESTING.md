@@ -1,9 +1,9 @@
 # Testy
 
-GUT 9.3.0, 21 skryptów w `tests/`. Polecenia: [CLAUDE.md](../CLAUDE.md). Hook `tests/hooks/przed_testami.gd` wyłącza samouczek.
+GUT 9.3.0, 21 skryptów w `tests/`. Polecenia: [CLAUDE.md](../CLAUDE.md). `tools/testy.sh` (używany w CI) odrzuca przebieg ze `SCRIPT ERROR`. Hook `tests/hooks/przed_testami.gd` wyłącza samouczek.
 
 **Ostatni wynik (2027-01-01, Godot 4.3, Linux headless):** 241/241 zaliczonych, 9238 asercji, ok. 63 s.
-Zastrzeżenia: 1 `SCRIPT ERROR` w zaliczonym teście (CR-06), osierocone węzły i zasoby przy wyjściu (CR-16).
+Zastrzeżenia: osierocone węzły i zasoby przy wyjściu (CR-16).
 Nie ma lintera ani osobnej kontroli typów.
 
 ## Pokrycie (obszar → pliki `test_*.gd`)

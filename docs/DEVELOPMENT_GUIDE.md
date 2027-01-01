@@ -7,7 +7,7 @@
 Polecenia uruchamiania i budowania: [CLAUDE.md](../CLAUDE.md).
 
 ## Build i wersje
-- Push na `main` uruchamia testy + APK debug (artefakt `champions-apk`) i osobno publikację Web na Pages.
+- Push na `main` buduje APK debug (artefakt `champions-apk`) i publikuje Web na Pages — oba dopiero po zielonych testach (`testy.yml`, uruchamiany też na PR).
 - `tools/wersja.sh` zapisuje `wersja.json` i `version/name` w `export_presets.cfg` (lokalnie nie commituj tej zmiany).
 - Nowy plik danych spoza `data/*.json` i `sprite.json` trzeba dodać do `include_filter` w obu presetach.
 
