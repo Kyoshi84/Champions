@@ -8,7 +8,7 @@ Numery linii z commita `7a50e59`. Liczby w tabeli dotyczą otwartych pozycji.
 |---|---|
 | Critical | 0 |
 | High | 0 (1 naprawiony) |
-| Medium | 8 |
+| Medium | 7 (1 naprawiony) |
 | Low | 10 |
 
 ## High
@@ -19,11 +19,8 @@ Przycisk „Koszary” woła teraz `Game.opusc_misje` (test w `test_scenes`). Zo
 (otwarta decyzja), a zamknięcie gry w trakcie misji nadal je oszczędza (CR-08).
 
 ## Medium
-### CR-01 · Widok nie znajduje zabitego wroga · S · niskie · P (próba)
-- **Gdzie:** `battle.gd:632` `_jednostka`, użycia `:713`, `:801`, `:841`; filtr `combat.gd:130`.
-- **Opis:** `sim.enemies` jest filtrowane przed odczytem zdarzeń, więc dla martwych `_jednostka` zwraca `null`.
-- **Skutek:** dźwięk śmierci zawsze domyślny (pies brzmi jak szczur; mapa `audio.json:smierc` działa tylko dla `_boss`/`_domyslna`), cios zabijający opancerzonego gra jak w ciało; ginący w tym samym kroku napastnik traci własne `dzwieki`/`fx`.
-- **Rozwiązanie:** słownik uid → `CUnit` w `BattleScene` (czyszczony z planszą) albo dane jednostki w zdarzeniu.
+### CR-01 · Widok nie znajdował zabitego wroga · **naprawione 2027-01-01**
+`BattleScene._wrogowie` pamięta wrogów po uid (test w `test_scenes`). Dźwięku nie sprawdzono na słuch.
 
 ### CR-03 · Zagnieżdżone pola zapisu bez walidacji · M · średnie · P (próba dla `postep`)
 - **Gdzie:** `game.gd:53` `load_game`, `:111` `_napraw_zapis`, `:776` `ukonczona`.

@@ -6,7 +6,7 @@ Priorytet P1 (najpierw) – P3. Kolejność = numer. Status: do zrobienia, jeśl
 |---|---|---|---|
 | | | **Błędy** | |
 | 1 | — | CR-02: rozliczanie opuszczonej misji + test — **zrobione** | — |
-| 2 | P1 | CR-01: dane zabitej jednostki w widoku + test | — |
+| 2 | — | CR-01: dane zabitej jednostki w widoku + test — **zrobione** | — |
 | 5 | P2 | CR-09: komunikat przy nieczytelnym zapisie | — |
 | 7 | P2 | CR-03: walidacja zapisu | — |
 | | | **Testy i dokumentacja** | |

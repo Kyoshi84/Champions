@@ -246,3 +246,19 @@ func test_wyjscie_z_misji_zuzywa_eliksir_i_przywozi_dostawe():
 	assert_true(main.current is BarracksScene)
 	assert_false(Game.ekwipunek("ivo").has("eliksir"), "eliksir wypity mimo wyjścia w połowie")
 	assert_eq(int(Game.state["sklep"]["dostawa"]), dostawa + 1, "misja rozegrana - nowa dostawa")
+
+func test_widok_pamieta_zabitego_wroga():
+	Game.ukoncz_prolog()
+	main.go("bitwa", {"przygoda": "piwnice_carroburga", "trudnosc": "normal"})
+	await wait_frames(2)
+	var b: BattleScene = main.current
+	for i in 300:
+		if not b.sim.enemies.is_empty():
+			break
+		b._process(0.1)
+	b._process(0.1)
+	assert_false(b.sim.enemies.is_empty(), "wrogowie na planszy")
+	var e: CUnit = b.sim.enemies[0]
+	e.alive = false
+	b.sim.enemies.erase(e)      # tak robi symulacja, zanim widok odczyta zdarzenie "smierc"
+	assert_eq(b._jednostka(e.uid), e, "dźwięk śmierci i trafienia nadal zna zabitego")

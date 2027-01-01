@@ -29,7 +29,7 @@ Dane w JSON · symulacja emituje zdarzenia, widok je odtwarza · ekrany bezstano
 operacje na stanie jako metody `Game` zwracające `bool` i zapisujące grę.
 
 ## Typowe błędy
-- Szukanie martwej jednostki w `sim.enemies` po zdarzeniu `smierc` (CR-01).
+- Szukanie martwej jednostki w `sim.enemies` po zdarzeniu `smierc` — w widoku użyj `_jednostka(uid)`.
 - Brak `is_instance_valid` w callbackach `_za()` i tweenach.
 - Nowa magistrala audio tylko w kodzie (cisza w Web).
 - `int` z JSON wraca jako `float`.
